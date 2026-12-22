@@ -81,7 +81,7 @@
             <button onClick="{{ b.onClick }}" style="{{ b.style }}">{{ b.name }}</button>
           </sc-for>
         </div>
-        <div class="sub" style="margin-top:4px">Flipflops (D en JK op de stijgende flank)</div>
+        <div class="sub" style="margin-top:4px">Latches (niveaugestuurd) en flipflops (stijgende flank)</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
           <sc-for list="{{ ffBtns }}" as="b" hint-placeholder-count="3">
             <button onClick="{{ b.onClick }}" style="{{ b.style }}">{{ b.name }}</button>
@@ -167,7 +167,7 @@
       </div>
 
       <div class="note">
-        <b>RS-flipflop</b>: S = 1 zet Q op 1, R = 1 zet Q op 0, S = R = 0 onthoudt; S = R = 1 is verboden. <b>D-flipflop</b>: bij de stijgende klokflank wordt Q = D. <b>JK-flipflop</b>: bij de stijgende flank 00 = onthouden, 10 = set, 01 = reset, 11 = omklappen (toggle). Een open ingang telt als 0.
+        <b>SR-latch</b>: S = 1 zet Q op 1 (set), R = 1 zet Q op 0 (reset), S = R = 0 onthoudt (hold); S = R = 1 is verboden. <b>D-latch</b>: zolang E = 1 volgt Q de ingang D, bij E = 0 onthoudt hij. <b>D-flipflop</b>: bij de stijgende klokflank wordt Q = D. <b>JK-flipflop</b>: bij de stijgende flank 00 = hold, 10 = set, 01 = reset, 11 = toggle. <b>T-flipflop</b>: bij de stijgende flank wisselt Q als T = 1. Een open ingang telt als 0.
       </div>
     </div>
   </div>
@@ -180,6 +180,8 @@ class Component extends DCLogic {
   W = 1000; H = 620; DIAG = 170;
   LETTERS = ['A', 'B', 'C', 'D', 'E'];
   OUTNAMES = ['X', 'Y', 'Z', 'U', 'V', 'W'];
+  MEM = ['RS', 'DL', 'D', 'JK', 'T']; // geheugenelementen; 'RS' = SR-latch (naam bewaard voor oude bestanden)
+  EDGE = ['D', 'JK', 'T'];
   GATES = ['AND', 'OR', 'NAND', 'NOR', 'XOR', 'XNOR', 'NOT'];
   state = { nIn: 2, style: 'ansi', showDiag: false, showVals: false, clkAuto: true, freq: 1, sel: null, fileMsg: '', rev: 0 };
   comps = []; wires = []; nextId = 1;
@@ -245,7 +247,7 @@ class Component extends DCLogic {
     if (c.type === 'CLK') return { w: 64, h: 34 };
     if (c.type === 'OUT') return { w: 40, h: 40 };
     if (c.type === 'NOT') return { w: 60, h: 40 };
-    if (c.type === 'RS' || c.type === 'D' || c.type === 'JK') return { w: 84, h: 90 };
+    if (this.MEM.includes(c.type)) return { w: 84, h: 90 };
     return { w: 70, h: c.n === 3 ? 64 : 50 };
   }
   pins(c) {
@@ -255,6 +257,8 @@ class Component extends DCLogic {
     if (c.type === 'OUT') return { ins: [I(h / 2, '')], outs: [] };
     if (c.type === 'NOT') return { ins: [I(h / 2, '')], outs: [O(h / 2, '')] };
     if (c.type === 'RS') return { ins: [I(25, 'S'), I(65, 'R')], outs: [O(25, 'Q'), O(65, 'Q̄')] };
+    if (c.type === 'DL') return { ins: [I(25, 'D'), I(65, 'E')], outs: [O(25, 'Q'), O(65, 'Q̄')] };
+    if (c.type === 'T') return { ins: [I(25, 'T'), I(65, 'CLK')], outs: [O(25, 'Q'), O(65, 'Q̄')] };
     if (c.type === 'D') return { ins: [I(25, 'D'), I(65, 'CLK')], outs: [O(25, 'Q'), O(65, 'Q̄')] };
     if (c.type === 'JK') return { ins: [I(20, 'J'), I(45, 'CLK'), I(70, 'K')], outs: [O(25, 'Q'), O(65, 'Q̄')] };
     const ys = c.n === 3 ? [12, 32, 52] : [14, 36];
@@ -311,7 +315,8 @@ class Component extends DCLogic {
         else if (c.type === 'RS') {
           const S = this.inVal(c, 0), R = this.inVal(c, 1);
           if (S && R) { c.bad = true; o0 = 0; o1 = 0; } else { if (S) c.q = 1; else if (R) c.q = 0; c.bad = false; o0 = c.q; o1 = 1 - c.q; }
-        } else if (c.type === 'D' || c.type === 'JK') { o0 = c.q; o1 = 1 - c.q; }
+        } else if (c.type === 'DL') { if (this.inVal(c, 1)) c.q = this.inVal(c, 0); o0 = c.q; o1 = 1 - c.q; }
+        else if (this.EDGE.includes(c.type)) { o0 = c.q; o1 = 1 - c.q; }
         if (o0 !== c.out[0] || o1 !== c.out[1]) { c.out = [o0, o1]; ch = true; }
       }
       if (!ch) return true;
@@ -323,7 +328,7 @@ class Component extends DCLogic {
     for (let pass = 0; pass < 10; pass++) {
       const edges = [];
       for (const c of this.comps) {
-        if (c.type !== 'D' && c.type !== 'JK') continue;
+        if (!this.EDGE.includes(c.type)) continue;
         const k = this.inVal(c, 1); // CLK-ingang
         if (c.prevClk === null) { c.prevClk = k; continue; } // geen flank bij het plaatsen
         if (k && !c.prevClk) edges.push(c);
@@ -332,6 +337,7 @@ class Component extends DCLogic {
       if (!edges.length) break;
       const nq = edges.map(c => {
         if (c.type === 'D') return this.inVal(c, 0);
+        if (c.type === 'T') return this.inVal(c, 0) ? 1 - c.q : c.q;
         const J = this.inVal(c, 0), K = this.inVal(c, 2);
         return J && K ? 1 - c.q : J ? 1 : K ? 0 : c.q;
       });
@@ -353,9 +359,9 @@ class Component extends DCLogic {
   signals() {
     const s = [];
     this.comps.filter(c => c.type === 'CLK').forEach(c => s.push({ name: 'CLK', id: c.id, p: 0 }));
-    this.comps.filter(c => c.type === 'IN').sort((a, b) => a.label < b.label ? -1 : 1).forEach(c => s.push({ name: c.label, id: c.id, p: 0 }));
-    this.ffs().forEach((c, j) => s.push({ name: 'Q' + (j + 1) + ' (' + c.type + ')', id: c.id, p: 0 }));
-    this.comps.filter(c => c.type === 'OUT').sort((a, b) => a.label < b.label ? -1 : 1).forEach(c => s.push({ name: c.label, id: c.id, out: true }));
+    this.comps.filter(c => c.type === 'IN').sort(this.byLabel).forEach(c => s.push({ name: c.label, id: c.id, p: 0 }));
+    this.ffs().forEach((c, j) => s.push({ name: 'Q' + j + ' (' + ({ RS: 'SR', DL: 'D-l' }[c.type] || c.type) + ')', id: c.id, p: 0 }));
+    this.comps.filter(c => c.type === 'OUT').sort(this.byLabel).forEach(c => s.push({ name: c.label, id: c.id, out: true }));
     return s;
   }
   record() {
@@ -366,9 +372,10 @@ class Component extends DCLogic {
 
   // ---------- waarheidstabel ----------
   truthTable() {
-    const ins = this.comps.filter(c => c.type === 'IN').sort((a, b) => a.label < b.label ? -1 : 1);
-    const outs = this.comps.filter(c => c.type === 'OUT').sort((a, b) => a.label < b.label ? -1 : 1);
-    if (this.comps.some(c => ['CLK', 'D', 'JK', 'RS'].includes(c.type))) return { msg: 'Deze schakeling bevat een klok of flipflop: de uitgang hangt dan ook af van de vorige toestand. Gebruik het tijdsdiagram.' };
+    const ins = this.comps.filter(c => c.type === 'IN').sort(this.byLabel);
+    const outs = this.comps.filter(c => c.type === 'OUT').sort(this.byLabel);
+    if (this.isSeq()) return { msg: 'Deze schakeling bevat een klok of flipflop: de uitgang hangt dan ook af van de vorige toestand. Gebruik het tijdsdiagram.' };
+    if (this.hasLoop()) return { msg: 'Deze schakeling heeft een terugkoppeling: ze onthoudt haar toestand. De uitgang hangt dus ook af van wat er voordien gebeurde. Verander de ingangen één voor één en volg het tijdsdiagram.' };
     if (!ins.length || !outs.length) return { msg: 'Plaats minstens één ingang en één uitgang om de waarheidstabel te zien.' };
     const save = ins.map(c => c.val), rows = [];
     for (let i = 0; i < (1 << ins.length); i++) {
@@ -381,13 +388,21 @@ class Component extends DCLogic {
     return { ins: ins.map(c => c.label), outs: outs.map(c => c.label), rows };
   }
 
-  ffs() { return this.comps.filter(c => c.type === 'D' || c.type === 'JK' || c.type === 'RS'); }
-  // statentabel: huidige toestand + ingangen -> volgende toestand na één stijgende klokflank
+  byLabel = (a, b) => { const k = (c) => c.label === 'S' ? 'Q~' : c.label; return k(a) < k(b) ? -1 : 1; }; // S vóór R, zoals in de cursus
+  // zit er een terugkoppeling in de poorten? Dan hangt de uitgang ook af van de vorige toestand.
+  hasLoop() {
+    const mark = {};
+    const visit = (id) => { if (mark[id] === 1) return true; if (mark[id] === 2) return false; mark[id] = 1; for (const w of this.wires) if (w.from.c === id && visit(w.to.c)) return true; mark[id] = 2; return false; };
+    return this.comps.some(c => visit(c.id));
+  }
+  isSeq() { return this.comps.some(c => c.type === 'CLK' || this.MEM.includes(c.type)); }
+  ffs() { return this.comps.filter(c => this.MEM.includes(c.type)); }
+  // toestandstabel (hoogste flipflop links, zoals in de cursus): huidige toestand + ingangen -> volgende toestand na één stijgende klokflank
   stateTable() {
-    const ffs = this.ffs(), ins = this.comps.filter(c => c.type === 'IN').sort((a, b) => a.label < b.label ? -1 : 1);
-    const outs = this.comps.filter(c => c.type === 'OUT').sort((a, b) => a.label < b.label ? -1 : 1);
+    const ffs = this.ffs().reverse(), ins = this.comps.filter(c => c.type === 'IN').sort(this.byLabel);
+    const outs = this.comps.filter(c => c.type === 'OUT').sort(this.byLabel);
     const hasClk = this.comps.some(c => c.type === 'CLK'), nb = ffs.length + ins.length;
-    if (nb > 6) return { msg: 'De statentabel wordt enkel getoond voor samen maximaal 6 flipflops en ingangen.' };
+    if (nb > 6) return { msg: 'De toestandstabel wordt enkel getoond voor samen maximaal 6 flipflops en ingangen.' };
     const save = { q: ffs.map(c => c.q), pc: ffs.map(c => c.prevClk), v: ins.map(c => c.val), out: this.comps.map(c => c.out.slice()) };
     const rows = [];
     for (let i = 0; i < (1 << nb); i++) {
@@ -403,7 +418,7 @@ class Component extends DCLogic {
     ffs.forEach((c, j) => { c.q = save.q[j]; c.prevClk = save.pc[j]; }); ins.forEach((c, j) => { c.val = save.v[j]; });
     this.comps.forEach((c, j) => { c.out = save.out[j]; }); this.settle();
     const cur = save.q.concat(save.v).reduce((a, b) => a * 2 + b, 0); if (rows[cur]) rows[cur].cur = true;
-    return { ffs: ffs.map((c, j) => 'Q' + (j + 1)), ins: ins.map(c => c.label), outs: outs.map(c => c.label), rows, hasClk };
+    return { ffs: ffs.map((c, j) => 'Q' + (ffs.length - 1 - j)), ins: ins.map(c => c.label), outs: outs.map(c => c.label), rows, hasClk };
   }
 
   // ---------- muis ----------
@@ -625,13 +640,13 @@ class Component extends DCLogic {
       ctx.fillStyle = on ? '#ffd24a' : '#fff'; ctx.strokeStyle = sel ? '#7a5ab8' : ink; ctx.lineWidth = sel ? 3 : 2; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, 7); ctx.fill(); ctx.stroke();
       ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 11, cy - 11); ctx.lineTo(cx + 11, cy + 11); ctx.moveTo(cx + 11, cy - 11); ctx.lineTo(cx - 11, cy + 11); ctx.stroke();
       ctx.fillStyle = ink; ctx.font = "700 14px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(c.label + ' = ' + on, x + 42, cy);
-    } else if (c.type === 'RS' || c.type === 'D' || c.type === 'JK') {
+    } else if (this.MEM.includes(c.type)) {
       ctx.fillStyle = '#fff'; ctx.strokeStyle = sel ? '#7a5ab8' : ink; ctx.lineWidth = sel ? 3 : 2; ctx.beginPath(); ctx.rect(x, y, w, h); ctx.fill(); ctx.stroke();
       ctx.fillStyle = ink; ctx.font = "600 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textBaseline = 'middle';
       P.ins.forEach(p => { if (p.name === 'CLK') { ctx.beginPath(); ctx.moveTo(x, p.y - 7); ctx.lineTo(x + 10, p.y); ctx.lineTo(x, p.y + 7); ctx.stroke(); } else { ctx.textAlign = 'left'; ctx.fillText(p.name, x + 6, p.y); } });
       P.outs.forEach(p => { ctx.textAlign = 'right'; ctx.fillText(p.name, x + w - 6, p.y); });
-      ctx.textAlign = 'center'; ctx.font = "700 13px 'Atkinson Hyperlegible',sans-serif"; ctx.fillStyle = '#7a5ab8'; ctx.fillText(c.type === 'RS' ? 'RS' : c.type === 'D' ? 'D-FF' : 'JK-FF', x + w / 2, y + h / 2);
-      const fi = this.ffs().indexOf(c); ctx.fillStyle = '#3a4757'; ctx.font = "700 13px 'IBM Plex Mono',monospace"; ctx.textBaseline = 'bottom'; ctx.fillText('Q' + (fi + 1), x + w / 2, y - 3); ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center'; ctx.font = "700 13px 'Atkinson Hyperlegible',sans-serif"; ctx.fillStyle = '#7a5ab8'; ctx.fillText({ RS: 'SR-latch', DL: 'D-latch', D: 'D-FF', JK: 'JK-FF', T: 'T-FF' }[c.type], x + w / 2, y + h / 2);
+      const fi = this.ffs().indexOf(c); ctx.fillStyle = '#3a4757'; ctx.font = "700 13px 'IBM Plex Mono',monospace"; ctx.textBaseline = 'bottom'; ctx.fillText('Q' + fi, x + w / 2, y - 3); ctx.textBaseline = 'middle';
       if (c.bad) { ctx.fillStyle = '#c8443a'; ctx.font = "600 12.5px 'Atkinson Hyperlegible',sans-serif"; ctx.fillText('S = R = 1!', x + w / 2, y + h + 10); }
     } else this.drawGate(ctx, c, sel);
     // pinnen
@@ -703,16 +718,20 @@ class Component extends DCLogic {
       const S = this.add('OUT', 760, 125, { label: 'S' }), Co = this.add('OUT', 860, 265, { label: 'Cout' });
       W(A, 0, X1, 0); W(B, 0, X1, 1); W(X1, 0, X2, 0); W(Ci, 0, X2, 1); W(X1, 0, A1, 0); W(Ci, 0, A1, 1); W(A, 0, A2, 0); W(B, 0, A2, 1); W(A1, 0, O, 0); W(A2, 0, O, 1); W(X2, 0, S, 0); W(O, 0, Co, 0);
     } else if (k === 'latch') {
-      const R = this.add('IN', 40, 80, { label: 'B' }), S = this.add('IN', 40, 280, { label: 'A' }); // A = set, B = reset
+      const R = this.add('IN', 40, 80, { label: 'R' }), S = this.add('IN', 40, 280, { label: 'S' });
       const N1 = G('NOR', 320, 80), N2 = G('NOR', 320, 270), Q = this.add('OUT', 620, 85, { label: 'Q' }), Qb = this.add('OUT', 620, 275, { label: 'Qn' });
       W(R, 0, N1, 0); W(N2, 0, N1, 1); W(S, 0, N2, 1); W(N1, 0, N2, 0); W(N1, 0, Q, 0); W(N2, 0, Qb, 0);
     } else if (k === 'deler') {
       const K = this.add('CLK', 40, 180), F = this.add('D', 300, 150), X = this.add('OUT', 560, 155, { label: 'X' });
       W(K, 0, F, 1); W(F, 1, F, 0); W(F, 0, X, 0);
     } else if (k === 'teller') {
-      const A = this.add('IN', 40, 0, { val: 1 }), K = this.add('CLK', 40, 58);
-      const F1 = this.add('JK', 260, 30), F2 = this.add('JK', 520, 250), X = this.add('OUT', 820, 35, { label: 'X' }), Y = this.add('OUT', 820, 255, { label: 'Y' });
-      W(A, 0, F1, 0); W(A, 0, F1, 2); W(A, 0, F2, 0); W(A, 0, F2, 2); W(K, 0, F1, 1); W(F1, 1, F2, 1); W(F1, 0, X, 0); W(F2, 0, Y, 0);
+// synchrone 2-bit teller: D0 = Q̄0, D1 = Q1 xor Q0, beide flipflops op dezelfde klok
+      const K = this.add('CLK', 40, 400), F0 = this.add('D', 230, 150), X1 = G('XOR', 460, 150), F1 = this.add('D', 640, 151), X = this.add('OUT', 830, 60, { label: 'Q0' }), Y = this.add('OUT', 830, 156, { label: 'Q1' });
+      W(F0, 1, F0, 0); W(F0, 0, X1, 0); W(F1, 0, X1, 1); W(X1, 0, F1, 0); W(K, 0, F0, 1); W(K, 0, F1, 1); W(F0, 0, X, 0); W(F1, 0, Y, 0);
+    } else if (k === 'dlatch') {
+      // zelfde D en CLK op een latch en op een flipflop: vergelijk in het tijdsdiagram
+      const D = this.add('IN', 40, 60, { label: 'D' }), K = this.add('CLK', 40, 250), L = this.add('DL', 340, 50), F = this.add('D', 340, 230), X = this.add('OUT', 620, 55, { label: 'Qlatch' }), Y = this.add('OUT', 620, 235, { label: 'Qff' });
+      W(D, 0, L, 0); W(D, 0, F, 0); W(K, 0, L, 1); W(K, 0, F, 1); W(L, 0, X, 0); W(F, 0, Y, 0);
     }
     this.setState({ sel: null, fileMsg: '', nIn });
     this.view = { s: 1, ox: 0, oy: 0 };
@@ -725,7 +744,7 @@ class Component extends DCLogic {
     const addS = 'min-height:34px;font-size:12.5px;font-weight:600;border-radius:4px;cursor:pointer;padding:0 8px;border:1px solid #d9cfee;background:#f4f0fb;color:#4a3a78';
     const plain = 'min-height:34px;font-size:13px;border-radius:4px;cursor:pointer;border:1px solid var(--rule);background:#fff;color:var(--ink)';
     const ids = this.selIds(), sel = ids.length === 1 ? this.byId(ids[0]) : null;
-    const seq = this.comps.some(c => ['CLK', 'D', 'JK', 'RS'].includes(c.type));
+    const seq = this.isSeq();
     let tt = seq ? this.stateTable() : this.truthTable();
     let ttHead = [], ttRows = [], tableNote = '';
     const sep = 'border-left:1px solid #e7e1d5;';
@@ -734,19 +753,19 @@ class Component extends DCLogic {
         .concat(tt.ffs.map((n, i) => ({ t: n + '\u207A', style: 'color:#7a5ab8;' + (i === 0 ? sep : '') }))).concat(tt.outs.map((n, i) => ({ t: n, style: 'color:#c08a1e;' + (i === 0 ? sep : '') })));
       const cell = (v, st2, col) => ({ t: String(v), style: (col ? 'color:' + (v ? '#2f8a4e' : '#8c8576') + ';font-weight:600;' : '') + (st2 || '') });
       ttRows = tt.rows.map(r => ({ style: r.cur ? 'background:#f4f0fb;font-weight:600' : '', cells: r.q.map(v => cell(v)).concat(r.x.map((v, i) => cell(v, i === 0 ? sep : ''))).concat(r.nq.map((v, i) => cell(v, i === 0 ? sep : '', true))).concat(r.o.map((v, i) => cell(v, i === 0 ? sep : '', true))) }));
-      tableNote = tt.hasClk ? 'Huidige toestand Q en ingangen \u2192 volgende toestand Q\u207A na \u00E9\u00E9n stijgende klokflank. De uitgangen gelden v\u00F3\u00F3r de flank. Q1, Q2 \u2026 staan boven de flipflops.' : 'Zonder klok: Q\u207A is de toestand nadat de ingangen zijn aangelegd (bv. bij een RS-flipflop).';
+      tableNote = tt.hasClk ? 'Huidige toestand Q en ingangen \u2192 volgende toestand Q\u207A na \u00E9\u00E9n stijgende klokflank. De uitgangen gelden v\u00F3\u00F3r de flank. De namen Q0, Q1 \u2026 staan boven de flipflops; Q0 is het laagste bit.' : 'Zonder klok: Q\u207A is de toestand nadat de ingangen zijn aangelegd (bv. bij een SR-latch).';
       tt = { rows: ttRows };
     } else if (tt.rows) {
       ttHead = tt.ins.map(n => ({ t: n, style: '' })).concat(tt.outs.map((n, i) => ({ t: n, style: 'color:#c08a1e;' + (i === 0 ? 'border-left:1px solid #e7e1d5' : '') })));
       ttRows = tt.rows.map(r => ({ style: r.cur ? 'background:#f4f0fb;font-weight:600' : '', cells: r.bits.map(b => ({ t: String(b), style: '' })).concat(r.outs.map((o, i) => ({ t: String(o), style: 'color:' + (o === 1 ? '#2f8a4e' : '#8c8576') + ';font-weight:600;' + (i === 0 ? 'border-left:1px solid #e7e1d5' : '') }))) }));
     }
-    const typeName = (c) => ({ IN: 'Ingang ' + c.label, CLK: 'Klok', OUT: 'Uitgang ' + c.label, RS: 'RS-flipflop', D: 'D-flipflop', JK: 'JK-flipflop' }[c.type] || (c.type + (c.type === 'NOT' ? '' : ' (' + c.n + ' ingangen)')));
+    const typeName = (c) => ({ IN: 'Ingang ' + c.label, CLK: 'Klok', OUT: 'Uitgang ' + c.label, RS: 'SR-latch', DL: 'D-latch', D: 'D-flipflop', JK: 'JK-flipflop', T: 'T-flipflop' }[c.type] || (c.type + (c.type === 'NOT' ? '' : ' (' + c.n + ' ingangen)')));
     return {
       stageRef: this.stageRef, fileRef: this.fileRef,
       ioBtns: [['IN', '+ Ingang (A–E)'], ['OUT', '+ Uitgang (lamp)'], ['CLK', '+ Klok']].map(([t, n]) => ({ name: n, style: addS, onClick: () => this.addFromPalette(t) })),
       nBtns: [2, 3].map(n => ({ name: n + ' ingangen', style: chip(st.nIn === n), onClick: () => this.setState({ nIn: n }) })),
       gateBtns: this.GATES.map(g => ({ name: g, style: addS, onClick: () => this.addFromPalette(g) })),
-      ffBtns: [['RS', 'RS'], ['D', 'D'], ['JK', 'JK']].map(([t, n]) => ({ name: n + '-flipflop', style: addS, onClick: () => this.addFromPalette(t) })),
+      ffBtns: [['RS', 'SR-latch'], ['DL', 'D-latch'], ['D', 'D-flipflop'], ['JK', 'JK-flipflop'], ['T', 'T-flipflop']].map(([t, n]) => ({ name: n, style: addS, onClick: () => this.addFromPalette(t) })),
       hasSel: !!(st.sel), selName: sel ? typeName(sel) : ids.length > 1 ? ids.length + ' onderdelen' : (st.sel ? 'Draad' : ''), selIsOut: !!(sel && sel.type === 'OUT'), selLabel: sel ? sel.label : '',
       onLabel: (e) => { if (sel) { if (this._lblFor !== sel.id) { this.pushUndo(); this._lblFor = sel.id; } sel.label = e.target.value.toUpperCase().slice(0, 6) || sel.label; this.bump(); } },
       zoomStr: Math.round(this.view.s * 100) + ' %',
@@ -762,8 +781,8 @@ class Component extends DCLogic {
       pulseStyle: plain + ';padding:0 10px',
       styleBtns: [['ansi', 'ANSI'], ['iec', 'IEC']].map(([k, n]) => ({ name: n, style: chip(st.style === k), onClick: () => this.setState({ style: k }) })),
       viewBtns: [['showDiag', 'Tijdsdiagram'], ['showVals', 'Waarden 0/1']].map(([k, n]) => ({ name: n, style: chip(st[k]), onClick: () => this.setState({ [k]: !st[k] }) })),
-      ttMsg: tt.msg || '', hasTT: !!tt.rows, ttHead, ttRows, tableTitle: seq ? 'Statentabel' : 'Waarheidstabel', tableNote,
-      examples: [['halve', 'Halve opteller'], ['vol', 'Volledige opteller'], ['latch', 'NOR-latch'], ['deler', 'D-FF deler'], ['teller', '2-bit teller (JK)']].map(([k, n]) => ({ name: n, style: plain + ';padding:0 9px', onClick: () => this.loadExample(k) })),
+      ttMsg: tt.msg || '', hasTT: !!tt.rows, ttHead, ttRows, tableTitle: seq ? 'Toestandstabel' : 'Waarheidstabel', tableNote,
+      examples: [['halve', 'Halve opteller'], ['vol', 'Volledige opteller'], ['latch', 'SR-latch (NOR)'], ['dlatch', 'D-latch en D-flipflop'], ['deler', 'Klok delen door 2'], ['teller', '2-bit teller']].map(([k, n]) => ({ name: n, style: plain + ';padding:0 9px', onClick: () => { this.loadExample(k); if (['latch', 'dlatch', 'deler', 'teller'].includes(k)) this.setState({ showDiag: true }, () => this.fit()); } })),
       plainStyle: plain,
       onClear: () => { if (this.comps.length) this.pushUndo(); this.clearAll(); this.view = { s: 1, ox: 0, oy: 0 }; this.setState({ sel: null, fileMsg: '' }); },
       onSave: () => {

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cache en geheugenhiërarchie · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/cache.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:300}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  button,select{font-family:inherit}
+  a{color:var(--muted)} a:hover{color:var(--ink)}
+  .hoofd{display:flex;gap:18px;align-items:flex-start}
+  .figuur{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:14px}
+  .paneel{flex:none;width:350px;display:flex;flex-direction:column;gap:12px}
+  .podium{background:var(--stage);border:1px solid var(--ink);border-radius:4px;box-shadow:var(--shadow);padding:8px;overflow-x:auto}
+  .podium svg{display:block;width:100%;height:auto;margin:0 auto}
+  .rij{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .toggle,.btn-secondary,.btn-accent{min-height:36px;padding:0 12px;font-size:14px}
+  .btn-accent{white-space:nowrap;padding:0 9px}
+  .toggle{font-weight:600}
+  .waarde{font-family:var(--font-mono);font-size:14px}
+  .veld{height:38px;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:0 10px;font-family:var(--font-mono);font-size:15px;color:var(--ink);width:100%}
+  .lbl{display:flex;justify-content:space-between;font-size:14px}
+  input[type=range]{width:100%}
+  .tab{border-collapse:collapse;font-family:var(--font-mono);font-size:15px}
+  .tab th,.tab td{padding:4px 10px;text-align:center;border:1px solid var(--rule)}
+  .tab th{color:var(--ink-2);font-weight:600;background:#f4f1ea}
+  .tab .sep{border-left:2px solid var(--ink)}
+  .tab tr.nu td{background:oklch(0.9 0.07 300);font-weight:600}
+  .fout{color:#8a3b2c;font-size:14px}
+  svg text{font-family:var(--font-body)}
+  svg text.m{font-family:var(--font-mono)}
+  svg .klik{cursor:pointer}
+  svg .klik:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  @media (max-width:900px){.hoofd{flex-direction:column;align-items:stretch}.paneel{width:auto}}
+  @media (max-width:760px){.podium svg{min-width:720px}.tab{font-size:13px}.tab th,.tab td{padding:4px 6px}}
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--ink);min-height:100vh;padding:16px 22px 26px">
+  <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Cache en geheugenhiërarchie</h1>
+  </div>
+  <div class="hoofd">
+    <div class="figuur">
+      <div class="podium">{{ schema }}</div>
+      <div class="panel-card">
+        <div class="sec-title">Toegangen (H = hit, M = miss)</div>
+        <div class="rij" style="gap:4px">{{ reeksEl }}</div>
+        <div style="font-size:15px;line-height:1.5;min-height:46px">{{ uitleg }}</div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">De geheugenhiërarchie op mensenmaat: stel dat 1 ns één seconde duurt</div>
+        <div style="overflow-x:auto">{{ schaal }}</div>
+      </div>
+    </div>
+    <div class="paneel">
+      <div class="panel-card">
+        <div class="sec-title">Welke adressen vraagt de CPU?</div>
+        <div class="rij">{{ patronen }}</div>
+        <div class="help">{{ patroonTekst }}</div>
+        <label style="font-size:14px;display:flex;flex-direction:column;gap:4px">Eigen reeks (0 tot 63)
+          <input class="veld" type="text" value="{{ eigen }}" onInput="{{ onEigen }}" spellcheck="false" autocomplete="off" placeholder="bv. 0, 1, 2, 16, 0"></label>
+        <div class="action-row">
+          <button class="btn-accent" onClick="{{ onStap }}">1 toegang</button>
+          <button class="btn-secondary" onClick="{{ onAlles }}">Alles</button>
+          <button class="btn-secondary" onClick="{{ onReset }}">Reset</button>
+        </div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Waar mag een blok staan?</div>
+        <div class="rij">{{ modi }}</div>
+        <div class="help">{{ modusTekst }}</div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Effectieve toegangstijd</div>
+        <div class="lbl"><span>Cache</span><span class="waarde">{{ tc }} ns</span></div>
+        <input type="range" min="1" max="30" step="1" value="{{ tc }}" onInput="{{ onTc }}" aria-label="Toegangstijd van de cache">
+        <div class="lbl"><span>Hoofdgeheugen</span><span class="waarde">{{ tm }} ns</span></div>
+        <input type="range" min="40" max="200" step="5" value="{{ tm }}" onInput="{{ onTm }}" aria-label="Toegangstijd van het hoofdgeheugen">
+        <div class="lbl"><span>Hits</span><span class="waarde">{{ hits }}</span></div>
+        <div class="lbl"><span>Hitrate h</span><span class="waarde">{{ hr }}</span></div>
+        <div class="waarde" style="line-height:1.7">t<sub>eff</sub> = t<sub>cache</sub> + (1 &minus; h) &middot; t<sub>geheugen</sub><br>{{ formule }}</div>
+        <div class="help">{{ winst }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800}}">
+const LIJNEN = 4, WOORDEN = 4, KL = ['#e8dcfb', '#d8ecd9', '#fbe6c6', '#d5e6f7'];
+const reeks = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const PATROON = {
+  rij: { naam: 'Rij doorlopen', a: () => reeks(24, i => i), t: 'Opeenvolgende adressen, zoals bij een array. Na een miss staat meteen het hele blok klaar: ruimtelijke lokaliteit.' },
+  lus: { naam: 'Lus', a: () => reeks(24, i => i % 8), t: 'Dezelfde 8 adressen komen drie keer terug: temporele lokaliteit.' },
+  perrij: { naam: '8×8-tabel per rij', a: () => reeks(64, i => i), t: 'Een tabel van 8 rijen en 8 kolommen staat rij na rij in het geheugen. Rij per rij lezen past bij die volgorde.' },
+  perkolom: { naam: '8×8-tabel per kolom', a: () => reeks(64, i => (i % 8) * 8 + (i >> 3)), t: 'Dezelfde tabel, maar kolom per kolom gelezen. Elke stap springt 8 adressen verder. Vergelijk de hitrate.' },
+  conflict: { naam: 'Conflict', a: () => reeks(12, i => (i % 2) * 16 + (i >> 1) % 4), t: 'Blok 0 en blok 4 willen bij direct-mapped op dezelfde lijn. Wissel hieronder van plaatsing en vergelijk.' },
+  toeval: { naam: 'Willekeurig', a: () => reeks(24, () => Math.floor(Math.random() * 64)), t: 'Geen lokaliteit: de cache helpt nauwelijks. Klik opnieuw voor een andere reeks.' }
+};
+function simuleer(adr, modus) {
+  const leeg = () => reeks(LIJNEN, () => ({ b: null, t: -1 }));
+  const plaats = (c, b, t, vrij) => { // geeft {hit, lijn, weg}
+    let l = vrij ? c.findIndex(x => x.b === b) : b % LIJNEN;
+    if (l >= 0 && c[l].b === b) { c[l] = { b, t }; return { hit: true, lijn: l, weg: null }; }
+    if (vrij) { l = c.findIndex(x => x.b === null); if (l < 0) l = c.reduce((m, x, i) => x.t < c[m].t ? i : m, 0); }
+    const weg = c[l].b; c[l] = { b, t }; return { hit: false, lijn: l, weg };
+  };
+  const c = leeg(), ref = leeg(), gezien = new Set();
+  return adr.map((a, t) => {
+    const b = a >> 2, r = plaats(c, b, t, modus === 'vrij'), q = plaats(ref, b, t, true);
+    const soort = r.hit ? '' : !gezien.has(b) ? 'onvermijdelijk' : q.hit ? 'conflict' : 'capaciteit'; gezien.add(b);
+    return { a, b, hit: r.hit, lijn: r.lijn, weg: r.weg, soort, na: c.map(x => x.b) };
+  });
+}
+class Component extends DCLogic {
+  state = { p: 'rij', adr: PATROON.rij.a(), eigen: '', n: 0, modus: 'direct', tc: 15, tm: 120 };
+  kies(p) { this.setState({ p, adr: PATROON[p].a(), n: 0, eigen: '' }); }
+  nl(x, d) { return x.toFixed(d).replace('.', ','); }
+  teken(h, sim) {
+    const { n, adr, modus } = this.state, nu = n ? sim[n - 1] : null, cache = nu ? nu.na : [null, null, null, null], el = [];
+    const T = (k, x, y, t, o) => el.push(h('text', Object.assign({ key: k, className: 'm', x, y, textAnchor: 'middle', fontSize: 16, fill: '#1d2a3a' }, o), t));
+    const kleur = (b, l) => modus === 'direct' ? KL[b % 4] : '#efe9f8';
+    // CPU
+    el.push(h('rect', { key: 'cpu', x: 14, y: 150, width: 100, height: 92, fill: '#fffdf7', stroke: '#1d2a3a', strokeWidth: 2, rx: 3 }));
+    T('cpu1', 64, 184, 'CPU', { fontWeight: 600, fontSize: 19 }); T('cpu2', 64, 210, 'vraagt', { fontSize: 14 }); T('cpu3', 64, 230, nu ? 'adres ' + nu.a : '-', { fontSize: 14, fontWeight: 600 });
+    // cache
+    T('ct', 275, 66, 'Cache: 4 lijnen van 4 woorden', { fontWeight: 600 });
+    T('k0', 171, 92, 'lijn', { fontSize: 14 }); T('k1', 214, 92, 'blok', { fontSize: 14 }); T('k2', 325, 92, 'woorden (adressen)', { fontSize: 14 });
+    for (let l = 0; l < 4; l++) {
+      const y = 102 + l * 48, b = cache[l], act = nu && nu.lijn === l;
+      T('l' + l, 171, y + 28, l, { fontSize: 16 });
+      el.push(h('rect', { key: 'cb' + l, x: 190, y, width: 46, height: 42, fill: b === null ? '#fffdf7' : kleur(b), stroke: '#1d2a3a', strokeWidth: 1.4 })); T('cbt' + l, 213, y + 27, b === null ? '-' : b, { fontWeight: 600 });
+      for (let w = 0; w < 4; w++) { const x = 236 + w * 45, vol = b !== null, z = act && nu.a === b * 4 + w;
+        el.push(h('rect', { key: 'cw' + l + w, x, y, width: 45, height: 42, fill: z ? (nu.hit ? '#2f7d4f' : '#b8472f') : vol ? kleur(b) : '#fffdf7', stroke: '#1d2a3a', strokeWidth: 1.4 }));
+        T('cwt' + l + w, x + 22.5, y + 27, vol ? b * 4 + w : '', { fill: z ? '#fff' : '#1d2a3a', fontWeight: z ? 700 : 400 }); }
+      if (act) el.push(h('rect', { key: 'ca' + l, x: 188, y: y - 2, width: 230, height: 46, fill: 'none', stroke: nu.hit ? '#2f7d4f' : '#b8472f', strokeWidth: 4 }));
+    }
+    // geheugen: 16 blokken
+    T('gt', 646, 24, 'Geheugen: 16 blokken van 4 woorden', { fontWeight: 600 });
+    for (let b = 0; b < 16; b++) {
+      const kol = b >> 3, x0 = 500 + kol * 164, y = 40 + (b & 7) * 42, act = nu && nu.b === b;
+      T('gb' + b, x0 - 14, y + 23, b, { fontSize: 14, fill: '#4f5b69' });
+      for (let w = 0; w < 4; w++) { const a = b * 4 + w, z = nu && nu.a === a;
+        el.push(h('rect', { key: 'g' + a, x: x0 + w * 32, y, width: 32, height: 34, fill: z ? '#5b3f99' : cache.includes(b) ? kleur(b) : '#fffdf7', stroke: '#6b7480', strokeWidth: 1 })); T('gt' + a, x0 + w * 32 + 16, y + 22, a, { fontSize: 14, fill: z ? '#fff' : '#1d2a3a' }); }
+      if (act && !nu.hit) el.push(h('rect', { key: 'gr' + b, x: x0 - 1, y: y - 1, width: 130, height: 36, fill: 'none', stroke: '#b8472f', strokeWidth: 4 }));
+    }
+    const pijl = (k, x1, x2, y, c, t) => { el.push(h('line', { key: k, x1, x2, y1: y, y2: y, stroke: c, strokeWidth: 4, markerEnd: c === '#2f7d4f' ? 'url(#pg)' : 'url(#pr)' })); };
+    if (nu) { pijl('p1', nu.hit ? 160 : 160, 122, 196, nu.hit ? '#2f7d4f' : '#b8472f'); if (!nu.hit) pijl('p2', 470, 426, 320, '#b8472f'); T('uit', 300, 330, nu.hit ? 'HIT' : 'MISS: blok ' + nu.b + ' laden', { fontWeight: 700, fontSize: 19, fill: nu.hit ? '#256b41' : '#a03a24' }); }
+    const mk = (id, c) => h('marker', { key: id, id, viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 4, markerHeight: 4, orient: 'auto' }, h('path', { d: 'M0 0L10 5L0 10z', fill: c }));
+    return h('svg', { viewBox: '0 0 820 384', role: 'img', 'aria-label': nu ? 'Adres ' + nu.a + ': ' + (nu.hit ? 'hit' : 'miss') : 'Lege cache en hoofdgeheugen', style: { maxWidth: 1100 } }, h('defs', null, mk('pg', '#2f7d4f'), mk('pr', '#b8472f')), el);
+  }
+  renderVals() {
+    const h = React.createElement, st = this.state, sim = simuleer(st.adr, st.modus), n = Math.min(st.n, sim.length), nu = n ? sim[n - 1] : null;
+    const kn = (l, on, f, k) => h('button', { key: k, className: 'toggle', 'aria-pressed': String(on), style: { background: on ? 'var(--accent)' : 'white', color: on ? '#fff' : 'var(--muted)' }, onClick: f }, l);
+    const gedaan = sim.slice(0, n), hits = gedaan.filter(x => x.hit).length, hr = n ? hits / n : 0, teff = st.tc + (1 - hr) * st.tm;
+    const UIT = { onvermijdelijk: 'Dit is een onvermijdelijke miss: dit blok is nog nooit gebruikt.', capaciteit: 'Dit is een capaciteitsmiss: het blok stond er ooit, maar de cache is te klein voor alle gebruikte blokken.', conflict: 'Dit is een conflictmiss: er was elders nog bruikbare plaats, maar het blok werd verdrongen door een ander blok met dezelfde lijn.' };
+    let uitleg = 'De cache is leeg. Klik op “1 toegang” en voorspel telkens: hit of miss?';
+    if (nu) uitleg = 'Adres ' + nu.a + ' zit in blok ' + nu.b + ' (gehele deling ' + nu.a + ' : 4)' + (st.modus === 'direct' ? ', lijn ' + nu.lijn + ' (rest van ' + nu.b + ' : 4)' : '') + '. ' + (nu.hit ? 'Dat blok staat al in de cache: hit.' : UIT[nu.soort] + (nu.weg !== null ? ' Blok ' + nu.weg + ' wordt overschreven.' : ''));
+    const rij = (a, b, c) => h('tr', { key: a }, h('td', { style: { textAlign: 'left' } }, a), h('td', null, b), h('td', null, c));
+    return {
+      schema: this.teken(h, sim), uitleg,
+      reeksEl: sim.map((x, i) => h('span', { key: i, style: { fontFamily: 'var(--font-mono)', fontSize: 14, lineHeight: 1.25, textAlign: 'center', width: 34, padding: '2px 0', borderRadius: 3, border: '1px solid ' + (i === n - 1 ? '#1d2a3a' : 'var(--rule)'), background: i >= n ? '#fff' : x.hit ? '#d8ecd9' : '#f7d9d1', color: '#1d2a3a' } }, x.a, h('br'), h('b', null, i < n ? (x.hit ? 'H' : 'M') : '·'))),
+      patronen: Object.keys(PATROON).map(k => kn(PATROON[k].naam, st.p === k, () => this.kies(k), k)), patroonTekst: st.p ? PATROON[st.p].t : 'Je eigen reeks van ' + st.adr.length + ' adressen.',
+      eigen: st.eigen, onEigen: e => { const t = e.target.value, a = (t.match(/\d+/g) || []).map(Number).filter(x => x < 64).slice(0, 64); if (a.length) this.setState({ eigen: t, adr: a, p: null, n: 0 }); else this.setState({ eigen: t }); },
+      onStap: () => this.setState({ n: Math.min(n + 1, sim.length) }), onAlles: () => this.setState({ n: sim.length }), onReset: () => this.setState({ n: 0 }),
+      modi: [['direct', 'Vaste lijn (direct-mapped)'], ['vrij', 'Vrije keuze (oudste eruit)']].map(([k, l]) => kn(l, st.modus === k, () => this.setState({ modus: k }), k)),
+      modusTekst: st.modus === 'direct' ? 'Elk blok hoort bij precies één lijn: bloknummer modulo 4. De kleuren tonen welke blokken een lijn delen.' : 'Een blok mag op elke lijn. Is de cache vol, dan verdwijnt het blok dat het langst niet gebruikt is.',
+      tc: st.tc, tm: st.tm, onTc: e => this.setState({ tc: +e.target.value }), onTm: e => this.setState({ tm: +e.target.value }),
+      hits: hits + ' van ' + n, hr: n ? this.nl(hr * 100, 1) + ' %' : '-',
+      formule: n ? '= ' + st.tc + ' + ' + this.nl(1 - hr, 3) + ' · ' + st.tm + ' = ' + this.nl(teff, 1) + ' ns' : '',
+      winst: n ? (teff < st.tm ? 'Zonder cache duurt elke toegang ' + st.tm + ' ns. Met cache gaat het gemiddeld ' + this.nl(st.tm / teff, 1) + ' keer sneller.' : 'Met deze hitrate is het systeem met cache niet sneller dan zonder.') : 'Voer eerst enkele toegangen uit.',
+      schaal: h('table', { className: 'tab' }, h('thead', null, h('tr', null, ['geheugen', 'toegangstijd', 'op mensenmaat'].map(x => h('th', { key: x }, x)))), h('tbody', null, rij('L1-cache', '1 ns', '1 seconde'), rij('Hoofdgeheugen (RAM)', '100 ns', '1 minuut en 40 seconden'), rij('NVMe-SSD', '100 µs', 'ongeveer 28 uur'), rij('Harde schijf (HDD)', '10 ms', 'ongeveer 116 dagen')))
+    };
+  }
+}
+</script>
+</body>
+</html>

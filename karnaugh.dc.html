@@ -49,7 +49,8 @@
         </sc-for>
       </div>
     </div>
-    <button onClick="{{ clearAll }}" style="margin-left:auto;height:34px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:13.5px;font-weight:500;border:1px solid var(--rule);background:#f4f1ea;color:var(--muted)">Wissen</button>
+    <button onClick="{{ onToon }}" aria-expanded="{{ toonStr }}" style="margin-left:auto;height:34px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:13.5px;font-weight:600;border:1px solid var(--accent);background:#fff;color:var(--accent)">{{ toonLabel }}</button>
+    <button onClick="{{ clearAll }}" style="height:34px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:13.5px;font-weight:500;border:1px solid var(--rule);background:#f4f1ea;color:var(--muted)">Wissen</button>
   </div>
 
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">
@@ -84,7 +85,12 @@
     <div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:14px">
       <div style="background:oklch(0.97 0.025 300);border:1px solid oklch(0.86 0.06 300);border-radius:4px;padding:14px 18px">
         <div style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:#6f6585;font-weight:600">{{ resTitle }}</div>
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:oklch(0.4 0.13 300);margin-top:8px;overflow-x:auto;padding-top:4px">f = {{ resEl }}</div>
+        <sc-if value="{{ toon }}" hint-placeholder-val="{{ true }}">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:oklch(0.4 0.13 300);margin-top:8px;overflow-x:auto;padding-top:4px">f = {{ resEl }}</div>
+        </sc-if>
+        <sc-if value="{{ verborgen }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:14px;color:var(--ink-2);margin-top:8px;line-height:1.5">Oplossing verborgen. Zoek eerst zelf de groepen en de uitdrukking.</div>
+        </sc-if>
         <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.6">{{ mintermStr }}</div>
       </div>
 
@@ -117,7 +123,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { n: 4, vals: [0,1,0,0, 0,1,1,1, 1,1,0,0, 1,1,0,0], mode: 'sop', text: '', err: '' };
+  state = { n: 4, vals: [0,1,0,0, 0,1,1,1, 1,1,0,0, 1,1,0,0], mode: 'sop', text: '', err: '', toon: true };
   ACC = 'oklch(0.64 0.13 300)';
   HUES = [20, 150, 255, 75, 330, 195];
   gray(k) { return k === 1 ? [0, 1] : [0, 1, 3, 2]; }
@@ -183,7 +189,7 @@ class Component extends DCLogic {
       for (let c = 0; c < C; c++) {
         const i = idxAt(m, r, c), v = vals[i];
         const ov = [];
-        gdata.forEach(gd => {
+        if (this.state.toon) gdata.forEach(gd => {
           const g = gd.per[m];
           if (!g.inG[r][c]) return;
           const t = !at(g, r - 1, c), b = !at(g, r + 1, c), l = !at(g, r, c - 1), rt = !at(g, r, c + 1);
@@ -207,7 +213,8 @@ class Component extends DCLogic {
       nBtns: [2, 3, 4, 5].map(k => this.btn(String(k), n === k, this.setN(k))),
       modeBtns: [['sop', 'Somvorm (1\u2019en)'], ['pos', 'Productvorm (0\u2019en)']].map(([k, l]) => this.btn(l, mode === k, () => this.setState({ mode: k }))),
       clearAll: this.clearAll, C, maps, groups,
-      fiveNote: n === 5 ? ' Een cel in de bovenste kaart en de cel op dezelfde plaats in de onderste kaart zijn ook buren (alleen A verschilt).' : '', hasGroups: groups.length > 0,
+      fiveNote: n === 5 ? ' Een cel in de bovenste kaart en de cel op dezelfde plaats in de onderste kaart zijn ook buren (alleen A verschilt).' : '', hasGroups: this.state.toon && groups.length > 0,
+      toon: this.state.toon, verborgen: !this.state.toon, toonStr: String(this.state.toon), toonLabel: this.state.toon ? 'Verberg oplossing' : 'Toon oplossing', onToon: () => this.setState({ toon: !this.state.toon }),
       resTitle: pos ? 'Minimale productvorm' : 'Minimale somvorm', resEl: B.view(node, h), mintermStr,
       text: this.state.text, onText: this.onText, err: this.state.err, border: this.state.err ? '#d6492f' : '#d9d1bf',
     };

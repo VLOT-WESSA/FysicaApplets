@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toestandsdiagram en tijdsdiagram · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/toestandsdiagram.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:300}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  button,select{font-family:inherit}
+  a{color:var(--muted)} a:hover{color:var(--ink)}
+  .hoofd{display:flex;gap:18px;align-items:flex-start}
+  .figuur{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:14px}
+  .paneel{flex:none;width:350px;display:flex;flex-direction:column;gap:12px}
+  .podium{background:var(--stage);border:1px solid var(--ink);border-radius:4px;box-shadow:var(--shadow);padding:8px;overflow-x:auto}
+  .podium svg{display:block;width:100%;height:auto;margin:0 auto}
+  .rij{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .toggle,.btn-secondary,.btn-accent{min-height:36px;padding:0 12px;font-size:14px}
+  .btn-accent{white-space:nowrap;padding:0 9px}
+  .toggle{font-weight:600}
+  .waarde{font-family:var(--font-mono);font-size:14px}
+  .veld{height:38px;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:0 10px;font-family:var(--font-mono);font-size:15px;color:var(--ink);width:100%}
+  .lbl{display:flex;justify-content:space-between;font-size:14px}
+  input[type=range]{width:100%}
+  .tab{border-collapse:collapse;font-family:var(--font-mono);font-size:15px}
+  .tab th,.tab td{padding:4px 10px;text-align:center;border:1px solid var(--rule)}
+  .tab th{color:var(--ink-2);font-weight:600;background:#f4f1ea}
+  .tab .sep{border-left:2px solid var(--ink)}
+  .tab tr.nu td{background:oklch(0.9 0.07 300);font-weight:600}
+  .fout{color:#8a3b2c;font-size:14px}
+  svg text{font-family:var(--font-body)}
+  svg text.m{font-family:var(--font-mono)}
+  svg .klik{cursor:pointer}
+  svg .klik:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  @media (max-width:900px){.hoofd{flex-direction:column;align-items:stretch}.paneel{width:auto}}
+  @media (max-width:760px){.podium svg{min-width:580px}.tab{font-size:13px}.tab th,.tab td{padding:4px 6px}}
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--ink);min-height:100vh;padding:16px 22px 26px">
+  <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Toestandsdiagram en tijdsdiagram</h1>
+  </div>
+  <div class="hoofd">
+    <div class="figuur">
+      <div class="podium">{{ diagram }}</div>
+      <div class="podium">{{ tijd }}</div>
+    </div>
+    <div class="paneel">
+      <div class="panel-card">
+        <div class="sec-title">Machine (Moore)</div>
+        <div class="rij">{{ keuze }}</div>
+        <div class="help">{{ uitleg }}</div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Bedienen</div>
+        <sc-if value="{{ heeftIn }}" hint-placeholder-val="{{ true }}">
+          <div class="rij"><span style="font-size:14px;margin-right:4px">Ingang IN</span>{{ inKnoppen }}</div>
+        </sc-if>
+        <div class="action-row">
+          <button class="btn-accent" onClick="{{ onPuls }}">Klokpuls</button>
+          <button class="btn-secondary" onClick="{{ onReset }}">Reset</button>
+        </div>
+        <div class="rij">
+          <button class="btn-secondary" onClick="{{ onTerug }}">Vorige puls</button>
+          <button class="btn-secondary" onClick="{{ onSpeel }}">{{ speelTekst }}</button>
+        </div>
+        <sc-if value="{{ heeftIn }}" hint-placeholder-val="{{ true }}">
+          <label style="font-size:14px;display:flex;flex-direction:column;gap:4px">Ingangsreeks om af te spelen
+            <input class="veld" type="text" value="{{ reeks }}" onInput="{{ onReeks }}" spellcheck="false" autocomplete="off"></label>
+        </sc-if>
+        <div class="help">{{ status }}</div>
+      </div>
+      <div class="panel-card">
+        <div class="lbl" style="align-items:center"><span class="sec-title">Toestandstabel</span><button class="btn-secondary" onClick="{{ onTabel }}">{{ tabelTekst }}</button></div>
+        <sc-if value="{{ toonTabel }}" hint-placeholder-val="{{ true }}">
+          <div style="overflow-x:auto">{{ tabel }}</div>
+          <div class="help">{{ tabelNota }}</div>
+        </sc-if>
+        <div class="rij">{{ bewerkKnop }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800}}">
+const S = (n, o, next, extra) => Object.assign({ n, o, next }, extra || {});
+const MACHINES = {
+  d10: { naam: "Detector '10'", inp: true, bits: 2, outs: ['Z'], reeks: '0100110', s: [S('S0', [0], [0, 1]), S('S1', [0], [2, 1]), S('S2', [1], [0, 1])],
+    tekst: 'Z wordt 1 als de laatste twee ingelezen bits 1 en dan 0 waren. Dit is het voorbeeld uit de cursus.' },
+  oneven: { naam: 'Oneven aantal enen', inp: true, bits: 1, outs: ['Z'], reeks: '10111', s: [S('S0', [0], [0, 1]), S('S1', [1], [1, 0])],
+    tekst: 'Z is 1 als er tot nu toe een oneven aantal enen is binnengekomen.' },
+  d101: { naam: "Detector '101'", inp: true, bits: 2, outs: ['Z'], reeks: '10101100', s: [S('S0', [0], [0, 1]), S('S1', [0], [2, 1]), S('S2', [0], [0, 3]), S('S3', [1], [2, 1])],
+    tekst: 'Z wordt 1 als de laatste drie bits 101 waren. Overlappende patronen tellen mee.' },
+  teller: { naam: '3-bit teller', inp: false, bits: 3, outs: [], s: [0, 1, 2, 3, 4, 5, 6, 7].map(i => S(i.toString(2).padStart(3, '0'), [], [(i + 1) % 8], { sub: String(i) })),
+    tekst: 'Telt bij elke klokpuls één op en begint na 7 weer bij 0. Er is geen ingang.' },
+  licht: { naam: 'Verkeerslicht', inp: false, bits: 2, outs: ['rood', 'groen', 'geel'], s: [S('S0', [1, 0, 0], [1], { sub: 'rood', kleur: '#d9584a' }), S('S1', [0, 1, 0], [2], { sub: 'groen', kleur: '#4c9f63' }), S('S2', [0, 0, 1], [0], { sub: 'geel', kleur: '#e3b63a' })],
+    tekst: 'Rood, groen, geel en terug naar rood. Code 11 wordt niet gebruikt.' },
+  eigen: { naam: 'Eigen machine', inp: true, bits: 2, outs: ['Z'], reeks: '10110', s: [S('S0', [0], [0, 1]), S('S1', [0], [0, 2]), S('S2', [0], [0, 3]), S('S3', [1], [0, 3])],
+    tekst: 'Kies zelf in de tabel de volgende toestand en de uitgang. Bij de start herkent ze drie enen na elkaar.' }
+};
+const kopie = (x) => JSON.parse(JSON.stringify(x));
+class Component extends DCLogic {
+  state = { k: 'd10', m: kopie(MACHINES.d10), IN: 0, hist: [{ s: 0, i: null }], reeks: '0100110', speelt: false, rest: '', tabel: true, bewerk: false };
+  componentWillUnmount() { clearInterval(this.t); }
+  kies(k) { this.stop(); const m = kopie(MACHINES[k]); this.setState({ k, m, IN: 0, hist: [{ s: 0, i: null }], reeks: m.reeks || '', bewerk: k === 'eigen', tabel: true }); }
+  stop() { clearInterval(this.t); this.setState({ speelt: false }); }
+  puls(inp) { this.setState(st => { const nu = st.hist[st.hist.length - 1].s, i = st.m.inp ? inp : 0; return { hist: st.hist.concat([{ s: st.m.s[nu].next[i], i: st.m.inp ? i : null }]) }; }); }
+  speel() {
+    if (this.state.speelt) { this.stop(); return; }
+    const m = this.state.m;
+    if (m.inp) {
+      let rest = this.state.reeks.replace(/[^01]/g, ''); if (!rest) return;
+      // eerst de ingang tonen, een halve periode later de stijgende flank
+      let flank = false; this.setState({ speelt: true, IN: +rest[0] });
+      this.t = setInterval(() => {
+        if (!flank) { this.puls(+rest[0]); rest = rest.slice(1); flank = true; if (!rest) this.stop(); }
+        else { this.setState({ IN: +rest[0] }); flank = false; }
+      }, 650);
+    } else { this.setState({ speelt: true }); this.t = setInterval(() => this.puls(0), 900); }
+  }
+  // ---------- toestandsdiagram ----------
+  tekenDiagram(h) {
+    const { m, hist } = this.state, n = m.s.length, W = 680, H = 400, r = n > 4 ? 32 : 40;
+    const nu = hist[hist.length - 1], vorig = hist.length > 1 ? hist[hist.length - 2] : null;
+    const pos = m.s.map((_, i) => {
+      if (n === 2) return { x: 210 + i * 260, y: 225, u: [0, -1] };
+      const a = (n === 3 ? [-150, -30, 90][i] : n === 4 ? [-150, -30, 30, 150][i] : -90 + i * 45) * Math.PI / 180;
+      return { x: 340 + (n > 4 ? 215 : 185) * Math.cos(a), y: 205 + (n > 4 ? 145 : n === 3 ? 105 : 175) * Math.sin(a), u: [Math.cos(a), Math.sin(a)] };
+    });
+    const el = [], pijlen = {};
+    m.s.forEach((s, a) => s.next.forEach((b, i) => { const k = a + '>' + b; (pijlen[k] = pijlen[k] || { a, b, l: [] }).l.push(i); }));
+    Object.values(pijlen).forEach(p => {
+      const A = pos[p.a], B = pos[p.b], net = vorig && vorig.s === p.a && nu.s === p.b && (!m.inp || p.l.includes(nu.i));
+      const kl = net ? '#6d4fae' : '#3a4757'; let d, lx, ly;
+      if (p.a === p.b) {
+        const g = Math.atan2(A.u[1], A.u[0]), q = (da, R) => [A.x + R * Math.cos(g + da), A.y + R * Math.sin(g + da)];
+        const s = q(-0.45, r), e = q(0.45, r + 5), c1 = q(-0.6, r + 58), c2 = q(0.6, r + 58);
+        d = `M${s} C${c1} ${c2} ${e}`; [lx, ly] = q(0, r + 55);
+      } else {
+        const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy), beide = pijlen[p.b + '>' + p.a], bend = beide ? 46 : n > 4 ? 0 : 26;
+        const cx = (A.x + B.x) / 2 + dy / L * bend, cy = (A.y + B.y) / 2 - dx / L * bend;
+        const ua = Math.hypot(cx - A.x, cy - A.y), ub = Math.hypot(cx - B.x, cy - B.y);
+        d = `M${A.x + (cx - A.x) / ua * r},${A.y + (cy - A.y) / ua * r} Q${cx},${cy} ${B.x + (cx - B.x) / ub * (r + 5)},${B.y + (cy - B.y) / ub * (r + 5)}`;
+        const k = bend / 2 + 19; lx = (A.x + B.x) / 2 + dy / L * k; ly = (A.y + B.y) / 2 - dx / L * k;
+      }
+      el.push(h('path', { key: 'p' + p.a + '-' + p.b, d, fill: 'none', stroke: kl, strokeWidth: net ? 4 : 2, markerEnd: net ? 'url(#pa)' : 'url(#pi)' }));
+      if (m.inp) el.push(h('text', { key: 'l' + p.a + '-' + p.b, className: 'm', x: lx, y: ly + 6, textAnchor: 'middle', fontSize: 19, fontWeight: 600, fill: kl, stroke: '#fbf8f1', strokeWidth: 5, paintOrder: 'stroke' }, p.l.join(', ')));
+    });
+    m.s.forEach((s, i) => {
+      const P = pos[i], act = i === nu.s, sub = s.sub || m.outs.map((o, j) => o + '=' + s.o[j]).join(' ');
+      el.push(h('circle', { key: 'c' + i, cx: P.x, cy: P.y, r, fill: act ? (s.kleur || '#e3d7fb') : '#fffdf7', stroke: act ? '#6d4fae' : '#1d2a3a', strokeWidth: act ? 4 : 2 }));
+      el.push(h('text', { key: 'n' + i, className: 'm', x: P.x, y: P.y - 3, textAnchor: 'middle', fontSize: 19, fontWeight: 600, fill: '#1d2a3a' }, s.n));
+      el.push(h('text', { key: 's' + i, className: 'm', x: P.x, y: P.y + 17, textAnchor: 'middle', fontSize: 15, fill: '#1d2a3a' }, sub));
+    });
+    const mk = (id, c, w) => h('marker', { key: id, id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: w, markerHeight: w, orient: 'auto-start-reverse' }, h('path', { d: 'M0 0L10 5L0 10z', fill: c }));
+    return h('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Toestandsdiagram, huidige toestand ' + m.s[nu.s].n, style: { maxWidth: 900 } }, h('defs', null, mk('pi', '#3a4757', 7), mk('pa', '#6d4fae', 5)), el);
+  }
+  // ---------- tijdsdiagram ----------
+  tekenTijd(h) {
+    const { m, hist, IN } = this.state, X0 = 78, kw = 56, N = 11, rh = 38, van = Math.max(0, hist.length - N), H = hist.slice(van);
+    const el = [], bit = (s, b) => (s >> b) & 1; let y = 30;
+    const rij = (naam, segs, kleur) => { // segs: [x0, x1, waarde]
+      const hoog = y + 4, laag = y + rh - 12; let d = '', vor = null;
+      segs.forEach(([a, b, v]) => { const Y = v ? hoog : laag; d += (vor === null ? `M${a},${Y}` : `L${a},${Y}`) + `L${b},${Y}`; vor = v; });
+      el.push(h('text', { key: 't' + naam, className: 'm', x: X0 - 12, y: y + rh / 2 + 3, textAnchor: 'end', fontSize: 16, fontWeight: 600, fill: '#1d2a3a' }, naam));
+      el.push(h('line', { key: 'g' + naam, x1: X0, x2: X0 + N * kw, y1: laag, y2: laag, stroke: '#ddd5c3', strokeWidth: 1 }));
+      el.push(h('path', { key: 'd' + naam, d, fill: 'none', stroke: kleur, strokeWidth: 2.6 })); y += rh;
+    };
+    const hoogte = 30 + rh * (1 + (m.inp ? 1 : 0) + m.bits + m.outs.length) + 6;
+    H.forEach((e, k) => { const x = X0 + k * kw; if (e.i !== null || k + van > 0) el.push(h('line', { key: 'f' + k, x1: x, x2: x, y1: 24, y2: hoogte - 6, stroke: '#9372c8', strokeWidth: 1.2, strokeDasharray: '4 4' }));
+      el.push(h('text', { key: 'h' + k, className: 'm', x: x + kw / 2, y: 17, textAnchor: 'middle', fontSize: 14, fill: k === H.length - 1 ? '#5b3f99' : '#4f5b69', fontWeight: k === H.length - 1 ? 700 : 400 }, m.s[e.s].n)); });
+    const ck = []; H.forEach((e, k) => { const x = X0 + k * kw; if (k + van === 0) ck.push([x, x + kw, 0]); else ck.push([x, x + kw / 2, 1], [x + kw / 2, x + kw, 0]); });
+    rij('CLK', ck, '#6d4fae');
+    if (m.inp) { const si = []; H.forEach((e, k) => { const x = X0 + k * kw, v = e.i === null ? null : e.i, w = k + 1 < H.length ? H[k + 1].i : IN; si.push([x, x + kw / 2, v === null ? w : v], [x + kw / 2, x + kw, w]); }); rij('IN', si, '#a8660f'); }
+    for (let b = m.bits - 1; b >= 0; b--) rij(m.bits === 1 ? 'Q' : 'Q' + b, H.map((e, k) => [X0 + k * kw, X0 + (k + 1) * kw, bit(e.s, b)]), '#1d2a3a');
+    m.outs.forEach((o, j) => rij(o, H.map((e, k) => [X0 + k * kw, X0 + (k + 1) * kw, m.s[e.s].o[j]]), '#2f7d4f'));
+    return h('svg', { viewBox: `0 0 ${X0 + N * kw + 8} ${hoogte}`, role: 'img', 'aria-label': 'Tijdsdiagram van de laatste klokpulsen', style: { maxWidth: 900 } }, el);
+  }
+  // ---------- toestandstabel ----------
+  tekenTabel(h) {
+    const { m, hist, IN, bewerk } = this.state, nu = hist[hist.length - 1].s, cb = (i) => i.toString(2).padStart(m.bits, '0').split('');
+    const Q = m.bits === 1 ? ['Q'] : Array.from({ length: m.bits }, (_, j) => 'Q' + (m.bits - 1 - j));
+    const wijzig = (f) => { this.stop(); const c = kopie(this.state.m); f(c); this.setState({ m: c, hist: [{ s: 0, i: null }] }); };
+    const kop = h('tr', null, Q.map(q => h('th', { key: q }, q)), m.inp ? h('th', { key: 'in' }, 'IN') : null, Q.map((q, j) => h('th', { key: q + '+', className: j ? '' : 'sep' }, q + '⁺')), m.outs.map((o, j) => h('th', { key: o, className: j ? '' : 'sep' }, o)), bewerk ? h('th', { key: 'v', className: 'sep' }, 'naar') : null);
+    const rijen = [];
+    for (let i = 0; i < (1 << m.bits); i++) (m.inp ? [0, 1] : [0]).forEach(x => {
+      const s = m.s[i], act = i === nu && (!m.inp || x === IN);
+      rijen.push(h('tr', { key: i + '-' + x, className: act ? 'nu' : '' }, cb(i).map((c, j) => h('td', { key: 'q' + j }, c)), m.inp ? h('td', { key: 'i' }, x) : null,
+        (s ? cb(s.next[x]) : Q.map(() => 'x')).map((c, j) => h('td', { key: 'n' + j, className: j ? '' : 'sep' }, c)),
+        m.outs.map((o, j) => h('td', { key: 'o' + j, className: j ? '' : 'sep' }, !s ? 'x' : bewerk ? h('button', { className: 'btn-secondary', style: { minHeight: 28, padding: '0 9px' }, 'aria-label': o + ' van ' + s.n + ' wisselen', onClick: () => wijzig(c => { c.s[i].o[j] = 1 - c.s[i].o[j]; }) }, s.o[j]) : s.o[j])),
+        bewerk ? h('td', { key: 'v', className: 'sep' }, s ? h('select', { value: s.next[x], 'aria-label': 'Volgende toestand van ' + s.n + (m.inp ? ' bij IN = ' + x : ''), style: { fontSize: 14, height: 28 }, onChange: e => { const v = +e.target.value; wijzig(c => { c.s[i].next[x] = v; }); } }, m.s.map((t, j) => h('option', { key: j, value: j }, t.n))) : 'x') : null));
+    });
+    return h('table', { className: 'tab' }, h('thead', null, kop), h('tbody', null, rijen));
+  }
+  renderVals() {
+    const h = React.createElement, st = this.state, m = st.m, nu = st.hist[st.hist.length - 1];
+    const kn = (l, on, f, key) => h('button', { key: key || l, className: 'toggle', 'aria-pressed': String(on), style: { background: on ? 'var(--accent)' : 'white', color: on ? '#fff' : 'var(--muted)' }, onClick: f }, l);
+    const s = m.s[nu.s], uit = m.outs.length ? ', ' + m.outs.map((o, j) => o + ' = ' + s.o[j]).join(', ') : '';
+    const vol = m.s[s.next[m.inp ? st.IN : 0]].n;
+    return {
+      diagram: this.tekenDiagram(h), tijd: this.tekenTijd(h), tabel: this.tekenTabel(h),
+      keuze: Object.keys(MACHINES).map(k => kn(MACHINES[k].naam, st.k === k, () => this.kies(k), k)), uitleg: m.tekst,
+      heeftIn: m.inp, inKnoppen: [0, 1].map(v => kn(String(v), st.IN === v, () => this.setState({ IN: v }))),
+      onPuls: () => { this.stop(); this.puls(this.state.IN); }, onReset: () => { this.stop(); this.setState({ hist: [{ s: 0, i: null }], IN: 0 }); },
+      onTerug: () => { this.stop(); if (st.hist.length > 1) this.setState({ hist: st.hist.slice(0, -1), IN: nu.i === null ? st.IN : nu.i }); },
+      onSpeel: () => this.speel(), speelTekst: st.speelt ? 'Stop' : m.inp ? 'Speel reeks af' : 'Speel automatisch',
+      reeks: st.reeks, onReeks: e => this.setState({ reeks: e.target.value.replace(/[^01]/g, '').slice(0, 24) }),
+      status: 'Toestand ' + s.n + uit + (st.tabel ? '. Bij de volgende klokpuls' + (m.inp ? ' (IN = ' + st.IN + ')' : '') + ' gaat ze naar ' + vol + '.' : '. Voorspel zelf de volgende toestand.'),
+      toonTabel: st.tabel, tabelTekst: st.tabel ? 'Verberg' : 'Toon', onTabel: () => this.setState({ tabel: !st.tabel }),
+      tabelNota: (m.s.length < (1 << m.bits) ? 'x = don\'t care: deze code wordt niet gebruikt. ' : '') + 'De gekleurde rij geldt bij de volgende klokflank. De uitgang hoort bij de huidige toestand (Moore).',
+      bewerkKnop: st.tabel ? kn('Tabel aanpassen', st.bewerk, () => this.setState({ bewerk: !st.bewerk })) : null
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline met vijf trappen · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/pipeline.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:300}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  button,select{font-family:inherit}
+  a{color:var(--muted)} a:hover{color:var(--ink)}
+  .hoofd{display:flex;gap:18px;align-items:flex-start}
+  .figuur{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:14px}
+  .paneel{flex:none;width:350px;display:flex;flex-direction:column;gap:12px}
+  .podium{background:var(--stage);border:1px solid var(--ink);border-radius:4px;box-shadow:var(--shadow);padding:8px;overflow-x:auto}
+  .podium svg{display:block;width:100%;height:auto;margin:0 auto}
+  .rij{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .toggle,.btn-secondary,.btn-accent{min-height:36px;padding:0 12px;font-size:14px}
+  .btn-accent{white-space:nowrap;padding:0 9px}
+  .toggle{font-weight:600}
+  .waarde{font-family:var(--font-mono);font-size:14px}
+  .veld{height:38px;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:0 10px;font-family:var(--font-mono);font-size:15px;color:var(--ink);width:100%}
+  .lbl{display:flex;justify-content:space-between;font-size:14px}
+  input[type=range]{width:100%}
+  .tab{border-collapse:collapse;font-family:var(--font-mono);font-size:15px}
+  .tab th,.tab td{padding:4px 10px;text-align:center;border:1px solid var(--rule)}
+  .tab th{color:var(--ink-2);font-weight:600;background:#f4f1ea}
+  .tab .sep{border-left:2px solid var(--ink)}
+  .tab tr.nu td{background:oklch(0.9 0.07 300);font-weight:600}
+  .fout{color:#8a3b2c;font-size:14px}
+  svg text{font-family:var(--font-body)}
+  svg text.m{font-family:var(--font-mono)}
+  svg .klik{cursor:pointer}
+  svg .klik:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  @media (max-width:900px){.hoofd{flex-direction:column;align-items:stretch}.paneel{width:auto}}
+  @media (max-width:760px){.podium svg{min-width:720px}.tab{font-size:13px}.tab th,.tab td{padding:4px 6px}}
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--ink);min-height:100vh;padding:16px 22px 26px">
+  <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Pipeline met vijf trappen</h1>
+  </div>
+  <div class="hoofd">
+    <div class="figuur">
+      <div class="podium">{{ figuur }}</div>
+      <div class="panel-card">
+        <div class="sec-title">{{ cyclusTitel }}</div>
+        <div style="font-size:15px;line-height:1.55;min-height:70px">{{ uitleg }}</div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Resultaat</div>
+        <div style="overflow-x:auto">{{ resultaat }}</div>
+      </div>
+    </div>
+    <div class="paneel">
+      <div class="panel-card">
+        <div class="sec-title">Uitvoeren</div>
+        <div class="action-row">
+          <button class="btn-accent" onClick="{{ onStap }}">1 klokcyclus</button>
+          <button class="btn-secondary" onClick="{{ onAlles }}">Alles</button>
+          <button class="btn-secondary" onClick="{{ onReset }}">Reset</button>
+        </div>
+        <button class="btn-secondary" onClick="{{ onTerug }}">Vorige cyclus</button>
+        <div class="lbl" style="align-items:center"><span>Forwarding</span><span class="rij">{{ fwd }}</span></div>
+        <div class="help">{{ fwdTekst }}</div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Programma (8086-notatie)</div>
+        <div class="rij">{{ voorbeelden }}</div>
+        <textarea value="{{ src }}" onInput="{{ onSrc }}" rows="7" spellcheck="false" aria-label="Programma" style="width:100%;resize:vertical;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:8px 10px;font-family:var(--font-mono);font-size:15px;line-height:1.5;color:var(--ink)"></textarea>
+        <sc-if value="{{ err }}" hint-placeholder-val="{{ false }}"><div class="fout" role="alert">{{ err }}</div></sc-if>
+        <div class="help">Mogelijk: MOV, ADD, SUB, AND, OR, XOR, CMP, INC, DEC, NEG, NOT en NOP, hoogstens 8 regels. Alleen MOV mag naar het geheugen verwijzen.</div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">De vijf trappen</div>
+        <div class="help"><b>IF</b> instructie ophalen, <b>ID</b> decoderen en registers lezen, <b>EX</b> rekenen in de ALU, <b>MEM</b> geheugen lezen of schrijven, <b>WB</b> resultaat in het register zetten. De echte 8086 heeft maar twee trappen. We doen alsof dezelfde instructies op een moderne pipeline lopen.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800}}">
+const TR = ['IF', 'ID', 'EX', 'MEM', 'WB'], KL = { IF: '#d9d9ff', ID: '#d5f5d5', EX: '#ffdcb8', MEM: '#ead9f7', WB: '#fff3b0' };
+const R16 = ['AX', 'BX', 'CX', 'DX', 'SI', 'DI', 'BP', 'SP'];
+const VB = {
+  onaf: ['Onafhankelijk', 'MOV AX, 5\nMOV BX, 3\nMOV CX, 8\nMOV DX, 1\nMOV SI, 2'],
+  load: ['Load-hazard', 'MOV AX, [BX]\nADD CX, AX\nSUB DX, SI'],
+  oef: ['Twee hazards', 'MOV AX, [BX]\nADD CX, AX\nSUB DX, CX'],
+  alu: ['ALU-keten', 'ADD AX, BX\nADD CX, AX\nADD DX, CX\nMOV [SI], DX'],
+  orde: ['Andere volgorde', 'MOV AX, [BX]\nSUB DX, SI\nADD CX, AX']
+};
+function lees(src) {
+  const ins = [];
+  src.split(/\r?\n/).forEach((r, i) => {
+    const t = r.replace(/;.*$/, '').trim().toUpperCase(); if (!t || t === 'HLT' || t === '.CODE') return;
+    const fout = (m) => { throw new Error('Regel ' + (i + 1) + ': ' + m); };
+    const mm = /^([A-Z]+)\s*(.*)$/.exec(t); if (!mm) fout('onbegrijpelijk.');
+    const mn = mm[1], ops = mm[2] ? mm[2].split(',').map(x => x.trim()) : [];
+    const op = (o) => {
+      if (R16.includes(o)) return { t: 'r', r: o };
+      const g = /^(?:WORD PTR\s+)?\[(.+)\]$/.exec(o);
+      if (g) { const d = g[1].split(/[+-]/).map(x => x.trim()); d.forEach(x => { if (!['BX', 'BP', 'SI', 'DI'].includes(x) && !/^(\d[0-9A-F]*H|\d+)$/.test(x)) fout('"' + x + '" kan niet tussen [ ].'); }); return { t: 'm', rs: d.filter(x => R16.includes(x)) }; }
+      if (/^-?(\d[0-9A-F]*H|\d+)$/.test(o)) return { t: 'i' };
+      fout('operand "' + o + '" niet begrepen.');
+    };
+    const p = ops.map(op), I = { tekst: t.replace(/\s*,\s*/g, ', '), leest: [], schrijft: null, load: false };
+    const nodig = (n) => { if (p.length !== n) fout(mn + ' heeft ' + n + ' operand' + (n === 1 ? '' : 'en') + ' nodig.'); };
+    if (mn === 'NOP') nodig(0);
+    else if (mn === 'MOV') { nodig(2); const [d, s] = p;
+      if (d.t === 'i') fout('je kan niet naar een getal schrijven.'); if (d.t === 'm' && s.t === 'm') fout('MOV kan niet van geheugen naar geheugen.');
+      I.leest = (d.t === 'm' ? d.rs : []).concat(s.t === 'r' ? [s.r] : s.t === 'm' ? s.rs : []); I.schrijft = d.t === 'r' ? d.r : null; I.load = s.t === 'm'; I.store = d.t === 'm'; }
+    else if (['ADD', 'SUB', 'AND', 'OR', 'XOR', 'CMP'].includes(mn)) { nodig(2); const [d, s] = p;
+      if (d.t === 'm' || s.t === 'm') fout('haal de waarde eerst met MOV in een register.'); if (d.t !== 'r') fout('de eerste operand moet een register zijn.');
+      I.leest = [d.r].concat(s.t === 'r' ? [s.r] : []); I.schrijft = mn === 'CMP' ? null : d.r; }
+    else if (['INC', 'DEC', 'NEG', 'NOT'].includes(mn)) { nodig(1); if (p[0].t !== 'r') fout('gebruik een register.'); I.leest = [p[0].r]; I.schrijft = p[0].r; }
+    else fout(mn + ' wordt hier niet ondersteund.');
+    ins.push(I);
+  });
+  if (ins.length > 8) throw new Error('Hoogstens 8 instructies.');
+  return ins;
+}
+// begintijd van elke trap; een instructie blijft in haar trap tot de volgende vrij is
+function plan(ins, fwd) {
+  const T = [], info = [];
+  ins.forEach((I, i) => {
+    const v = i ? T[i - 1] : null, t = [0, 0, 0, 0, 0]; t[0] = v ? v[1] : 1; t[1] = Math.max(t[0] + 1, v ? v[2] : 0);
+    let ex = Math.max(t[1] + 1, v ? v[3] : 0); const vrij = ex, bron = [];
+    I.leest.filter((r, k, a) => a.indexOf(r) === k).forEach(r => {
+      for (let j = i - 1; j >= 0; j--) if (ins[j].schrijft === r) {
+        const klaar = fwd ? (ins[j].load ? T[j][3] : T[j][2]) : T[j][4]; // laatste cyclus waarin het resultaat gemaakt wordt
+        if (klaar + 1 > ex) ex = klaar + 1; bron.push({ j, r, klaar }); break;
+      }
+    });
+    t[2] = ex; t[3] = Math.max(ex + 1, v ? v[4] : 0); t[4] = t[3] + 1;
+    T.push(t); info.push({ stall: ex - vrij, bron: bron.map(b => Object.assign(b, { wacht: b.klaar + 1 > vrij, via: fwd && T[b.j][4] >= ex })) });
+  });
+  return { T, info, tot: T.length ? T[T.length - 1][4] : 0 };
+}
+class Component extends DCLogic {
+  state = { src: VB.load[1], vb: 'load', fwd: true, c: 0, ins: lees(VB.load[1]), err: '' };
+  zet(src, vb) { try { const ins = lees(src); this.setState({ src, vb: vb || null, ins, err: '', c: 0 }); } catch (e) { this.setState({ src, vb: null, err: e.message }); } }
+  teken(h, P) {
+    const { ins, c } = this.state, X0 = 178, kw = Math.max(46, Math.min(66, 660 / Math.max(8, P.tot))), rh = 46, N = Math.max(8, P.tot), W = X0 + N * kw + 12, H = 44 + ins.length * rh + 10, el = [];
+    const T = (k, x, y, t, o) => el.push(h('text', Object.assign({ key: k, className: 'm', x, y, textAnchor: 'middle', fontSize: 15, fill: '#1d2a3a' }, o), t));
+    if (c >= 1) el.push(h('rect', { key: 'kol', x: X0 + (Math.min(c, N) - 1) * kw, y: 4, width: kw, height: H - 8, fill: '#ece3fb' }));
+    T('kc', X0 - 12, 27, 'klokcyclus', { textAnchor: 'end', fontSize: 14 });
+    for (let k = 1; k <= N; k++) T('k' + k, X0 + (k - .5) * kw, 27, k, { fontWeight: k === c ? 700 : 400 });
+    const pijlen = [];
+    ins.forEach((I, i) => {
+      const y = 40 + i * rh, t = P.T[i]; T('i' + i, X0 - 12, y + 26, I.tekst, { textAnchor: 'end', fontWeight: 600 });
+      for (let k = t[0]; k <= t[4] && k <= c; k++) {
+        const s = t.lastIndexOf(t.filter(x => x <= k).pop()), begin = t[s] === k;
+        el.push(h('rect', { key: 'r' + i + k, x: X0 + (k - 1) * kw + 2, y: y + 3, width: kw - 4, height: rh - 10, fill: begin ? KL[TR[s]] : '#f9d5cd', stroke: begin ? '#1d2a3a' : '#a03a24', strokeWidth: 1.6, strokeDasharray: begin ? null : '5 3' }));
+        T('t' + i + k, X0 + (k - .5) * kw, y + 26, begin ? TR[s] : 'stall', { fontSize: 14, fontWeight: 600, fill: begin ? '#1d2a3a' : '#8a2f1b' });
+      }
+      P.info[i].bron.forEach((b, q) => { if (b.via && t[2] <= c) { const st = ins[b.j].load ? P.T[b.j][3] : P.T[b.j][2], x1 = X0 + st * kw - 6, y1 = 40 + b.j * rh + rh - 9, x2 = X0 + (t[2] - 1) * kw + 8, y2 = y + 3;
+        pijlen.push(h('line', { key: 'f' + i + q, x1, y1, x2, y2, stroke: '#a03a24', strokeWidth: 3, markerEnd: 'url(#fw)' })); } });
+    });
+    return h('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Pipelinediagram tot cyclus ' + c, style: { maxWidth: W * 1.35 } }, h('defs', null, h('marker', { id: 'fw', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto' }, h('path', { d: 'M0 0L10 5L0 10z', fill: '#a03a24' }))), el, pijlen);
+  }
+  renderVals() {
+    const h = React.createElement, st = this.state, P = plan(st.ins, st.fwd), Q = plan(st.ins, !st.fwd), n = st.ins.length, c = Math.min(st.c, P.tot), nl = (x) => x.toFixed(2).replace('.', ',');
+    const kn = (l, on, f, k) => h('button', { key: k, className: 'toggle', 'aria-pressed': String(on), style: { background: on ? 'var(--accent)' : 'white', color: on ? '#fff' : 'var(--muted)' }, onClick: f }, l);
+    const zin = [], p = (t) => zin.push(h('div', { key: zin.length }, t));
+    if (!n) p('Schrijf minstens één instructie.');
+    else if (c === 0) p('Voorspel eerst: moet er een instructie wachten? Klik daarna op “1 klokcyclus”.');
+    else {
+      st.ins.forEach((I, i) => { const t = P.T[i], inf = P.info[i];
+        const k = inf.bron.find(b => b.wacht);
+        if (inf.stall && c >= t[2] - inf.stall && c < t[2] && k) p(I.tekst + ' wacht op ' + k.r + ' van ' + st.ins[k.j].tekst + '. ' + (st.fwd ? 'Een waarde uit het geheugen is pas na MEM bekend. Ook met forwarding kost dat één cyclus.' : 'Zonder forwarding moet ' + k.r + ' eerst in het register staan (WB).'));
+        inf.bron.forEach(b => { if (b.via && c === t[2]) p(b.r + ' wordt van de ' + (st.ins[b.j].load ? 'MEM' : 'EX') + '-trap van ' + st.ins[b.j].tekst + ' rechtstreeks doorgestuurd naar de ALU voor ' + I.tekst + ' (forwarding).'); }); });
+      const klaar = st.ins.filter((_, i) => P.T[i][4] === c).map(I => I.tekst); if (klaar.length) p('Klaar na deze cyclus: ' + klaar.join(', ') + '.');
+      if (!zin.length) p('Geen hazard in deze cyclus. Elke trap werkt aan een andere instructie.');
+    }
+    const stalls = P.tot - (n ? 5 + n - 1 : 0), klaar = n && c >= P.tot, v = (x) => klaar ? x : '?';
+    const rij = (a, b, d) => h('tr', { key: a }, h('td', { style: { textAlign: 'left' } }, a), h('td', { style: { textAlign: 'left' } }, b), h('td', { style: { fontWeight: 600 } }, d));
+    return {
+      figuur: this.teken(h, P), cyclusTitel: c ? 'Klokcyclus ' + c : 'Voor de start', uitleg: zin,
+      resultaat: h('table', { className: 'tab' }, h('tbody', null, rij('zonder pipeline', 'n · k = ' + n + ' · 5', n * 5 + ' cycli'), rij('ideale pipeline', 'k + (n − 1) = 5 + ' + Math.max(0, n - 1), (n ? 4 + n : 0) + ' cycli'), rij('deze pipeline', 'ideaal + ' + v(stalls) + ' stall' + (stalls === 1 && klaar ? '' : 's'), v(P.tot) + ' cycli'), rij(st.fwd ? 'zonder forwarding' : 'met forwarding', 'ter vergelijking', v(Q.tot) + ' cycli'), rij('CPI', 'cycli : instructies', v(n ? nl(P.tot / n) : '-')), rij('versnelling', 'zonder : met pipeline', v(n ? nl(n * 5 / P.tot) : '-')))),
+      onStap: () => this.setState({ c: Math.min(c + 1, P.tot) }), onTerug: () => this.setState({ c: Math.max(0, c - 1) }), onAlles: () => this.setState({ c: P.tot }), onReset: () => this.setState({ c: 0 }),
+      fwd: [kn('Aan', st.fwd, () => this.setState({ fwd: true, c: 0 }), 'a'), kn('Uit', !st.fwd, () => this.setState({ fwd: false, c: 0 }), 'u')],
+      fwdTekst: st.fwd ? 'Een resultaat gaat meteen van EX of MEM naar de ALU van een latere instructie (rode pijl).' : 'Een instructie moet wachten tot het resultaat na WB in het register staat.',
+      voorbeelden: Object.keys(VB).map(k => kn(VB[k][0], st.vb === k, () => this.zet(VB[k][1], k), k)),
+      src: st.src, onSrc: e => this.zet(e.target.value), err: st.err
+    };
+  }
+}
+</script>
+</body>
+</html>

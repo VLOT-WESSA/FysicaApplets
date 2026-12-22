@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decoder, multiplexer en ALU · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/bouwstenen.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:300}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  button,select{font-family:inherit}
+  a{color:var(--muted)} a:hover{color:var(--ink)}
+  .hoofd{display:flex;gap:18px;align-items:flex-start}
+  .figuur{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:14px}
+  .paneel{flex:none;width:350px;display:flex;flex-direction:column;gap:12px}
+  .podium{background:var(--stage);border:1px solid var(--ink);border-radius:4px;box-shadow:var(--shadow);padding:8px;overflow-x:auto}
+  .podium svg{display:block;width:100%;height:auto;margin:0 auto}
+  .rij{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .toggle,.btn-secondary,.btn-accent{min-height:36px;padding:0 12px;font-size:14px}
+  .btn-accent{white-space:nowrap;padding:0 9px}
+  .toggle{font-weight:600}
+  .waarde{font-family:var(--font-mono);font-size:14px}
+  .veld{height:38px;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:0 10px;font-family:var(--font-mono);font-size:15px;color:var(--ink);width:100%}
+  .lbl{display:flex;justify-content:space-between;font-size:14px}
+  input[type=range]{width:100%}
+  .tab{border-collapse:collapse;font-family:var(--font-mono);font-size:15px}
+  .tab th,.tab td{padding:4px 10px;text-align:center;border:1px solid var(--rule)}
+  .tab th{color:var(--ink-2);font-weight:600;background:#f4f1ea}
+  .tab .sep{border-left:2px solid var(--ink)}
+  .tab tr.nu td{background:oklch(0.9 0.07 300);font-weight:600}
+  .fout{color:#8a3b2c;font-size:14px}
+  svg text{font-family:var(--font-body)}
+  svg text.m{font-family:var(--font-mono)}
+  svg .klik{cursor:pointer}
+  svg .klik:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  @media (max-width:900px){.hoofd{flex-direction:column;align-items:stretch}.paneel{width:auto}}
+  @media (max-width:760px){.podium svg{min-width:720px}.tab{font-size:13px}.tab th,.tab td{padding:4px 6px}}
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--ink);min-height:100vh;padding:16px 22px 26px">
+  <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Decoder, multiplexer en ALU</h1>
+  </div>
+  <div class="hoofd">
+    <div class="figuur">
+      <div class="podium">{{ schema }}</div>
+      <div class="panel-card"><div style="font-size:16px;line-height:1.55">{{ zin }}</div></div>
+    </div>
+    <div class="paneel">
+      <div class="panel-card">
+        <div class="sec-title">Bouwsteen</div>
+        <div class="rij">{{ keuze }}</div>
+        <div class="help">{{ uitleg }}</div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Ingangen (klik om te wisselen)</div>
+        {{ ingangen }}
+      </div>
+      <div class="panel-card">
+        <div class="lbl" style="align-items:center"><span class="sec-title">{{ tabelTitel }}</span><button class="btn-secondary" onClick="{{ onTabel }}">{{ tabelTekst }}</button></div>
+        <sc-if value="{{ toonTabel }}" hint-placeholder-val="{{ true }}"><div style="overflow-x:auto">{{ tabel }}</div></sc-if>
+        <div class="help">Groen en dik = 1, grijs en dun = 0. Lijnen met een stip zijn verbonden.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800}}">
+const AAN = '#2f7d4f', UIT = '#7c776c', INK = '#1d2a3a';
+const BEW = ['A·B (AND)', 'A+B (OR)', 'NOT B', 'A + B + Cin (optellen)'];
+const BS = {
+  dec: { naam: '2→4-decoder', t: 'De ingangen A1A0 vormen een binair getal. Alleen de uitgang met dat nummer wordt 1.', i: [['A1', 'A0']] },
+  mux: { naam: '4→1-multiplexer', t: 'De selectielijnen S1S0 kiezen welke ingang naar Y gaat. De andere ingangen hebben geen invloed.', i: [['S1', 'S0'], ['I0', 'I1', 'I2', 'I3']] },
+  alu: { naam: '1-bit ALU', t: 'Alle bewerkingen worden tegelijk uitgerekend. De decoder kiest met F1F0 welk resultaat naar OUT gaat.', i: [['F1', 'F0'], ['A', 'B', 'Cin']] },
+  alu4: { naam: '4-bit ALU', t: 'Vier 1-bit ALU\'s naast elkaar. De carry-uitgang van elk bit gaat naar de carry-ingang van het volgende, hogere bit (ripple carry).', i: [['F1', 'F0'], ['A3', 'A2', 'A1', 'A0'], ['B3', 'B2', 'B1', 'B0']] }
+};
+const alu1 = (a, b, c, f) => { const s = a ^ b ^ c, co = (a & b) | (c & (a ^ b)); return { and: a & b, or: a | b, nb: 1 - b, s, co, out: [a & b, a | b, 1 - b, s][f] }; };
+class Component extends DCLogic {
+  state = { k: 'dec', tabel: true, v: { A1: 1, A0: 0, S1: 0, S0: 1, I0: 0, I1: 1, I2: 1, I3: 0, F1: 1, F0: 1, A: 1, B: 1, Cin: 0 }, w: { F1: 1, F0: 1, A3: 1, A2: 0, A1: 1, A0: 1, B3: 0, B2: 1, B1: 1, B0: 0 } };
+  waarden() { return this.state.k === 'alu4' ? this.state.w : this.state.v; }
+  wissel(n) { const s = this.state.k === 'alu4' ? 'w' : 'v'; this.setState({ [s]: Object.assign({}, this.state[s], { [n]: 1 - this.state[s][n] }) }); }
+  pen(h) {
+    const el = []; let k = 0; const self = this;
+    const g = {
+      el,
+      d(v, pts) { const d = 'M' + pts.map(p => p.join(',')).join('L'); el.push(h('path', { key: k++, d, fill: 'none', stroke: '#fbf8f1', strokeWidth: 9 }), h('path', { key: k++, d, fill: 'none', stroke: v ? AAN : UIT, strokeWidth: v ? 4 : 2 })); },
+      stip(x, y, v) { el.push(h('circle', { key: k++, cx: x, cy: y, r: 5, fill: v ? AAN : UIT })); },
+      t(x, y, s, o) { el.push(h('text', Object.assign({ key: k++, className: 'm', x, y, fontSize: 17, fontWeight: 600, fill: INK, textAnchor: 'middle' }, o), s)); },
+      in(x, y, n, v) { el.push(h('g', { key: k++, className: 'klik', role: 'button', tabIndex: 0, 'aria-label': n + ' is ' + v + ', wisselen', onClick: () => self.wissel(n), onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); self.wissel(n); } } }, h('rect', { x: x - 74, y: y - 16, width: 74, height: 32, rx: 4, fill: v ? AAN : '#fffdf7', stroke: INK, strokeWidth: 1.6 }), h('text', { className: 'm', x: x - 37, y: y + 6, textAnchor: 'middle', fontSize: 17, fontWeight: 600, fill: v ? '#fff' : INK }, n + '=' + v))); },
+      uit(x, y, n, v) { el.push(h('rect', { key: k++, x, y: y - 16, width: 92, height: 32, rx: 4, fill: v ? AAN : '#fffdf7', stroke: INK, strokeWidth: 1.6 })); g.t(x + 46, y + 6, n + '=' + v, { fill: v ? '#fff' : INK }); },
+      blok(x, y, b, hg, s) { el.push(h('rect', { key: k++, x, y, width: b, height: hg, fill: '#fffdf7', stroke: INK, strokeWidth: 2 })); (Array.isArray(s) ? s : [s]).forEach((r, i, a) => g.t(x + b / 2, y + hg / 2 + 6 + (i - (a.length - 1) / 2) * 20, r, { fontSize: 16 })); },
+      // poort met linkerrand x, middelpunt y, hoogte hg
+      and(x, y, hg) { const r = hg / 2; el.push(h('path', { key: k++, d: `M${x},${y - r}h26a${r},${r} 0 0 1 0,${hg}h-26z`, fill: '#ddd8cc', stroke: INK, strokeWidth: 2 })); return x + 26 + r; },
+      or(x, y, hg) { const r = hg / 2; el.push(h('path', { key: k++, d: `M${x},${y - r}Q${x + 38},${y - r} ${x + 58},${y}Q${x + 38},${y + r} ${x},${y + r}Q${x + 16},${y} ${x},${y - r}z`, fill: '#ddd8cc', stroke: INK, strokeWidth: 2 })); return x + 58; },
+      not(x, y) { el.push(h('path', { key: k++, d: `M${x},${y - 14}L${x + 26},${y}L${x},${y + 14}z`, fill: '#ddd8cc', stroke: INK, strokeWidth: 2 }), h('circle', { key: k++, cx: x + 31, cy: y, r: 5, fill: '#fffdf7', stroke: INK, strokeWidth: 2 })); return x + 36; }
+    };
+    return g;
+  }
+  // rails: twee variabelen met hun inverse, geeft de x van elke rail
+  rails(g, a, b, va, vb, e) { // e: onderkant van de vier rails
+    const R = { a: 120, na: 190, b: 250, nb: 320 };
+    g.d(va, [[90, 40], [R.a, 40], [R.a, e[0]]]); g.d(va, [[R.a, 40], [142, 40]]); g.stip(R.a, 40, va); g.d(1 - va, [[178, 40], [R.na, 40], [R.na, e[1]]]); g.not(142, 40);
+    g.d(vb, [[90, 92], [R.b, 92], [R.b, e[2]]]); g.d(vb, [[R.b, 92], [272, 92]]); g.stip(R.b, 92, vb); g.d(1 - vb, [[308, 92], [R.nb, 92], [R.nb, e[3]]]); g.not(272, 92);
+    g.in(90, 40, a, va); g.in(90, 92, b, vb); return R;
+  }
+  svg(h, W, H, el, lab) { return h('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': lab, style: { maxWidth: Math.round(W * 1.45) } }, el); }
+  decoder(h) {
+    const v = this.state.v, g = this.pen(h), R = this.rails(g, 'A1', 'A0', v.A1, v.A0, [374, 218, 402, 324]), n = v.A1 * 2 + v.A0;
+    for (let i = 0; i < 4; i++) { const y = 154 + i * 78, a = i >> 1, b = i & 1, xa = a ? R.a : R.na, xb = b ? R.b : R.nb, sa = a ? v.A1 : 1 - v.A1, sb = b ? v.A0 : 1 - v.A0, o = +(n === i);
+      g.d(sa, [[xa, y - 14], [430, y - 14]]); g.stip(xa, y - 14, sa); g.d(sb, [[xb, y + 14], [430, y + 14]]); g.stip(xb, y + 14, sb);
+      const x = 430 + 26 + 26; g.d(o, [[x, y], [580, y]]); g.and(430, y, 52); g.uit(580, y, 'D' + i, o); g.t(626, y + 38, (a ? 'A1' : 'A̅1') + '·' + (b ? 'A0' : 'A̅0'), { fontSize: 15, fontWeight: 400 }); }
+    return this.svg(h, 700, 440, g.el, 'Decoder: uitgang D' + n + ' is 1');
+  }
+  mux(h) {
+    const v = this.state.v, g = this.pen(h), R = this.rails(g, 'S1', 'S0', v.S1, v.S0, [412, 228, 436, 344]), n = v.S1 * 2 + v.S0, uit = v['I' + n];
+    const xo = 640, ym = 298; const oy = [ym - 27, ym - 9, ym + 9, ym + 27], xk = [610, 590, 590, 610];
+    for (let i = 0; i < 4; i++) { const y = 160 + i * 92, a = i >> 1, b = i & 1, xa = a ? R.a : R.na, xb = b ? R.b : R.nb, sa = a ? v.S1 : 1 - v.S1, sb = b ? v.S0 : 1 - v.S0, I = v['I' + i], o = +(n === i && I);
+      g.d(sa, [[xa, y - 24], [470, y - 24]]); g.stip(xa, y - 24, sa); g.d(sb, [[xb, y], [470, y]]); g.stip(xb, y, sb); g.d(I, [[440, y + 24], [470, y + 24]]);
+      g.d(o, [[532, y], [xk[i], y], [xk[i], oy[i]], [xo + 8, oy[i]]]); g.and(470, y, 72); g.in(440, y + 24, 'I' + i, I); }
+    g.d(uit, [[xo + 58, ym], [730, ym]]); g.or(xo, ym, 76); g.uit(730, ym, 'Y', uit);
+    return this.svg(h, 840, 490, g.el, 'Multiplexer: ingang I' + n + ' gaat naar Y, Y is ' + uit);
+  }
+  alu(h) {
+    const v = this.state.v, g = this.pen(h), f = v.F1 * 2 + v.F0, r = alu1(v.A, v.B, v.Cin, f), res = [r.and, r.or, r.nb, r.s];
+    const xA = 120, xB = 150, Y = [150, 230, 310, 400], xo = 720, ym = 275, oy = [ym - 27, ym - 9, ym + 9, ym + 27], xk = [690, 670, 670, 690];
+    g.d(v.A, [[90, 118], [xA, 118], [xA, 380], [220, 380]]); g.d(v.B, [[90, 170], [xB, 170], [xB, 410], [220, 410]]);
+    // decoder
+    g.d(v.F1, [[90, 30], [430, 30]]); g.d(v.F0, [[90, 70], [430, 70]]);
+    const sx = [582, 556, 530, 504]; for (let i = 3; i >= 0; i--) g.d(+(f === i), [[sx[i], 86], [sx[i], Y[i] - 14], [600, Y[i] - 14]]);
+    g.blok(430, 14, 176, 72, '2→4-decoder'); for (let i = 0; i < 4; i++) g.t(sx[i] + 1, 80, 'D' + i, { fontSize: 13 });
+    // logische eenheid
+    const naar = (y, dy, x, val, rail) => { g.d(val, [[rail, y + dy], [x, y + dy]]); g.stip(rail, y + dy, val); };
+    naar(Y[0], -2, 220, v.A, xA); naar(Y[0], 26, 220, v.B, xB); naar(Y[1], -2, 226, v.A, xA); naar(Y[1], 26, 226, v.B, xB); naar(Y[2], 14, 228, v.B, xB);
+    g.d(v.Cin, [[90, 440], [220, 440]]);
+    [[0, 272], [1, 278], [2, 264]].forEach(([i, x]) => g.d(res[i], [[x, Y[i] + 14 - (i === 0 ? 2 : i === 1 ? 2 : 0)], [600, Y[i] + 14 - (i < 2 ? 2 : 0)]]));
+    g.d(r.s, [[320, Y[3] + 14], [600, Y[3] + 14]]); g.d(r.co, [[320, 446], [830, 446]]);
+    g.and(220, Y[0] + 12, 52); g.or(220, Y[1] + 12, 52); g.not(228, Y[2] + 14); g.blok(220, 364, 100, 96, ['full-', 'adder']);
+    ['A·B', 'A+B', 'B̅', 'som'].forEach((s, i) => g.t(390, Y[i] + 4, s + ' = ' + res[i], { fontSize: 15 })); g.t(390, 438, 'Cout', { fontSize: 15 });
+    // selectie
+    for (let i = 0; i < 4; i++) { const o = +(f === i && res[i]); g.d(o, [[652, Y[i]], [xk[i], Y[i]], [xk[i], oy[i]], [xo + 8, oy[i]]]); g.and(600, Y[i], 52); }
+    g.d(r.out, [[xo + 58, ym], [830, ym]]); g.or(xo, ym, 76);
+    g.uit(830, ym, 'OUT', r.out); g.uit(830, 446, 'Cout', r.co);
+    g.in(90, 30, 'F1', v.F1); g.in(90, 70, 'F0', v.F0); g.in(90, 118, 'A', v.A); g.in(90, 170, 'B', v.B); g.in(90, 440, 'Cin', v.Cin);
+    return this.svg(h, 936, 478, g.el, '1-bit ALU: OUT is ' + r.out);
+  }
+  reken4() { const w = this.state.w, f = w.F1 * 2 + w.F0, r = []; let c = 0; for (let i = 0; i < 4; i++) { const x = alu1(w['A' + i], w['B' + i], c, f); x.cin = c; c = x.co; r.push(x); } return { f, r, c }; }
+  alu4(h) {
+    const w = this.state.w, g = this.pen(h), { f, r, c } = this.reken4(), X = (i) => 170 + (3 - i) * 190;
+    for (let i = 0; i < 4; i++) { const x = X(i); g.d(w['A' + i], [[x + 30, 70], [x + 30, 150]]); g.d(w['B' + i], [[x + 80, 112], [x + 80, 150]]); g.d(r[i].out, [[x + 55, 240], [x + 55, 300]]);
+      g.d(r[i].cin, i ? [[X(i - 1), 195], [x + 110, 195]] : [[x + 140, 195], [x + 110, 195]]); }
+    g.d(c, [[X(3), 195], [110, 195]]); g.uit(18, 195, 'Cout', c); g.t(X(0) + 154, 201, '0'); g.t(X(0) + 160, 178, 'Cin', { fontSize: 14 });
+    for (let i = 0; i < 4; i++) { const x = X(i); g.blok(x, 150, 110, 90, ['ALU', 'bit ' + i]); g.in(x + 67, 54, 'A' + i, w['A' + i]); g.in(x + 117, 96, 'B' + i, w['B' + i]); g.uit(x + 9, 316, 'OUT' + i, r[i].out); if (i < 3) g.t(x - 40, 186, 'c=' + r[i].co, { fontSize: 14 }); }
+    g.t(480, 372, 'F1F0 = ' + w.F1 + w.F0 + ' gaat naar alle vier de ALU\'s: ' + BEW[f], { fontSize: 17 });
+    return this.svg(h, 936, 390, g.el, '4-bit ALU');
+  }
+  renderVals() {
+    const h = React.createElement, st = this.state, k = st.k, v = this.waarden(), B = BS[k];
+    const kn = (l, on, f, key) => h('button', { key, className: 'toggle', 'aria-pressed': String(on), style: { background: on ? 'var(--accent)' : 'white', color: on ? '#fff' : 'var(--muted)' }, onClick: f }, l);
+    const rij = (cells, nu, key) => h('tr', { key, className: nu ? 'nu' : '' }, cells.map((c, i) => h('td', { key: i, className: c && c.sep ? 'sep' : '' }, c && c.sep ? c.sep : c)));
+    const kop = (cells) => h('thead', null, h('tr', null, cells.map((c, i) => h('th', { key: i, className: c.sep ? 'sep' : '' }, c.sep || c))));
+    const sep = (x) => ({ sep: String(x) }); let tabel, zin, titel = 'Waarheidstabel';
+    if (k === 'dec') { const n = v.A1 * 2 + v.A0; zin = `A1A0 = ${v.A1}${v.A0} is het getal ${n}, dus alleen D${n} is 1.`;
+      tabel = h('table', { className: 'tab' }, kop(['A1', 'A0', sep('D0'), 'D1', 'D2', 'D3']), h('tbody', null, [0, 1, 2, 3].map(i => rij([i >> 1, i & 1, sep(+(i === 0)), +(i === 1), +(i === 2), +(i === 3)], i === n, i)))); }
+    if (k === 'mux') { const n = v.S1 * 2 + v.S0; zin = `S1S0 = ${v.S1}${v.S0} kiest ingang I${n}. Dus Y = I${n} = ${v['I' + n]}.`;
+      tabel = h('table', { className: 'tab' }, kop(['S1', 'S0', sep('Y')]), h('tbody', null, [0, 1, 2, 3].map(i => rij([i >> 1, i & 1, sep('I' + i)], i === n, i)))); }
+    if (k === 'alu' || k === 'alu4') { titel = 'Bewerkingen'; const f = v.F1 * 2 + v.F0;
+      tabel = h('table', { className: 'tab' }, kop(['F1', 'F0', sep('bewerking')]), h('tbody', null, BEW.map((b, i) => rij([i >> 1, i & 1, sep(b)], i === f, i))));
+      if (k === 'alu') { const r = alu1(v.A, v.B, v.Cin, f); zin = `F1F0 = ${v.F1}${v.F0} kiest ${BEW[f]}: OUT = ${r.out}` + (f === 3 ? ` en Cout = ${r.co}, want ${v.A} + ${v.B} + ${v.Cin} = ${v.A + v.B + v.Cin}.` : '. De full-adder rekent ook, maar zijn som komt niet door.'); }
+      else { const { r, c } = this.reken4(), G = (l) => v[l + 3] * 8 + v[l + 2] * 4 + v[l + 1] * 2 + v[l + 0], b4 = (x) => x.toString(2).padStart(4, '0'), a = G('A'), b = G('B'), o = r.reduce((s, x, i) => s + (x.out << i), 0);
+        zin = f === 3 ? `A = ${b4(a)} (${a}) en B = ${b4(b)} (${b}). OUT = ${b4(o)} met Cout = ${c}, samen ${c}${b4(o)} = ${a + b}.` + (c ? ' Zonder teken gelezen is dat een overflow: de som past niet in 4 bits.' : '') : `A = ${b4(a)}, B = ${b4(b)}, bewerking ${BEW[f]}: OUT = ${b4(o)}.`; } }
+    return {
+      schema: k === 'dec' ? this.decoder(h) : k === 'mux' ? this.mux(h) : k === 'alu' ? this.alu(h) : this.alu4(h),
+      zin, uitleg: B.t, keuze: Object.keys(BS).map(x => kn(BS[x].naam, x === k, () => this.setState({ k: x }), x)),
+      ingangen: B.i.map((g, i) => h('div', { key: i, className: 'rij' }, g.map(n => kn(n + ' = ' + v[n], !!v[n], () => this.wissel(n), n)))),
+      tabel, tabelTitel: titel, toonTabel: st.tabel, tabelTekst: st.tabel ? 'Verberg' : 'Toon', onTabel: () => this.setState({ tabel: !st.tabel })
+    };
+  }
+}
+</script>
+</body>
+</html>

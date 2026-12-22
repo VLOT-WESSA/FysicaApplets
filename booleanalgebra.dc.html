@@ -45,12 +45,15 @@
       </sc-for>
     </div>
     <div style="font-size:12.5px;color:var(--muted);line-height:1.5">Variabelen A tot Z (maximaal 5 verschillende; kleine letters mogen ook). NOT: <b style="font-family:'IBM Plex Mono',monospace">!</b> v&oacute;&oacute;r of <b style="font-family:'IBM Plex Mono',monospace">'</b> na een term. OR: <b style="font-family:'IBM Plex Mono',monospace">+</b>. AND: <b style="font-family:'IBM Plex Mono',monospace">&middot;</b>, <b style="font-family:'IBM Plex Mono',monospace">*</b> of weglaten (ab).</div>
+    <div><button onClick="{{ onToon }}" aria-expanded="{{ toonStr }}" style="height:34px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:13.5px;font-weight:600;border:1px solid var(--accent);background:#fff;color:var(--accent)">{{ toonLabel }}</button></div>
     <sc-if value="{{ err }}" hint-placeholder-val="{{ false }}">
       <div style="font-size:13.5px;color:#b8472f">{{ err }}</div>
     </sc-if>
   </div>
 
   <sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ toon }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:14px">
     <div style="background:oklch(0.97 0.025 300);border:1px solid oklch(0.86 0.06 300);border-radius:4px;padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
       <span style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:#6f6585;font-weight:600">Vereenvoudigd</span>
       <span style="font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:oklch(0.4 0.13 300)">{{ finEl }}</span>
@@ -75,6 +78,11 @@
         </sc-for>
       </div>
     </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ verborgen }}" hint-placeholder-val="{{ false }}">
+      <div style="background:oklch(0.97 0.025 300);border:1px solid oklch(0.86 0.06 300);border-radius:4px;padding:14px 18px;font-size:14px;color:var(--ink-2)">Oplossing verborgen. Vereenvoudig eerst zelf en controleer met de waarheidstabel.</div>
+    </sc-if>
 
     <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:14px 16px;box-shadow:var(--shadow)">
       <div style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted);font-weight:600;margin-bottom:10px">Waarheidstabel</div>
@@ -118,7 +126,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { text: 'A·B + A·!B + !A·B' };
+  state = { text: 'A·B + A·!B + !A·B', toon: true };
   ACC = 'oklch(0.64 0.13 300)';
   CARDS = [
     ['Basisbewerkingen', [
@@ -163,20 +171,20 @@ class Component extends DCLogic {
           sub: s.id === 'qm' ? 'meerdere stappen, gecontroleerd met de waarheidstabel/Karnaugh' : '' });
       });
       finEl = B.view(res.fin, h);
-      heads = res.vars.map(v => ({ t: v })).concat([{ t: 'invoer' }, { t: 'resultaat' }]);
+      heads = res.vars.map(v => ({ t: v })).concat([{ t: 'invoer' }]).concat(st.toon ? [{ t: 'resultaat' }] : []);
       cols = heads.length;
       res.rows.forEach(r => {
         r.bits.forEach(b => cells.push({ t: String(b), fg: '#6f685c', bg: '#fbf9f4', w: '400' }));
         cells.push({ t: String(r.o), fg: r.o ? '#fff' : '#9a927f', bg: r.o ? this.ACC : '#fbf9f4', w: '600' });
-        cells.push({ t: String(r.f), fg: r.f ? '#fff' : '#9a927f', bg: r.f ? this.ACC : '#fbf9f4', w: '600' });
+        if (st.toon) cells.push({ t: String(r.f), fg: r.f ? '#fff' : '#9a927f', bg: r.f ? this.ACC : '#fbf9f4', w: '600' });
       });
       eqNote = res.ok ? 'Gelijkwaardig aan de invoer (waarheidstabel gecontroleerd)' : 'Waarschuwing: niet gelijkwaardig aan de invoer';
       eqColor = res.ok ? '#2f7d4f' : '#b8472f';
     }
     const cards = this.CARDS.map(([title, rows]) => ({ title, rows: rows.map(([label, fs]) => ({ label,
-      fs: fs.map(([f, ids, raw]) => ({ el: raw ? f : B.formula(f, h), bg: ids && ids.some(i => used.has(i)) ? 'oklch(0.9 0.07 300)' : 'transparent' })) })) }));
+      fs: fs.map(([f, ids, raw]) => ({ el: raw ? f : B.formula(f, h), bg: st.toon && ids && ids.some(i => used.has(i)) ? 'oklch(0.9 0.07 300)' : 'transparent' })) })) }));
     return { text: st.text, onText: e => this.setState({ text: e.target.value }), border: err ? '#d6492f' : '#d9d1bf',
-      keys, examples, err, ok: !!res, steps, heads, cells, cols, finEl, eqNote, eqColor, cards };
+      keys, examples, err, ok: !!res, toon: st.toon, verborgen: !st.toon, toonStr: String(st.toon), toonLabel: st.toon ? 'Verberg oplossing' : 'Toon oplossing', onToon: () => this.setState({ toon: !this.state.toon }), steps, heads, cells, cols, finEl, eqNote, eqColor, cards };
   }
 }
 </script>
