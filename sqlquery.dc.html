@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL-query stap voor stap · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/sqlquery.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:300}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  button,select{font-family:inherit}
+  a{color:var(--muted)} a:hover{color:var(--ink)}
+  .hoofd{display:flex;gap:18px;align-items:flex-start}
+  .figuur{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:14px}
+  .paneel{flex:none;width:350px;display:flex;flex-direction:column;gap:12px}
+  .podium{background:var(--stage);border:1px solid var(--ink);border-radius:4px;box-shadow:var(--shadow);padding:14px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;overflow-x:auto}
+  .action-row>button{flex:1 1 40%}
+  .rij{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .toggle{min-height:36px;padding:0 12px;font-size:14px;font-weight:600}
+  .keuze{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;font-family:var(--font-mono);font-size:13px;font-weight:600}
+  .keuze select{height:36px;min-width:0;width:100%;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:0 6px;font-family:var(--font-mono);font-size:13px;color:var(--ink)}
+  .keuze select:disabled{color:var(--muted);background:#f4f1ea}
+  .sql{display:flex;flex-direction:column;gap:2px}
+  .regel{display:flex;gap:12px;align-items:center;border:0;background:transparent;text-align:left;padding:4px 8px;border-radius:4px;font-family:var(--font-mono);font-size:18px;color:var(--ink);cursor:pointer;min-height:34px}
+  .regel:hover{background:#f4f1ea}
+  .regel.nu{background:oklch(0.9 0.07 300);font-weight:600}
+  .nr{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:14px;background:#fff}
+  .regel.klaar .nr{background:var(--ink);color:#fff}
+  .regel.nu .nr{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tabel{position:relative;flex:1 1 480px;min-width:480px;max-width:760px;font-family:var(--font-mono);font-size:16px;transition:height .4s;overflow:hidden}
+  .tr{position:absolute;left:0;right:0;top:0;height:34px;display:grid;transition:transform .55s ease,opacity .35s,grid-template-columns .4s}
+  .tr>span{border-bottom:1px solid var(--rule);padding:0 10px;line-height:33px;white-space:nowrap;overflow:hidden;transition:opacity .35s,background .35s}
+  .tr .merk{border:0;font-size:14px;overflow:visible}
+  .kop>span{font-weight:600;border-bottom:2px solid var(--ink)}
+  .weg>span:not(.merk){text-decoration:line-through;color:#8a3b2c;background:#f7e4de!important}
+  .kaart{flex:0 1 340px;min-width:280px}
+  .kaart svg{display:block;width:100%;height:auto}
+  svg text{font-family:var(--font-body)}
+  .uitleg{font-size:16px;line-height:1.5;min-height:48px}
+  @media (max-width:900px){.hoofd{flex-direction:column;align-items:stretch}.paneel{width:auto}.regel{font-size:15px}}
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--ink);min-height:100vh;padding:16px 22px 26px">
+  <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">SQL-query stap voor stap</h1>
+  </div>
+  <div class="hoofd">
+    <div class="figuur">
+      <div class="panel-card">
+        <div class="sec-title">De query. Het nummer toont wanneer elke regel wordt uitgevoerd</div>
+        <div class="sql">{{ sqlEl }}</div>
+      </div>
+      <div class="panel-card"><div class="uitleg" aria-live="polite">{{ uitleg }}</div></div>
+      <div class="podium">{{ tabel }}{{ kaart }}</div>
+    </div>
+    <div class="paneel">
+      <div class="panel-card">
+        <div class="action-row" style="flex-wrap:wrap">
+          <button class="btn-accent" onClick="{{ onVolgende }}">Volgende stap</button>
+          <button class="btn-secondary" onClick="{{ onVorige }}">Vorige stap</button>
+          <button class="btn-secondary" onClick="{{ onAlles }}">Resultaat</button>
+          <button class="btn-secondary" onClick="{{ onReset }}">Reset</button>
+        </div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Voorbeelden</div>
+        <div class="rij">{{ voorbeelden }}</div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Stel zelf een query samen</div>
+        {{ keuzes }}
+        <div class="help">{{ tabelTekst }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800}}">
+//<logica>
+const rijen = (k, r) => r.map(a => Object.fromEntries(k.map((n, i) => [n, a[i]])));
+const LIKE = (v, s) => v === null ? null : v.toLowerCase().includes(s);
+const q$ = v => v === null ? 'NULL' : "'" + v + "'";
+const DB = {
+  nodes: {
+    kol: ['id', 'name', 'x', 'y'], br: '46px 170px 46px 46px',
+    data: rijen(['id', 'name', 'x', 'y'], [[1, 'Startpunt', 0, 0], [2, 'Kerk', 3, 4], [3, 'Vijver', 6, 8], [4, 'Postkantoor', 2, 7], [5, 'Park', 5, 2], [6, 'School', 1, 6], [7, 'Bibliotheek', 4, 7], [8, 'Winkelcentrum', 8, 3], [9, 'Ziekenhuis', 9, 6], [10, 'Station', 7, 0]]),
+    sel: ['*', 'name', 'name, x', 'name, x, y'], groep: [],
+    // vak = [x van, x tot, y van, y tot] op het kaartje
+    where: {
+      'x > 2': { f: r => r.x > 2, t: r => r.x + ' > 2', vak: [2, 10, 0, 10] },
+      'y > 5': { f: r => r.y > 5, t: r => r.y + ' > 5', vak: [0, 10, 5, 10] },
+      'x > 2 AND y > 5': { f: r => r.x > 2 && r.y > 5, t: r => r.x + ' > 2 en ' + r.y + ' > 5', vak: [2, 10, 5, 10] },
+      'x > 2 OR y > 5': { f: r => r.x > 2 || r.y > 5, t: r => r.x + ' > 2 of ' + r.y + ' > 5' },
+      'x BETWEEN 2 AND 6': { f: r => r.x >= 2 && r.x <= 6, t: r => '2 ≤ ' + r.x + ' ≤ 6', vak: [2, 6, 0, 10] },
+      "name LIKE '%k%'": { f: r => LIKE(r.name, 'k'), t: () => 'bevat k?' }
+    },
+    orde: { 'x ASC': r => r.x, 'y DESC': r => -r.y, 'name ASC': r => r.name }
+  },
+  lines: {
+    kol: ['id', 'name', 'highway'], br: '46px 170px 140px',
+    data: rijen(['id', 'name', 'highway'], [[1, 'Stationsplein', 'residential'], [2, 'Parkpad', 'cycleway'], [3, 'Kerkstraat', 'residential'], [4, null, 'footway'], [5, 'Stationsplein', 'footway'], [6, 'Dijkpad', 'cycleway'], [7, 'Stationsplein', 'residential'], [8, 'Parkpad', 'cycleway'], [9, null, 'footway'], [10, 'Parklaan', 'residential']]),
+    sel: ['*', 'name', 'name, highway', 'COUNT(*) AS aantal'], groep: ['name', 'highway'],
+    where: {
+      'name IS NOT NULL': { f: r => r.name !== null, t: r => r.name === null ? 'NULL' : 'heeft waarde' },
+      'name IS NULL': { f: r => r.name === null, t: r => r.name === null ? 'NULL' : 'heeft waarde' },
+      'name = NULL': { f: () => null, t: r => q$(r.name) + ' = NULL' },
+      "highway = 'cycleway'": { f: r => r.highway === 'cycleway', t: r => q$(r.highway) },
+      "name LIKE '%park%'": { f: r => LIKE(r.name, 'park'), t: r => r.name === null ? 'NULL' : 'bevat park?' }
+    },
+    orde: { 'name ASC': r => r.name, 'LENGTH(name) DESC': r => r.name === null ? Infinity : -r.name.length }
+  }
+};
+const telt = q => !q.groep && q.sel.startsWith('COUNT');
+const ordes = q => q.groep ? ['aantal DESC', q.groep + ' ASC'] : telt(q) ? [] : Object.keys(DB[q.t].orde);
+// Maakt keuzes die niet bij elkaar passen weer geldig.
+function geldig(q) {
+  const D = DB[q.t], r = Object.assign({}, q);
+  if (!D.where[r.where]) r.where = '';
+  if (!D.groep.includes(r.groep)) r.groep = '';
+  if (!D.sel.includes(r.sel)) r.sel = '*';
+  if (!r.groep) r.having = '';
+  if (!ordes(r).includes(r.orde)) r.orde = '';
+  if (telt(r)) r.limit = '';
+  return r;
+}
+const selTekst = q => q.groep ? q.groep + ', COUNT(*) AS aantal' : q.sel;
+function regels(q) {
+  return [['select', 'SELECT ' + selTekst(q)], ['from', 'FROM ' + q.t], q.where && ['where', 'WHERE ' + q.where], q.groep && ['groep', 'GROUP BY ' + q.groep],
+    q.having && ['having', 'HAVING ' + q.having], q.orde && ['orde', 'ORDER BY ' + q.orde], q.limit && ['limit', 'LIMIT ' + q.limit]].filter(Boolean);
+}
+const naarSQL = q => regels(q).map(r => r[1]).join('\n') + ';';
+// NULL komt in SQLite vooraan bij oplopend sorteren
+const cmp = (a, b) => a === b ? 0 : a === null ? -1 : b === null ? 1 : a < b ? -1 : 1;
+const sorteer = (l, f) => l.map((v, i) => [f(v), i, v]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map(a => a[2]);
+// Voert de query uit en bewaart elke tussenstap als lijst blokken: { leden, weg, vouw }
+function stappen(q) {
+  const D = DB[q.t], S = [];
+  let blok = D.data.map(r => ({ leden: [r], weg: false, vouw: false }));
+  const kopie = o => blok.map(b => Object.assign({}, b, o));
+  const filter = (k, f) => { blok = blok.map((b, i) => Object.assign({}, b, { weg: f(b, i) !== true })); const voor = blok.length; S.push({ k, blok, voor }); blok = blok.filter(b => !b.weg); S[S.length - 1].na = blok.length; };
+  S.push({ k: 'from', blok });
+  if (q.where) filter('where', b => D.where[q.where].f(b.leden[0]));
+  if (q.groep) {
+    const m = new Map(); blok.forEach(b => { const s = b.leden[0][q.groep]; if (!m.has(s)) m.set(s, []); m.get(s).push(b.leden[0]); });
+    blok = sorteer([...m.values()], l => l[0][q.groep]).map(l => ({ leden: l, weg: false, vouw: false, groep: true })); S.push({ k: 'groep', blok });
+  }
+  if (q.having) { const n = +q.having.split('> ')[1]; filter('having', b => b.leden.length > n); }
+  if (telt(q)) blok = [{ leden: blok.map(b => b.leden[0]), groep: true, vouw: true }];
+  else blok = kopie({ vouw: !!q.groep });
+  S.push({ k: 'select', blok });
+  if (q.orde) { const tel = q.orde === 'aantal DESC', f = tel ? b => b.leden.length : q.groep ? b => b.leden[0][q.groep] : b => D.orde[q.orde](b.leden[0]); blok = sorteer(blok, f); if (tel) blok.reverse(); /* zelfde volgorde als SQLite bij gelijke aantallen */ S.push({ k: 'orde', blok }); }
+  if (q.limit) filter('limit', (b, i) => i < +q.limit);
+  S.push({ k: 'klaar', blok });
+  return S;
+}
+const kolommen = q => q.groep ? [q.groep, 'aantal'] : telt(q) ? ['aantal'] : q.sel === '*' ? DB[q.t].kol : q.sel.split(', ');
+function resultaat(q) { const S = stappen(q), k = kolommen(q); return S[S.length - 1].blok.map(b => k.map(n => n === 'aantal' ? b.leden.length : b.leden[0][n])); }
+//</logica>
+const LEEG = { t: 'nodes', sel: '*', where: '', groep: '', having: '', orde: '', limit: '' };
+const VB = [
+  ['Filteren', { t: 'nodes', where: 'x > 2 AND y > 5' }], ['Sorteren', { t: 'nodes', sel: 'name, x', where: 'x BETWEEN 2 AND 6', orde: 'x ASC' }],
+  ['Dubbele straten', { t: 'lines', where: 'name IS NOT NULL', groep: 'name', having: 'COUNT(*) > 1', orde: 'aantal DESC' }], ['Soorten wegen', { t: 'lines', groep: 'highway', orde: 'aantal DESC' }],
+  ['Langste naam', { t: 'lines', sel: 'name', where: 'name IS NOT NULL', orde: 'LENGTH(name) DESC', limit: '1' }], ['Tellen', { t: 'lines', sel: 'COUNT(*) AS aantal', where: 'name IS NULL' }], ['Valkuil met NULL', { t: 'lines', where: 'name = NULL' }]
+].map(([n, q]) => [n, geldig(Object.assign({}, LEEG, q))]);
+const TINT = ['#e8dcfb', '#d8ecd9', '#fbe6c6', '#d5e6f7', '#f6d9e4', '#e3e6d0'];
+class Component extends DCLogic {
+  state = { q: VB[0][1], n: 0 };
+  zet(o) { this.setState({ q: geldig(Object.assign({}, this.state.q, o)), n: 0 }); }
+  uitleg(q, s) {
+    const n = x => x + (x === 1 ? ' rij' : ' rijen');
+    switch (s.k) {
+      case 'from': return 'De computer begint niet bij SELECT, maar bij FROM: neem de tabel ' + q.t + ', met ' + n(s.blok.length) + '. Voorspel nu het resultaat van de query.';
+      case 'where': return q.where === 'name = NULL' ? 'NULL betekent “onbekend”. Een vergelijking met = NULL is daarom nooit waar, ook niet als de naam zelf NULL is. Er blijft niets over. Gebruik IS NULL.' : 'WHERE test elke rij apart. Enkel rijen waarvoor de voorwaarde waar is, blijven over: van ' + n(s.voor) + ' naar ' + s.na + '.';
+      case 'groep': return 'GROUP BY zet rijen met dezelfde waarde voor ' + q.groep + ' samen. Zo ontstaan ' + s.blok.length + (s.blok.length === 1 ? ' groep.' : ' groepen.') + (s.blok.some(b => b.leden[0][q.groep] === null) ? ' Ook NULL vormt een groep.' : '');
+      case 'having': return 'HAVING test elke groep als geheel. WHERE kan dat niet, want op dat moment bestaan de groepen nog niet. Van ' + s.voor + ' groepen blijven er ' + s.na + ' over.';
+      case 'select': return q.groep ? 'SELECT toont één rij per groep. COUNT(*) telt hoeveel rijen erin zaten.' : telt(q) ? 'Zonder GROUP BY vormen alle overgebleven rijen samen één groep. COUNT(*) telt ze: één rij als resultaat.' : q.sel === '*' ? 'SELECT * houdt alle kolommen.' : 'Nu pas kiest SELECT de kolommen: ' + q.sel + '.';
+      case 'orde': return 'ORDER BY sorteert op ' + q.orde.split(' ')[0] + ', ' + (q.orde.endsWith('DESC') ? 'van groot naar klein (DESC).' : 'van klein naar groot (ASC).') + (q.orde === 'aantal DESC' ? ' De naam aantal bestaat al, want SELECT is al uitgevoerd. Bij gelijke aantallen ligt de volgorde niet vast.' : '');
+      case 'limit': return 'LIMIT ' + q.limit + ' houdt enkel de eerste ' + (q.limit === '1' ? 'rij' : q.limit + ' rijen') + '. Daarom is de volgorde van daarnet zo belangrijk.';
+      default: return 'Dit is het resultaat: ' + n(s.blok.length) + '. ' + (q.orde || s.blok.length < 2 ? '' : 'Zonder ORDER BY garandeert SQL geen vaste volgorde.');
+    }
+  }
+  teken(h, q, S, n) {
+    const D = DB[q.t], RH = 34, pos = {}, info = {}, s = S[n], na = k => S.findIndex(x => x.k === k), kl = kolommen(q), uit = n >= na('select');
+    const agg = q.groep || telt(q);
+    // verdwenen rijen vervagen op hun laatste plaats
+    for (let i = 0; i <= n; i++) { let y = RH + 4; S[i].blok.forEach(b => { b.leden.forEach((r, j) => { pos[r.id] = y; if (!b.vouw) y += RH; }); if (b.vouw) y += RH; if (b.groep && !b.vouw) y += 12; }); }
+    let hoogte = RH + 4;
+    s.blok.forEach((b, g) => { b.leden.forEach((r, j) => { info[r.id] = { b, j, g }; }); hoogte += b.vouw ? RH : b.leden.length * RH + (b.groep ? 12 : 0); });
+    const alleGroepen = q.groep ? S[na('groep')].blok.map(b => b.leden[0][q.groep]) : [];
+    const kol = D.kol.concat(agg ? ['aantal'] : []), breed = (D.br + (agg ? ' 90px' : '')).split(' '), gtc = breed.map((b, i) => s.k === 'klaar' && !kl.includes(kol[i]) ? '0px' : b).join(' ') + ' minmax(90px,1fr)';
+    const zicht = k => k === 'aantal' ? (uit ? 1 : 0) : !uit || kl.includes(k) ? 1 : s.k === 'klaar' || agg ? 0 : 0.25;
+    const kop = h('div', { className: 'tr kop', key: 'kop', style: { gridTemplateColumns: gtc } }, kol.map(k => h('span', { key: k, style: { opacity: zicht(k) } }, k)), h('span', { className: 'merk' }));
+    const merk = (r, i) => {
+      if (s.k === 'where') { const w = D.where[q.where], v = w.f(r); return h('span', { style: { color: v ? '#256b41' : '#8a3b2c' } }, h('b', null, v ? '✓ ' : '✗ '), w.t(r) + (v === null ? ': onbekend' : '')); }
+      if ((s.k === 'groep' || s.k === 'having') && i.j === 0) { const c = i.b.leden.length, t = c + (c === 1 ? ' rij' : ' rijen'); return s.k === 'groep' ? t : h('span', { style: { color: i.b.weg ? '#8a3b2c' : '#256b41' } }, h('b', null, i.b.weg ? '✗ ' : '✓ '), t); }
+      return null;
+    };
+    const rij = D.data.map(r => { const i = info[r.id], toon = i && !(i.b.vouw && i.j > 0), tint = i && q.groep && n >= na('groep') ? TINT[alleGroepen.indexOf(r[q.groep]) % 6] : 'transparent';
+      return h('div', { key: r.id, className: 'tr' + (i && i.b.weg ? ' weg' : ''), 'aria-hidden': toon ? undefined : 'true', style: { gridTemplateColumns: gtc, transform: 'translateY(' + pos[r.id] + 'px)', opacity: toon ? 1 : 0, zIndex: toon ? 1 : 0 } },
+        kol.map(k => { const v = k === 'aantal' ? (i ? i.b.leden.length : '') : r[k]; return h('span', { key: k, style: { opacity: zicht(k), background: tint, color: v === null ? 'var(--muted)' : undefined, fontStyle: v === null ? 'italic' : undefined } }, v === null ? 'NULL' : v); }), h('span', { className: 'merk' }, i && merk(r, i))); });
+    // COUNT(*) over nul rijen geeft toch één rij: 0
+    if (telt(q) && uit && !s.blok[0].leden.length) rij.push(h('div', { key: 'nul', className: 'tr', style: { gridTemplateColumns: gtc, transform: 'translateY(38px)' } }, kol.map(k => h('span', { key: k }, k === 'aantal' ? 0 : ''))));
+    if (!s.blok.length) rij.push(h('div', { key: 'leeg', style: { position: 'absolute', top: 46, left: 10, fontFamily: 'var(--font-body)' } }, 'Geen rijen.'));
+    return h('div', { className: 'tabel', style: { height: Math.max(hoogte, 90) + 'px' } }, kop, rij);
+  }
+  kaart(h, q, S, n) {
+    if (q.t !== 'nodes') return null;
+    const s = S[n], X = x => 34 + x * 30, Y = y => 334 - y * 30, w = q.where && n > 0 && DB.nodes.where[q.where], el = [];
+    for (let i = 0; i <= 10; i++) el.push(h('line', { key: 'v' + i, x1: X(i), x2: X(i), y1: Y(0), y2: Y(10), stroke: '#e0d8c6' }), h('line', { key: 'h' + i, x1: X(0), x2: X(10), y1: Y(i), y2: Y(i), stroke: '#e0d8c6' }));
+    for (let i = 0; i <= 10; i += 2) el.push(h('text', { key: 'tx' + i, x: X(i), y: 354, textAnchor: 'middle', fontSize: 13, fill: '#4f5b69' }, i), h('text', { key: 'ty' + i, x: 24, y: Y(i) + 4, textAnchor: 'end', fontSize: 13, fill: '#4f5b69' }, i));
+    if (w && w.vak) el.push(h('rect', { key: 'vak', x: X(w.vak[0]), y: Y(w.vak[3]), width: 30 * (w.vak[1] - w.vak[0]), height: 30 * (w.vak[3] - w.vak[2]), fill: '#c9b3ee', opacity: 0.35 }));
+    el.push(h('path', { key: 'as', d: 'M34 30V334H338', fill: 'none', stroke: '#1d2a3a', strokeWidth: 1.6 }), h('text', { key: 'x', x: 346, y: 339, fontSize: 15, fontStyle: 'italic' }, 'x'), h('text', { key: 'y', x: 30, y: 22, fontSize: 15, fontStyle: 'italic' }, 'y'));
+    const plaats = {}; s.blok.forEach((b, i) => { if (!b.weg) plaats[b.leden[0].id] = i + 1; });
+    const nr = q.orde && n >= S.findIndex(x => x.k === 'orde');
+    DB.nodes.data.forEach(r => { const p = plaats[r.id], rechts = r.x > 6, boven = r.id === 4;
+      el.push(h('g', { key: r.id, opacity: p ? 1 : 0.35, style: { transition: 'opacity .4s' } }, h('circle', { cx: X(r.x), cy: Y(r.y), r: nr && p ? 10 : 6, fill: p ? '#5b3f99' : '#6b7480' }), nr && p ? h('text', { x: X(r.x), y: Y(r.y) + 5, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: '#fff' }, p) : null,
+        h('text', { x: X(r.x) + (boven ? 0 : rechts ? -13 : 13), y: Y(r.y) - (boven ? 14 : 7), textAnchor: boven ? 'middle' : rechts ? 'end' : 'start', fontSize: 13, fill: '#1d2a3a', stroke: '#fbf8f1', strokeWidth: 3, paintOrder: 'stroke' }, r.name))); });
+    return h('div', { className: 'kaart' }, h('svg', { viewBox: '0 0 362 362', role: 'img', 'aria-label': 'Kaartje met de locaties; de overgebleven rijen zijn paars' }, el));
+  }
+  renderVals() {
+    const h = React.createElement, { q } = this.state, S = stappen(q), n = Math.min(this.state.n, S.length - 1), s = S[n], D = DB[q.t];
+    const volg = {}; S.forEach((x, i) => volg[x.k] = i);
+    const R = regels(q), zelfde = v => JSON.stringify(v) === JSON.stringify(q);
+    const keuze = (lab, k, opt, uit) => h('label', { className: 'keuze', key: k }, lab, h('select', { value: q[k], disabled: uit, onChange: e => this.zet(k === 't' ? Object.assign({}, LEEG, { t: e.target.value }) : { [k]: e.target.value }) }, opt.map(o => h('option', { key: o, value: o }, o || '(geen)'))));
+    return {
+      sqlEl: R.map(([k, t], i) => h('button', { key: k, type: 'button', className: 'regel' + (volg[k] === n ? ' nu' : volg[k] < n ? ' klaar' : ''), 'aria-current': volg[k] === n ? 'step' : 'false', onClick: () => this.setState({ n: volg[k] }) }, h('span', { className: 'nr' }, volg[k] + 1), t + (i === R.length - 1 ? ';' : ''))),
+      uitleg: this.uitleg(q, s), tabel: this.teken(h, q, S, n), kaart: this.kaart(h, q, S, n),
+      onVolgende: () => this.setState({ n: Math.min(n + 1, S.length - 1) }), onVorige: () => this.setState({ n: Math.max(n - 1, 0) }), onAlles: () => this.setState({ n: S.length - 1 }), onReset: () => this.setState({ n: 0 }),
+      voorbeelden: VB.map(([t, v]) => h('button', { key: t, className: 'toggle', 'aria-pressed': String(zelfde(v)), style: { background: zelfde(v) ? 'var(--accent)' : 'white', color: zelfde(v) ? '#fff' : 'var(--muted)' }, onClick: () => this.setState({ q: v, n: 0 }) }, t)),
+      keuzes: h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } }, q.groep ? h('div', { className: 'keuze', key: 'sg' }, 'SELECT', h('span', { style: { fontWeight: 400 } }, selTekst(q))) : keuze('SELECT', 'sel', D.sel), keuze('FROM', 't', ['nodes', 'lines']), keuze('WHERE', 'where', [''].concat(Object.keys(D.where))),
+        keuze('GROUP BY', 'groep', [''].concat(D.groep), !D.groep.length), keuze('HAVING', 'having', ['', 'COUNT(*) > 1', 'COUNT(*) > 2'], !q.groep), keuze('ORDER BY', 'orde', [''].concat(ordes(q)), !ordes(q).length), keuze('LIMIT', 'limit', ['', '1', '3'], telt(q))),
+      tabelTekst: q.t === 'nodes' ? 'nodes is de tabel met locaties uit de cursus.' : 'lines is een verzonnen mini-versie van de tabel met wegen uit de Lokeren-databank. Kies nodes voor de locaties op een kaartje.'
+    };
+  }
+}
+</script>
+</body>
+</html>

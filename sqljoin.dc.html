@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOIN en sleutels · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/sqljoin.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:300}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  button,select{font-family:inherit}
+  a{color:var(--muted)} a:hover{color:var(--ink)}
+  .hoofd{display:flex;gap:18px;align-items:flex-start}
+  .figuur{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:14px}
+  .paneel{flex:none;width:370px;display:flex;flex-direction:column;gap:12px}
+  .podium{background:var(--stage);border:1px solid var(--ink);border-radius:4px;box-shadow:var(--shadow);padding:8px;overflow-x:auto}
+  .podium svg{display:block;width:100%;height:auto;margin:0 auto}
+  .action-row>button{flex:1 1 40%}
+  .rij{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .toggle{min-height:36px;padding:0 12px;font-size:14px;font-weight:600}
+  .sql{font-family:var(--font-mono);font-size:14px;line-height:1.6;margin:0;white-space:pre-wrap}
+  .sql mark{background:oklch(0.9 0.07 300);color:inherit;padding:0 2px}
+  .veld{height:36px;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:0 6px;font-family:var(--font-mono);font-size:13px;color:var(--ink);width:100%}
+  .uitleg{font-size:16px;line-height:1.5;min-height:48px}
+  .tab{border-collapse:collapse;font-family:var(--font-mono);font-size:15px}
+  .tab th,.tab td{padding:3px 12px;text-align:left;border:1px solid var(--rule)}
+  .tab th{color:var(--ink-2);font-weight:600;background:#f4f1ea}
+  .tab tr.nu td{background:oklch(0.9 0.07 300)}
+  .tab tr.weg td{text-decoration:line-through;color:#8a3b2c;background:#f7e4de}
+  .kern{font-family:var(--font-mono);font-size:15px;font-weight:600;border:1px solid var(--ink);border-radius:4px;padding:3px 7px;background:#fff}
+  .pijl{font-family:var(--font-mono);font-size:13px;color:var(--ink-2)}
+  svg text{font-family:var(--font-mono)}
+  @media (max-width:900px){.hoofd{flex-direction:column;align-items:stretch}.paneel{width:auto}}
+  @media (max-width:760px){.podium svg{min-width:720px}}
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--ink);min-height:100vh;padding:16px 22px 26px">
+  <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">JOIN en sleutels</h1>
+  </div>
+  <div class="hoofd">
+    <div class="figuur">
+      <div class="panel-card"><div class="uitleg" aria-live="polite">{{ uitleg }}</div></div>
+      <div class="podium">{{ schema }}</div>
+      <div class="panel-card">
+        <div class="sec-title">{{ resTitel }}</div>
+        <div style="overflow-x:auto">{{ resultaat }}</div>
+      </div>
+    </div>
+    <div class="paneel">
+      <div class="panel-card">
+        <div class="action-row" style="flex-wrap:wrap">
+          <button class="btn-accent" onClick="{{ onVolgende }}">Volgende rij</button>
+          <button class="btn-secondary" onClick="{{ onVorige }}">Vorige rij</button>
+          <button class="btn-secondary" onClick="{{ onAlles }}">Alles</button>
+          <button class="btn-secondary" onClick="{{ onReset }}">Reset</button>
+        </div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Welke tabellen combineer je?</div>
+        <div class="rij">{{ scenes }}</div>
+        {{ opties }}
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">De query</div>
+        {{ sqlEl }}
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Sleutels</div>
+        <div class="help"><b>Primaire sleutel</b> (onderstreept): uniek nummer van elke rij.<br><b>Vreemde sleutel</b> (cursief, FK): verwijst naar een primaire sleutel in een andere tabel.<br>De tabellen tonen een uittreksel uit <span style="font-family:var(--font-mono)">kernfysica.sqlite</span>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800}}">
+//<logica>
+// Uittreksel uit kernfysica.sqlite, met de echte id's
+const ELEMENT = [[6, 'C', 'koolstof'], [19, 'K', 'kalium'], [27, 'Co', 'kobalt'], [92, 'U', 'uranium']].map(([z, symbool, naam]) => ({ z, symbool, naam }));
+const ISO = [[6, 'C-12', 6, 12, null], [8, 'C-14', 6, 14, 1.79874e11], [11, 'F-18', 9, 18, 6586.2], [13, 'K-40', 19, 40, 3.9383e16], [15, 'Co-60', 27, 60, 166344192], [25, 'Cs-137', 55, 137, 949232333],
+  [29, 'U-238', 92, 238, 1.40996e17], [30, 'Th-234', 90, 234, 2082240], [31, 'Pa-234', 91, 234, 24120], [32, 'U-234', 92, 234, 7.74723e12], [33, 'Th-230', 90, 230, 2.37939e12], [34, 'Ra-226', 88, 226, 5.04911e10], [35, 'Rn-222', 86, 222, 330350.4], [36, 'Po-218', 84, 218, 185.82], [37, 'Pb-214', 82, 214, 1623.6], [38, 'Bi-214', 83, 214, 1182.6], [39, 'Po-214', 84, 214, 0.00016346], [40, 'Pb-210', 82, 210, 700563757], [41, 'Bi-210', 83, 210, 433036.8], [42, 'Po-210', 84, 210, 11955686.4], [43, 'Pb-206', 82, 206, null], [44, 'U-235', 92, 235, 2.22161e16]
+].map(([id, naam, z, a, t]) => ({ id, naam, z, a, halveringstijd_s: t }));
+const TOEP = [[1, 11, 'PET-scan', 'geneeskunde'], [6, 15, 'uitwendige bestraling', 'geneeskunde'], [7, 15, 'steriliseren van materiaal', 'industrie'], [9, 25, 'niveau- en diktemeting', 'industrie'], [10, 8, 'datering van organisch materiaal', 'datering'], [12, 29, 'datering van gesteenten', 'datering']].map(([id, isotoop_id, naam, domein]) => ({ id, isotoop_id, naam, domein }));
+const VERVAL = ['alfa', 'beta-', 'beta-', 'alfa', 'alfa', 'alfa', 'alfa', 'alfa', 'beta-', 'beta-', 'alfa', 'beta-', 'beta-', 'alfa'].map((type, i) => ({ id: 14 + i, moeder_id: 29 + i, dochter_id: 30 + i, type }));
+const iso = l => l.map(n => ISO.find(x => x.naam === n));
+const SC = {
+  element: { l: iso(['C-12', 'C-14', 'K-40', 'Co-60', 'U-238', 'U-234', 'U-235']), r: ELEMENT, on: 'i.z = e.z', past: (l, r) => l.z === r.z, sel: 'i.naam, e.naam AS element', tab: 'element e', alias: 'e' },
+  toepassing: { l: iso(['C-12', 'C-14', 'F-18', 'Co-60', 'Cs-137', 'Rn-222', 'U-238']), r: TOEP, on: 't.isotoop_id = i.id', past: (l, r) => l.id === r.isotoop_id, sel: 'i.naam, t.naam AS toepassing', tab: 'toepassing t', alias: 't' }
+};
+const FILTER = { '': () => true, 't.id IS NULL': (l, r) => !r, 't.id IS NULL AND i.halveringstijd_s IS NOT NULL': (l, r) => !r && l.halveringstijd_s !== null };
+function koppel(st) { // per linkerrij: de rijen die in het resultaat komen
+  const S = SC[st.s];
+  return S.l.map(l => { const p = st.soort === 'cross' ? S.r : S.r.filter(r => S.past(l, r)); const paren = p.length ? p : st.soort === 'left' ? [null] : []; return { l, paren: paren.map(r => ({ r, ok: FILTER[st.filter](l, r) })) }; });
+}
+function sql(st) {
+  const S = SC[st.s];
+  return ['SELECT ' + S.sel, 'FROM isotoop i', (st.soort === 'left' ? 'LEFT JOIN ' : 'JOIN ') + S.tab + (st.soort === 'cross' ? '' : ' ON ' + S.on)].concat(st.filter ? ['WHERE ' + st.filter] : []).join('\n') + ';';
+}
+const reeksSQL = naam => "SELECT m.naam AS moeder, v.type, d.naam AS dochter\nFROM verval v\nJOIN isotoop m ON v.moeder_id = m.id\nJOIN isotoop d ON v.dochter_id = d.id\nWHERE m.naam = '" + naam + "';";
+//</logica>
+const G = '#2f7d4f', R = '#a03a24', INK = '#1d2a3a', RH = 28;
+const sec = v => v === null ? 'NULL' : v >= 1e6 ? v.toExponential(2).replace('+', '').replace('.', ',') : String(v).replace('.', ',');
+class Component extends DCLogic {
+  state = { s: 'element', soort: 'inner', filter: '', start: 29, n: 0 };
+  tabel(h, k, x, y, titel, kol, rij, stijl) { // kol: [naam, breedte, 'pk' | 'fk' | '']
+    const B = kol.reduce((s, c) => s + c[1], 0), el = [];
+    el.push(h('text', { key: 't', x, y: y - 10, fontSize: 17, fontWeight: 600, fill: INK }, titel), h('rect', { key: 'k', x, y, width: B, height: RH, fill: '#ece5d6' }));
+    rij.forEach((r, i) => { const s = stijl(r, i) || {}, yy = y + RH * (i + 1); el.push(h('rect', { key: 'r' + i, x, y: yy, width: B, height: RH, fill: s.vul || '#fffdf7' }));
+      let cx = x; kol.forEach(([n, b]) => { if (s.cel && s.cel.includes(n)) el.push(h('rect', { key: 'm' + i + n, x: cx + 2, y: yy + 2, width: b - 4, height: RH - 4, rx: 3, fill: '#5b3f99' }));
+        const v = r[n], w = s.cel && s.cel.includes(n); el.push(h('text', { key: 'c' + i + n, x: cx + 8, y: yy + 19, fontSize: 15, fill: w ? '#fff' : s.tekst || INK, fontWeight: w ? 700 : 400, fontStyle: v === null ? 'italic' : 'normal' }, n === 'halveringstijd_s' ? sec(v) : v)); cx += b; });
+      el.push(h('line', { key: 'l' + i, x1: x, x2: x + B, y1: yy, y2: yy, stroke: '#cfc6b3' })); });
+    let cx = x; kol.forEach(([n, b, s]) => { el.push(h('text', { key: 'h' + n, x: cx + 8, y: y + 19, fontSize: 14, fontWeight: 600, fill: INK, textDecoration: s === 'pk' ? 'underline' : undefined, fontStyle: s === 'fk' ? 'italic' : 'normal' }, n + (s === 'fk' ? ' (FK)' : ''))); cx += b; });
+    el.push(h('rect', { key: 'rand', x, y, width: B, height: RH * (rij.length + 1), fill: 'none', stroke: INK, strokeWidth: 1.6 }));
+    return h('g', { key: k }, el);
+  }
+  lijn(h, k, x1, y1, x2, y2, nu, kl) { const m = (x1 + x2) / 2; return h('path', { key: k, d: 'M' + x1 + ' ' + y1 + 'C' + m + ' ' + y1 + ' ' + m + ' ' + y2 + ' ' + x2 + ' ' + y2, fill: 'none', stroke: nu ? kl || G : '#a99fbd', strokeWidth: nu ? 4 : 1.5, opacity: nu ? 1 : 0.7 }); }
+  paar(h, st) {
+    const S = SC[st.s], K = koppel(st), n = Math.min(st.n, K.length), nu = n ? K[n - 1] : null, el = [], Y = i => 38 + RH * (i + 1.5), isE = st.s === 'element';
+    const lk = isE ? [['id', 50, 'pk'], ['naam', 90, ''], ['z', 80, 'fk'], ['a', 60, '']] : [['id', 50, 'pk'], ['naam', 90, ''], ['halveringstijd_s', 170, '']];
+    const rk = isE ? [['z', 50, 'pk'], ['symbool', 90, ''], ['naam', 110, '']] : [['id', 50, 'pk'], ['isotoop_id', 146, 'fk'], ['naam', 310, '']];
+    const lx = 20, lb = lk.reduce((s, c) => s + c[1], 0), rb = rk.reduce((s, c) => s + c[1], 0), W = isE ? 900 : 980, rx = W - 20 - rb, geen = nu && st.soort !== 'cross' && !S.r.some(r => S.past(nu.l, r));
+    for (let i = 0; i < n; i++) K[i].paren.forEach(p => { if (p.r) { const j = S.r.indexOf(p.r); el.push(this.lijn(h, 'l' + i + '-' + j, lx + lb, Y(i), rx, Y(j), i === n - 1)); } });
+    if (nu) el.push(...el.splice(0).sort((a, b) => a.props.strokeWidth - b.props.strokeWidth));
+    const sl = st.soort !== 'cross', raak = r => nu && nu.paren.some(p => p.r === r);
+    el.push(this.tabel(h, 'L', lx, 38, 'isotoop i', lk, S.l, r => nu && r === nu.l ? { vul: geen ? '#f7d9d1' : '#e8dcfb', cel: sl ? [isE ? 'z' : 'id'] : [] } : S.l.indexOf(r) < n - 1 ? { tekst: '#5d6874' } : null));
+    el.push(this.tabel(h, 'R', rx, 38, S.tab, rk, S.r, r => raak(r) ? { vul: '#d8ecd9', cel: sl ? [isE ? 'z' : 'isotoop_id'] : [] } : null));
+    if (geen) el.push(h('text', { key: 'geen', x: lx + lb + 6, y: Y(n - 1) + 5, fontSize: 15, fontWeight: 600, fill: R }, isE ? '✗' : '✗ geen'));
+    const H = 38 + RH * (Math.max(S.l.length, S.r.length) + 1) + 10;
+    return h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Tabellen isotoop en ' + st.s + ' met lijnen tussen de rijen die bij elkaar horen', style: { maxWidth: 1150 } }, el);
+  }
+  reeks(h, st, V) {
+    const I = ISO.filter(x => x.id >= 29 && x.id <= 43), n = st.n, nu = n && n <= V.length ? V[n - 1] : null, el = [], y0 = 38, Y = i => y0 + RH * (i + 1.5), ri = id => I.findIndex(x => x.id === id);
+    V.slice(0, n).forEach((v, i) => { const j = VERVAL.indexOf(v), act = v === nu; el.push(this.lijn(h, 'm' + i, 190, Y(ri(v.moeder_id)), 262, Y(j), act, '#5b3f99'), this.lijn(h, 'd' + i, 638, Y(j), 710, Y(ri(v.dochter_id)), act, G)); });
+    const eind = n > V.length, ik = [['id', 60, 'pk'], ['naam', 110, '']];
+    el.push(this.tabel(h, 'M', 20, y0, 'isotoop m (moeder)', ik, I, x => nu && x.id === nu.moeder_id ? { vul: '#e8dcfb', cel: ['id'] } : eind && x.id === 43 ? { vul: '#f7d9d1' } : null));
+    el.push(this.tabel(h, 'V', 262, y0, 'verval v', [['id', 44, 'pk'], ['moeder_id', 130, 'fk'], ['dochter_id', 138, 'fk'], ['type', 64, '']], VERVAL, x => x === nu ? { vul: '#efe9f8', cel: ['moeder_id', 'dochter_id'] } : null));
+    el.push(this.tabel(h, 'D', 710, y0, 'isotoop d (dochter)', ik, I, x => nu && x.id === nu.dochter_id ? { vul: '#d8ecd9', cel: ['id'] } : null));
+    return h('svg', { viewBox: '0 0 900 ' + (y0 + RH * 16 + 8), role: 'img', 'aria-label': 'Tabel verval, links en rechts gekoppeld aan de tabel isotoop', style: { maxWidth: 1000 } }, el);
+  }
+  renderVals() {
+    const h = React.createElement, st = this.state, isR = st.s === 'reeks';
+    const kn = (l, on, f) => h('button', { key: l, className: 'toggle', 'aria-pressed': String(on), style: { background: on ? 'var(--accent)' : 'white', color: on ? '#fff' : 'var(--muted)' }, onClick: f }, l);
+    const tab = (kop, r) => h('table', { className: 'tab' }, h('thead', null, h('tr', null, kop.map(k => h('th', { key: k }, k)))), h('tbody', null, r));
+    const cel = (v, k) => h('td', { key: k, style: v === null ? { fontStyle: 'italic' } : null }, v === null ? 'NULL' : v);
+    let max, uitleg, schema, res, titel, opties, query;
+    if (isR) {
+      const V = VERVAL.filter(v => v.moeder_id >= st.start), naam = id => ISO.find(x => x.id === id).naam, n = st.n, nu = n && n <= V.length ? V[n - 1] : null; max = V.length + 1;
+      schema = this.reeks(h, st, V); query = reeksSQL(n > V.length ? 'Pb-206' : naam(nu ? nu.moeder_id : st.start));
+      uitleg = !n ? 'De tabel verval verwijst twee keer naar isotoop. Daarom koppel je isotoop twee keer, met een andere alias: m voor de moeder en d voor de dochter. Het blijft wel één tabel in de databank.'
+        : nu ? 'Verval ' + nu.id + ': moeder_id ' + nu.moeder_id + ' is ' + naam(nu.moeder_id) + ' en dochter_id ' + nu.dochter_id + ' is ' + naam(nu.dochter_id) + ', via ' + (nu.type === 'alfa' ? 'alfaverval' : 'bèta-minverval') + '. Zoek nu verder met ' + naam(nu.dochter_id) + ' als moeder.'
+        : 'Pb-206 komt niet voor als moeder: de query geeft geen rijen. Lood-206 is stabiel, dus hier eindigt de vervalreeks.';
+      titel = 'De vervalreeks: elke stap is een nieuwe query';
+      const k = [h('span', { key: 's', className: 'kern' }, naam(st.start))]; V.slice(0, n).forEach(v => k.push(h('span', { key: 'p' + v.id, className: 'pijl' }, v.type + ' →'), h('span', { key: 'k' + v.id, className: 'kern', style: v === nu ? { background: '#d8ecd9' } : null }, naam(v.dochter_id))));
+      res = h('div', { className: 'rij' }, k);
+      opties = h('div', { className: 'rij' }, [['Start bij U-238', 29], ['Start bij Ra-226', 34]].map(([l, id]) => kn(l, st.start === id, () => this.setState({ start: id, n: 0 }))));
+    } else {
+      const K = koppel(st), n = Math.min(st.n, K.length), nu = n ? K[n - 1] : null, S = SC[st.s], isE = st.s === 'element'; max = K.length;
+      schema = this.paar(h, st); query = sql(st);
+      const c = nu && nu.paren.length, vg = K[n];
+      if (!nu) uitleg = st.soort === 'cross' ? 'Zonder ON weet de databank niet welke rijen bij elkaar horen. Ze combineert dan elke rij met elke rij. Hoeveel rijen krijg je?' : isE ? 'In isotoop staat enkel het atoomnummer z. De naam van het element staat in de andere tabel. Klik op “Volgende rij” en volg de sleutel.' : 'Eén isotoop kan geen, één of meer toepassingen hebben. Voorspel telkens hoeveel rijen er in het resultaat bij komen.';
+      else if (st.soort === 'cross') uitleg = nu.l.naam + ' wordt met alle ' + S.r.length + ' rijen gecombineerd, ook als dat onzin is. In totaal worden dat ' + S.l.length + ' · ' + S.r.length + ' = ' + S.l.length * S.r.length + ' rijen.';
+      else if (nu.paren[0] && nu.paren[0].r) uitleg = isE ? nu.l.naam + ' heeft z = ' + nu.l.z + '. In element is dat de rij van ' + nu.paren[0].r.naam + '.' : nu.l.naam + ' heeft id ' + nu.l.id + '. Dat nummer staat ' + (c === 1 ? 'één keer' : c + ' keer') + ' bij isotoop_id, dus ' + (c === 1 ? 'komt er één rij bij.' : 'komen er ' + c + ' rijen bij: ' + nu.l.naam + ' staat dan ' + c + ' keer in het resultaat.');
+      else uitleg = nu.l.naam + ' (id ' + nu.l.id + ') komt niet voor bij isotoop_id. ' + (st.soort === 'left' ? 'LEFT JOIN behoudt de rij toch en vult NULL in.' : 'Bij een gewone JOIN valt de rij weg uit het resultaat.');
+      if (nu && st.filter && nu.paren.length) uitleg += nu.paren[0].ok ? ' De rij voldoet aan WHERE.' : ' Daarna schrapt WHERE ' + (c === 1 ? 'deze rij.' : 'deze rijen.');
+      if (nu && n === K.length && isE && st.soort === 'left') uitleg += ' Hier geven JOIN en LEFT JOIN hetzelfde, want elke isotoop heeft een element.';
+      const rr = []; K.slice(0, n).forEach((k, i) => k.paren.forEach((p, j) => rr.push({ i, j, k, p })));
+      const goed = rr.filter(x => x.p.ok).length; titel = 'Resultaat: ' + goed + (goed === 1 ? ' rij' : ' rijen') + (vg ? ' tot nu toe' : '');
+      res = tab(['naam', isE ? 'element' : 'toepassing'], rr.map(({ i, j, k, p }) => h('tr', { key: i + '-' + j, className: !p.ok ? 'weg' : i === n - 1 ? 'nu' : '' }, cel(k.l.naam, 'a'), cel(p.r ? p.r.naam : null, 'b'))));
+      opties = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } }, h('div', { className: 'rij' }, [['JOIN', 'inner'], ['LEFT JOIN', 'left'], ['Zonder ON', 'cross']].map(([l, k]) => kn(l, st.soort === k, () => this.setState({ soort: k, filter: '', n: 0 })))),
+        !isE && st.soort === 'left' ? h('label', { style: { fontSize: 14, display: 'flex', flexDirection: 'column', gap: 4 } }, 'Filteren na het koppelen (WHERE)', h('select', { className: 'veld', value: st.filter, onChange: e => this.setState({ filter: e.target.value, n: 0 }) }, h('option', { value: '' }, '(geen)'), h('option', { value: 't.id IS NULL' }, 'zonder toepassing'), h('option', { value: 't.id IS NULL AND i.halveringstijd_s IS NOT NULL' }, 'radioactief zonder toepassing'))) : null);
+    }
+    const n = Math.min(st.n, max), naar = s => this.setState({ s, soort: 'inner', filter: '', n: 0 });
+    return { uitleg, schema, resTitel: titel, resultaat: res, opties,
+      sqlEl: h('pre', { className: 'sql' }, query.split(/(ON [^\n;]+|'[A-Z][a-z]?-\d+')/).map((t, i) => i % 2 ? h('mark', { key: i }, t) : t)),
+      scenes: [['isotoop en element', 'element'], ['isotoop en toepassing', 'toepassing'], ['moeder en dochter', 'reeks']].map(([l, k]) => kn(l, st.s === k, () => naar(k))),
+      onVolgende: () => this.setState({ n: Math.min(n + 1, max) }), onVorige: () => this.setState({ n: Math.max(n - 1, 0) }), onAlles: () => this.setState({ n: max }), onReset: () => this.setState({ n: 0 }) };
+  }
+}
+</script>
+</body>
+</html>
