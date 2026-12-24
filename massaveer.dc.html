@@ -53,7 +53,7 @@
     </div>
     <div style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none">
-        <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="2">
+        <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
           <button onClick="{{ tb.onClick }}" style="{{ tb.style }}">{{ tb.name }}</button>
         </sc-for>
       </div>
@@ -93,14 +93,23 @@
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
+// Zelfde lijnstijlen als in de cursus, zodat de grafieken ook zonder kleur te onderscheiden zijn.
+const AppletStijl = {
+  y: { col: '#3a6fb8', dash: [] }, v: { col: '#2f8a4e', dash: [12, 5] }, a: { col: '#c8443a', dash: [2, 4] },
+  em: { col: '#2a2723', dash: [] }, ek: { col: '#b8620f', dash: [12, 5] }, ep: { col: '#3a6fb8', dash: [2, 4] },
+};
 class Component extends DCLogic {
   stageRef = React.createRef();
-  W = 920; H = 560;
+  // gsm: in het tabblad Grafieken staan de tijdgrafieken onder de veer in plaats van ernaast
+  get smal() { return this.state.tab === 'graf' && window.matchMedia('(max-width:760px)').matches; }
+  get W() { return this.smal ? 494 : 920; }
+  get H() { return this.smal ? 1120 : 560; }
   state = { tab: 'free', m: 0.2, k: 20, b: 0, fd: 1.2, showGraph: false, showEn: false, showF: false };
   x = 0.08; v = 0; t = 0; running = false; hist = []; phiD = 0;
   cross = []; Tmeas = null; dragging = false; maxAmp = 0; ampLog = [];
   ppm = 1000; // px per m
-  topY = 40; cx = 170;
+  topY = 40;
+  get cx() { return this.state.tab === 'graf' ? 122 : 170; }
 
   componentDidMount() {
     this.setupCanvas();
@@ -111,11 +120,11 @@ class Component extends DCLogic {
     this.last = performance.now(); this.raf = requestAnimationFrame(this.loop);
   }
   componentWillUnmount() { cancelAnimationFrame(this.raf); if (this._acStop) this._acStop(); const c = this.stageRef.current; if (c) c.removeEventListener('pointerdown', this.onDown); window.removeEventListener('pointermove', this.onMove); window.removeEventListener('pointerup', this.onUp); }
-  setupCanvas() { const c = this.stageRef.current; if (!c) return; this.dpr = AppletCore.fitCanvas(c, this.W, this.H); }
+  setupCanvas() { const c = this.stageRef.current; if (!c) return; c.style.aspectRatio = this.W + ' / ' + this.H; c.style.maxHeight = Math.round(1400 * this.H / this.W) + 'px'; this._smal = this.smal; this.dpr = AppletCore.fitCanvas(c, this.W, this.H); }
   toPx(e) { const c = this.stageRef.current; const r = c.getBoundingClientRect(); const s = Math.min(r.width / this.W, r.height / this.H); return { x: (e.clientX - r.left - (r.width - this.W * s) / 2) / s, y: (e.clientY - r.top - (r.height - this.H * s) / 2) / s }; }
   eqY() { return this.topY + 130 + 160 * (1 - Math.exp(-(this.state.m * 9.81 / this.state.k) / 0.25)); } // evenwichtsstand (getekend, niet op schaal)
   massY() { return this.eqY() + Math.max(-0.13, Math.min(0.13, this.x)) * this.ppm * 1.5; }
-  onDown = (e) => { if (this.state.tab !== 'free') return; const p = this.toPx(e); if (Math.abs(p.x - this.cx) < 40 && Math.abs(p.y - this.massY()) < 34) { this.dragging = true; this.running = false; e.preventDefault(); } };
+  onDown = (e) => { if (this.state.tab === 'forced') return; const p = this.toPx(e); if (Math.abs(p.x - this.cx) < 40 && Math.abs(p.y - this.massY()) < 34) { this.dragging = true; this.running = false; e.preventDefault(); } };
   onMove = (e) => { if (!this.dragging) return; const p = this.toPx(e); this.x = Math.max(-0.1, Math.min(0.1, (p.y - this.eqY()) / (this.ppm * 1.5))); this.v = 0; };
   onUp = () => { if (this.dragging) { this.dragging = false; this.start(); } };
   start() { this.running = true; this.t = 0; this.hist = []; this.cross = []; this.Tmeas = null; this.phiD = 0; this.forceUpdate(); }
@@ -125,7 +134,7 @@ class Component extends DCLogic {
     const dt = Math.min(0.05, (ts - this.last) / 1000); this.last = ts;
     const st = this.state;
     if (this.running) {
-      const n = 20, h = dt / n;
+      const n = Math.max(20, Math.ceil(dt / 0.0004)), h = dt / n;
       for (let i = 0; i < n; i++) {
         const F = st.tab === 'forced' ? 0.15 * Math.cos(this.phiD) : 0;
         const a = (-st.k * this.x - st.b * this.v + F) / st.m;
@@ -141,8 +150,79 @@ class Component extends DCLogic {
   };
   fmt(x, n) { return x.toFixed(n).replace('.', ','); }
   arrow(ctx, x, y, dy, col, label) { if (Math.abs(dy) < 3) return; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + dy); ctx.stroke(); const s = Math.sign(dy); ctx.beginPath(); ctx.moveTo(x, y + dy); ctx.lineTo(x - 6, y + dy - s * 10); ctx.lineTo(x + 6, y + dy - s * 10); ctx.closePath(); ctx.fill(); ctx.font = "600 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, x + 9, y + dy - s * 6); }
+  // Tabblad 'Grafieken': y(t), v(t), a(t), E(t), E(y) en fasoren.
+  // Hier is y positief naar boven (zoals in de cursus); this.x is positief naar beneden.
+  toestand(x, v) { const st = this.state; return { y: -x, v: -v, a: (st.k * x + st.b * v) / st.m }; }
+  pijl(ctx, x0, y0, len, hoek, col, dash, label) {
+    if (len < 4) return;
+    const x1 = x0 + len * Math.cos(hoek), y1 = y0 - len * Math.sin(hoek);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.6; ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(x1, y1); ctx.rotate(-hoek); ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-7, -5); ctx.lineTo(-7, 5); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.font = "700 14px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x0 + (len + 14) * Math.cos(hoek), y0 - (len + 14) * Math.sin(hoek));
+  }
+  drawGrafieken(ctx) {
+    const st = this.state, w = this.w0(), S = AppletStijl;
+    const nu = this.toestand(this.x, this.v), Amax = 0.1, Emax = 0.5 * st.k * Amax * Amax;
+    const win = Math.min(6, 4 * 2 * Math.PI / w);
+    const kader = (x, y, b, h) => { ctx.fillStyle = '#faf8f3'; ctx.fillRect(x, y, b, h); ctx.strokeStyle = '#e7e1d5'; ctx.lineWidth = 1; ctx.strokeRect(x, y, b, h); };
+    const tekst = (s, x, y, col, al, bl) => { ctx.fillStyle = col || '#4f5b69'; ctx.font = "600 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = al || 'left'; ctx.textBaseline = bl || 'top'; ctx.fillText(s, x, y); };
+    const gx = 478, gw = 430, X = (t) => gx + gw - (this.t - t) / win * gw;
+    const lijn = (f, Y, col, dash) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.setLineDash(dash); ctx.beginPath();
+      this.hist.forEach((p, i) => { const q = this.toestand(p.x, p.v); i ? ctx.lineTo(X(p.t), Y(f(q, p))) : ctx.moveTo(X(p.t), Y(f(q, p))); });
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    const stip = (Y, v, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(gx + gw, Y(v), 4, 0, 7); ctx.fill(); };
+    ctx.save(); if (this.smal) ctx.translate(-414, 560);
+    // y(t), v(t), a(t)
+    [['y', 'm', S.y, Amax, 2], ['v', 'm/s', S.v, Amax * w, 2], ['a', 'm/s²', S.a, Amax * w * w, 1]].forEach(([n, eenh, stl, mx, dec], i) => {
+      const gy = 12 + i * 124, gh = 116, ym = gy + gh / 2, Y = (v) => ym - v / mx * (gh / 2 - 10);
+      kader(gx, gy, gw, gh);
+      ctx.strokeStyle = '#cfc7b6'; ctx.beginPath(); ctx.moveTo(gx, ym); ctx.lineTo(gx + gw, ym); ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.rect(gx, gy, gw, gh); ctx.clip(); lijn((q) => q[n], Y, stl.col, stl.dash); ctx.restore();
+      stip(Y, nu[n], stl.col);
+      tekst(n, gx - 8, ym, stl.col, 'right', 'middle');
+      tekst('(' + eenh + ')', gx - 6, ym + 16, null, 'right', 'middle');
+      tekst(this.fmt(mx, dec), gx - 6, gy + 10, null, 'right', 'middle'); tekst('−' + this.fmt(mx, dec), gx - 6, gy + gh - 10, null, 'right', 'middle');
+    });
+    // E(t)
+    const ey = 384, eh = 146, YE = (e) => ey + eh - 6 - e / Emax * (eh - 26);
+    const Ek = (q) => 0.5 * st.m * q.v * q.v, Ep = (q) => 0.5 * st.k * q.y * q.y;
+    kader(gx, ey, gw, eh);
+    ctx.save(); ctx.beginPath(); ctx.rect(gx, ey, gw, eh); ctx.clip();
+    lijn((q) => Ek(q) + Ep(q), YE, S.em.col, S.em.dash); lijn(Ek, YE, S.ek.col, S.ek.dash); lijn(Ep, YE, S.ep.col, S.ep.dash);
+    ctx.restore();
+    stip(YE, Ek(nu) + Ep(nu), S.em.col); stip(YE, Ek(nu), S.ek.col); stip(YE, Ep(nu), S.ep.col);
+    tekst('E', gx - 8, ey + eh / 2, '#1d2a3a', 'right', 'middle'); tekst('(mJ)', gx - 6, ey + eh / 2 + 16, null, 'right', 'middle');
+    tekst(this.fmt(Emax * 1000, 0), gx - 6, YE(Emax), null, 'right', 'middle');
+    tekst('t (s)   venster van ' + this.fmt(win, 1) + ' s', gx + gw, 536, null, 'right');
+    ctx.restore();
+    // fasoren: de verticale projectie is de ogenblikkelijke waarde, elk op een eigen schaal
+    const fx = 340, fy = 118, R = 74, A = Math.hypot(nu.y, nu.v / w), th = Math.atan2(nu.y, nu.v / w), rel = A / Amax;
+    tekst('Fasoren', 252, 12, '#1d2a3a');
+    ctx.strokeStyle = '#cfc7b6'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(fx - R - 10, fy); ctx.lineTo(fx + R + 10, fy); ctx.moveTo(fx, fy - R - 10); ctx.lineTo(fx, fy + R + 10); ctx.stroke();
+    ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(fx, fy, R * rel, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    this.pijl(ctx, fx, fy, R * rel, th, S.y.col, S.y.dash, 'y');
+    this.pijl(ctx, fx, fy, R * 0.85 * rel, th + Math.PI / 2, S.v.col, S.v.dash, 'v');
+    this.pijl(ctx, fx, fy, R * 0.7 * rel, th + Math.PI, S.a.col, S.a.dash, 'a');
+    // E(y)
+    const px = 252, pw = 170, py = 250, ph = 226, XY = (y) => px + pw / 2 + y / Amax * (pw / 2 - 10), YP = (e) => py + ph - 6 - e / Emax * (ph - 24);
+    const Em = Ek(nu) + Ep(nu), Ay = Math.sqrt(2 * Em / st.k);
+    tekst('E(y)-grafiek', px, py - 22, '#1d2a3a');
+    kader(px, py, pw, ph);
+    ctx.strokeStyle = '#cfc7b6'; ctx.beginPath(); ctx.moveTo(XY(0), py); ctx.lineTo(XY(0), py + ph); ctx.stroke();
+    const kromme = (f, stl) => { ctx.strokeStyle = stl.col; ctx.lineWidth = 2.2; ctx.setLineDash(stl.dash); ctx.beginPath(); for (let i = 0; i <= 60; i++) { const y = -Ay + 2 * Ay * i / 60; i ? ctx.lineTo(XY(y), YP(f(y))) : ctx.moveTo(XY(y), YP(f(y))); } ctx.stroke(); ctx.setLineDash([]); };
+    kromme(() => Em, S.em); kromme((y) => Em - 0.5 * st.k * y * y, S.ek); kromme((y) => 0.5 * st.k * y * y, S.ep);
+    [[Em, S.em], [Ek(nu), S.ek], [Ep(nu), S.ep]].forEach(([e, stl]) => { ctx.fillStyle = stl.col; ctx.beginPath(); ctx.arc(XY(nu.y), YP(e), 4.5, 0, 7); ctx.fill(); });
+    ['−10', '0', '10'].forEach((s, i) => tekst(s, XY((i - 1) * Amax), py + ph + 4, null, 'center')); tekst('y (cm)', px + pw / 2, py + ph + 20, null, 'center');
+    // legende energie
+    [['E kin', S.ek], ['E pot', S.ep], ['E mech', S.em]].forEach(([n, stl], i) => { const lx = px - 2 + i * 60; ctx.strokeStyle = stl.col; ctx.lineWidth = 2.4; ctx.setLineDash(stl.dash); ctx.beginPath(); ctx.moveTo(lx, 524); ctx.lineTo(lx + 40, 524); ctx.stroke(); ctx.setLineDash([]); tekst(n, lx, 530, stl.col); });
+  }
   draw() {
     const c = this.stageRef.current; if (!c) return;
+    if (this._smal !== this.smal) this.setupCanvas();
     const ctx = c.getContext('2d'); const s = this.dpr || 1;
     ctx.setTransform(s, 0, 0, s, 0, 0); ctx.clearRect(0, 0, this.W, this.H);
     const st = this.state, cx = this.cx;
@@ -165,10 +245,11 @@ class Component extends DCLogic {
     ctx.fillStyle = '#fff'; ctx.font = "600 13px 'IBM Plex Mono',monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(Math.round(st.m * 1000) + ' g', cx, my);
     // liniaal
     ctx.strokeStyle = '#cfc7b6'; ctx.lineWidth = 1; ctx.fillStyle = '#4f5b69'; ctx.font = "500 12.5px 'IBM Plex Mono',monospace"; ctx.textAlign = 'right';
-    for (let d = -10; d <= 10; d += 2) { const y = this.eqY() + d / 100 * this.ppm * 1.5; ctx.beginPath(); ctx.moveTo(cx - 60, y); ctx.lineTo(cx - 52, y); ctx.stroke(); if (d % 4 === 0) ctx.fillText((d > 0 ? '+' : '') + d + ' cm', cx - 64, y); }
+    for (let d = -10; d <= 10; d += 2) { const y = this.eqY() + d / 100 * this.ppm * 1.5; ctx.beginPath(); ctx.moveTo(cx - 60, y); ctx.lineTo(cx - 52, y); ctx.stroke(); const s = st.tab === 'graf' ? -d : d; if (d % 4 === 0) ctx.fillText((s > 0 ? '+' : s < 0 ? '−' : '') + Math.abs(s) + ' cm', cx - 64, y); }
     // terugroepende kracht
-    if (st.showF) this.arrow(ctx, cx + 42, my, -st.k * this.x * 120, '#2f8a4e', 'F = −k·Δx');
-    if (!this.running && st.tab === 'free' && !this.dragging) { ctx.fillStyle = '#4f5b69'; ctx.font = "500 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Sleep de massa omlaag of omhoog en laat los', cx, 525); }
+    if (st.showF) this.arrow(ctx, cx + 42, my, -st.k * this.x * 120, '#7a3fa0', st.tab === 'graf' ? 'F' : 'F = −k·Δx');
+    if (!this.running && st.tab !== 'forced' && !this.dragging) { ctx.fillStyle = '#4f5b69'; ctx.font = "500 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; if (st.tab === 'graf') { ctx.fillText('Sleep de massa', cx, 510); ctx.fillText('en laat los', cx, 527); } else ctx.fillText('Sleep de massa omlaag of omhoog en laat los', cx, 525); }
+    if (st.tab === 'graf') { this.drawGrafieken(ctx); return; }
     // energie
     if (st.showEn) {
       const Ek = 0.5 * st.m * this.v * this.v, Ep = 0.5 * st.k * this.x * this.x;
@@ -233,12 +314,14 @@ class Component extends DCLogic {
       rows.push({ n: 'Amplitude (theorie, stationair)', v: this.fmt(Math.min(this.ampTheory(st.fd), 9.99) * 100, 1) + ' cm' });
       rows.push({ n: 'Amplitude (gemeten)', v: this.fmt(this.maxAmp * 100, 1) + ' cm' });
     } else {
-      rows.push({ n: 'Uitwijking nu', v: this.fmt(this.x * 100, 1) + ' cm' });
-      rows.push({ n: 'Snelheid nu', v: this.fmt(this.v, 2) + ' m/s' });
+      const sg = st.tab === 'graf' ? -1 : 1; // tabblad Grafieken: y positief naar boven
+      rows.push({ n: 'Uitwijking nu', v: this.fmt(sg * this.x * 100, 1) + ' cm' });
+      rows.push({ n: 'Snelheid nu', v: this.fmt(sg * this.v, 2) + ' m/s' });
+      if (st.tab === 'graf') rows.push({ n: 'Versnelling nu', v: this.fmt(this.toestand(this.x, this.v).a, 1) + ' m/s²' }, { n: 'Mechanische energie', v: this.fmt((0.5 * st.k * this.x * this.x + 0.5 * st.m * this.v * this.v) * 1000, 1) + ' mJ' });
     }
     return {
       stageRef: this.stageRef,
-      tabs: [['free', 'Vrije trilling'], ['forced', 'Gedwongen trilling']].map(([k, n]) => ({ name: n, style: tabStyle(st.tab === k), onClick: () => { this.setState({ tab: k, b: k === 'forced' ? Math.max(st.b, 0.3) : st.b }); this.x = k === 'forced' ? 0 : 0.08; this.v = 0; if (k === 'forced') this.start(); else { this.running = false; this.hist = []; } this._emax = 0; } })),
+      tabs: [['free', 'Vrije trilling'], ['forced', 'Gedwongen trilling'], ['graf', 'Grafieken y, v, a, E en fasor']].map(([k, n]) => ({ name: n, style: tabStyle(st.tab === k) + (k === 'graf' ? ';grid-column:1 / -1' : ''), onClick: () => { this.setState({ tab: k, b: k === 'forced' ? Math.max(st.b, 0.3) : st.b }); this.x = k === 'forced' ? 0 : 0.08; this.v = 0; if (k === 'forced') this.start(); else { this.running = false; this.hist = []; } this._emax = 0; } })),
       isForced: forced,
       onPlay: () => { if (!this.running && this.t === 0) this.start(); else { this.running = !this.running; this.forceUpdate(); } },
       playLabel: this.running ? 'Pauze' : (this.t > 0 ? 'Verder' : 'Loslaten'),
@@ -251,9 +334,11 @@ class Component extends DCLogic {
       onB: e => this.setState({ b: +e.target.value }),
       onFd: e => this.setState({ fd: +e.target.value }),
       onToRes: () => this.setState({ fd: Math.round(f0 * 50) / 50 }),
-      toggles: (forced ? [['showGraph', 'u(t)-grafiek'], ['showF', 'Kracht'], ['showEn', 'Energie']] : [['showF', 'Kracht'], ['showEn', 'Energie']]).map(([k, n]) => ({ name: n, style: chip(st[k]), onClick: () => this.setState({ [k]: !st[k] }) })),
+      toggles: (forced ? [['showGraph', 'u(t)-grafiek'], ['showF', 'Kracht'], ['showEn', 'Energie']] : st.tab === 'graf' ? [['showF', 'Kracht']] : [['showF', 'Kracht'], ['showEn', 'Energie']]).map(([k, n]) => ({ name: n, style: chip(st[k]), onClick: () => this.setState({ [k]: !st[k] }) })),
       rows,
-      noteText: forced
+      noteText: st.tab === 'graf'
+        ? 'y is positief naar boven. De drie fasoren draaien samen in tegenwijzerzin: v ijlt 90° voor op y, a is in tegenfase met y. Hun verticale projectie geeft de waarde op dit ogenblik (elk op een eigen schaal). In de E(y)-grafiek beweegt het punt tussen de keerpunten: daar is alle energie potentieel, in y = 0 is ze volledig kinetisch.'
+        : forced
         ? 'De ophanging wordt periodiek op en neer bewogen. Na een inschakelverschijnsel trilt de massa met de frequentie van de aandrijving. Komt fₐ in de buurt van de eigenfrequentie f₀, dan wordt de amplitude heel groot: resonantie. Meer demping maakt de piek lager en breder.'
         : 'Zonder demping blijft de totale energie constant en wisselt ze tussen kinetische en elastische energie. Met demping neemt de amplitude exponentieel af (stippellijn) en gaat energie verloren als warmte. De periode hangt af van m en k, niet van de amplitude.',
     };
