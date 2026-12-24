@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staafmagneet en aardmagnetisch veld · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#1f9e8f"/>
+  <rect x="22" y="40" width="28" height="20" fill="#fffdf9"/><path d="M50 40h28v20H50zM34 34c-2-26 34-26 32 0M34 66c-2 26 34 26 32 0" fill="none" stroke="#fffdf9" stroke-width="4"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/staafmagneet.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:150}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+
+  @media (max-width:760px){
+    /* mobile-stack */
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Staafmagneet en aardmagnetisch veld</h1>
+  </div>
+
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="flex:1;min-height:0;background:#fbf8f1;border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" tabindex="0" role="img" aria-label="Magnetisch veld met een kompasnaald. Verplaats het kompas met de muis of de pijltjestoetsen." style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px"></canvas>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 14px;display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--muted)">
+        <sc-for list="{{ legenda }}" as="l" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:{{ l.h }};background:{{ l.k }};display:inline-block;border-radius:2px;opacity:{{ l.o }}"></span>{{ l.t }}</div></sc-for>
+      </div>
+    </div>
+
+    <div style="flex:none;width:330px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none"><sc-for list="{{ tabs }}" as="b" hint-placeholder-count="2"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}">{{ b.n }}</button></sc-for></div>
+      <div class="action-row"><button class="btn-accent" onClick="{{ onActie }}" style="font-family:inherit;font-size:14px">{{ actieLbl }}</button><button class="btn-secondary" onClick="{{ onReset }}" style="font-family:inherit;font-size:14px">Reset</button></div>
+      <sc-if value="{{ isAarde }}" hint-placeholder-val="{{ false }}">
+        <div class="panel-card">
+          <div class="sec-title">Plaats van het kompas</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ plaatsen }}" as="b" hint-placeholder-count="6"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}">{{ b.n }}</button></sc-for></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span style="font-size:14px;font-weight:500">Breedtegraad</span><span style="font-family:var(--font-mono);font-size:14px">{{ latStr }}</span></div>
+          <input type="range" aria-label="Breedtegraad" min="-89" max="89" step="0.1" value="{{ lat }}" onInput="{{ onLat }}" style="width:100%">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:500">Lengtegraad</span><span style="font-family:var(--font-mono);font-size:14px">{{ lonStr }}</span></div>
+          <input type="range" aria-label="Lengtegraad" min="-180" max="180" step="0.1" value="{{ lon }}" onInput="{{ onLon }}" style="width:100%">
+        </div>
+      </sc-if>
+      <div class="panel-card">
+        <div class="sec-title">Weergave</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ lagen }}" as="b" hint-placeholder-count="4"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}">{{ b.n }}</button></sc-for></div>
+      </div>
+      <div class="panel-card">
+        <div class="card-head">{{ metingKop }}</div>
+        <sc-for list="{{ rijen }}" as="r" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:13px;color:var(--muted)">{{ r.n }}</span><span style="font-family:var(--font-mono);font-size:14px;font-weight:500;text-align:right">{{ r.v }}</span></div></sc-for>
+      </div>
+      <div class="help">{{ help }}</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
+class Component extends DCLogic {
+  START = { mode: 'magneet', om: false, breek: false, lijnen: false, binnen: false, naalden: false, elijnen: false, emagneet: false, eas: false, reis: false, lat: 50.8, lon: 4.4 };
+  state = { ...this.START };
+  stageRef = React.createRef();
+  W = 880; H = 560;
+  K = 34;                       // px per cm
+  kx = 6.5; ky = 4.2;           // plaats van het kompas (cm), y naar boven
+  ROOD = '#c5272d'; BLAUW = '#284f91'; VELD = '#8a2fa0'; INK = '#1d2a3a';
+  SANS = "'Atkinson Hyperlegible', sans-serif"; MONO = "'IBM Plex Mono', monospace";
+
+  componentDidMount() {
+    const c = this.stageRef.current; this.setupCanvas(); this.draw();
+    this._rz = () => { this.setupCanvas(); this.draw(); };
+    this._acStop = AppletCore.observe(c && c.parentElement, this._rz);
+    this._down = (e) => { this.sleep = true; c.setPointerCapture && c.setPointerCapture(e.pointerId); this.pak(e); };
+    this._move = (e) => { if (this.sleep) this.pak(e); };
+    this._up = () => { this.sleep = false; };
+    this._key = (e) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; e.preventDefault();
+      if (this.state.mode === 'magneet') this.zet(this.kx + d[0] * 0.25, this.ky + d[1] * 0.25);
+      else this.setState({ lat: Math.max(-89, Math.min(89, this.state.lat + d[1])), lon: Math.max(-180, Math.min(180, this.state.lon + d[0])) });
+    };
+    c.style.touchAction = 'none'; c.style.cursor = 'grab';
+    c.addEventListener('pointerdown', this._down); c.addEventListener('pointermove', this._move); c.addEventListener('pointerup', this._up); c.addEventListener('pointercancel', this._up); c.addEventListener('keydown', this._key);
+    this.last = performance.now(); this.raf = requestAnimationFrame(this.loop);
+  }
+  loop = (ts) => {
+    const dt = Math.min(0.05, Math.max(0, (ts - this.last) / 1000)); this.last = ts;
+    if (this.state.reis) { let l = this.state.lon + 24 * dt; if (l > 180) l -= 360; this.setState({ lon: l }); }
+    this.raf = requestAnimationFrame(this.loop);
+  };
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf); if (this._acStop) this._acStop(); const c = this.stageRef.current; if (!c) return;
+    c.removeEventListener('pointerdown', this._down); c.removeEventListener('pointermove', this._move); c.removeEventListener('pointerup', this._up); c.removeEventListener('pointercancel', this._up); c.removeEventListener('keydown', this._key);
+  }
+  componentDidUpdate() { this.draw(); }
+  setupCanvas() { const c = this.stageRef.current; if (c) this.dpr = AppletCore.fitCanvas(c, this.W, this.H); }
+  zet(x, y) { this.kx = Math.max(-12, Math.min(12, x)); this.ky = Math.max(-7.4, Math.min(7.4, y)); this.forceUpdate(); this.draw(); }
+  pak(e) {
+    const r = this.stageRef.current.getBoundingClientRect(), s = Math.min(r.width / this.W, r.height / this.H);
+    const x = (e.clientX - r.left - (r.width - this.W * s) / 2) / s, y = (e.clientY - r.top - (r.height - this.H * s) / 2) / s;
+    if (this.state.mode === 'magneet') this.zet((x - this.W / 2) / this.K, (this.H / 2 - y) / this.K);
+    else if (x < 560) { const g = this.G; this.setState({ lat: Math.round(Math.max(-89, Math.min(89, Math.atan2(g.y - y, Math.max(0, x - g.x)) * 180 / Math.PI)) * 10) / 10 }); }
+  }
+  fmt(x, n) { return (Math.abs(x) < 0.5 * Math.pow(10, -n) ? 0 : x).toFixed(n).replace('.', ',').replace('-', '\u2212'); }
+
+  // ---------- staafmagneet ----------
+  // Balkmagneet, gelijkmatig gemagnetiseerd langs x (remanente inductie 0,40 T). Buiten de magneet is B het veld van
+  // de twee poolvlakken; binnenin komt de magnetisatie erbij, zodat de veldlijnen gesloten zijn.
+  BR = 400; b = 1.1; c = 1.1;    // mT, halve hoogte en halve diepte in cm
+  stukken() { return this.state.breek ? [{ x: -3.6, a: 2.5 }, { x: 3.6, a: 2.5 }] : [{ x: 0, a: 5 }]; }
+  vlak(dx, y) {
+    const { b, c } = this; if (Math.abs(dx) < 1e-6) dx = 1e-6;
+    const F = (u) => 2 * Math.atan(u * c / (dx * Math.sqrt(dx * dx + u * u + c * c)));
+    const G = (u) => 2 * Math.asinh(c / Math.sqrt(dx * dx + u * u + 1e-9));
+    return [(F(y + b) - F(y - b)) / (4 * Math.PI), (G(y - b) - G(y + b)) / (4 * Math.PI)];
+  }
+  inStuk(x, y) { return this.stukken().find(s => Math.abs(x - s.x) < s.a && Math.abs(y) < this.b); }
+  B(x, y) {
+    let bx = 0, by = 0;
+    for (const s of this.stukken()) { const p = this.vlak(x - s.x - s.a, y), q = this.vlak(x - s.x + s.a, y); bx += p[0] - q[0]; by += p[1] - q[1]; if (Math.abs(x - s.x) < s.a && Math.abs(y) < this.b) bx += 1; }
+    const t = this.BR * (this.state.om ? -1 : 1); return [bx * t, by * t];
+  }
+  lijnen() {
+    const key = this.state.breek + '|' + this.state.om; if (this._lk === key) return this._l;
+    const uit = [], h = 0.05, XM = 15, YM = 10;
+    const stap = (x, y, d) => { const p = this.B(x, y), n = Math.hypot(p[0], p[1]) || 1, q = this.B(x + p[0] / n * h / 2 * d, y + p[1] / n * h / 2 * d), m = Math.hypot(q[0], q[1]) || 1; return [x + q[0] / m * h * d, y + q[1] / m * h * d]; };
+    for (const s of this.stukken()) for (const f of [-0.92, -0.76, -0.6, -0.44, -0.28, -0.12, 0.12, 0.28, 0.44, 0.6, 0.76, 0.92]) {
+      const x0 = s.x, y0 = f * this.b; let dicht = false, kant = [];
+      for (const d of [1, -1]) {
+        const pts = [[x0, y0]]; let x = x0, y = y0;
+        for (let i = 0; i < 1800; i++) { const vx = x; [x, y] = stap(x, y, d); if (i > 40 && Math.abs(y) < this.b && (vx - x0) * (x - x0) <= 0) { pts.push([x0, y0]); dicht = true; break; } pts.push([x, y]); if (Math.abs(x) > XM || Math.abs(y) > YM) break; }
+        kant.push(pts); if (dicht) break;
+      }
+      uit.push(dicht ? kant[0] : kant[1].slice(1).reverse().concat(kant[0]));
+    }
+    this._lk = key; this._l = uit; return uit;
+  }
+  pijl(ctx, x, y, ux, uy, s) { ctx.beginPath(); ctx.moveTo(x + ux * s, y + uy * s); ctx.lineTo(x - ux * s - uy * s * 0.75, y - uy * s + ux * s * 0.75); ctx.lineTo(x - ux * s + uy * s * 0.75, y - uy * s - ux * s * 0.75); ctx.closePath(); ctx.fill(); }
+  naald(ctx, x, y, ux, uy, L, w) {
+    for (const [d, k] of [[1, this.ROOD], [-1, this.BLAUW]]) { ctx.fillStyle = k; ctx.beginPath(); ctx.moveTo(x + d * ux * L, y + d * uy * L); ctx.lineTo(x - uy * w, y + ux * w); ctx.lineTo(x + uy * w, y - ux * w); ctx.closePath(); ctx.fill(); }
+  }
+  kompas(ctx, x, y, ux, uy, R) {
+    ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.strokeStyle = this.INK; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.stroke();
+    this.naald(ctx, x, y, ux, uy, R * 0.84, R * 0.2); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, R * 0.07 + 1, 0, 7); ctx.fill();
+  }
+  label(ctx, t, x, y, k, font, al) {
+    ctx.font = font || '600 15px ' + this.SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const w = ctx.measureText(t).width; x = al === 'l' ? x : al === 'r' ? x - w : x - w / 2;
+    ctx.fillStyle = 'rgba(251,248,241,0.9)'; ctx.fillRect(x - 4, y - 11, w + 8, 22); ctx.fillStyle = k || this.INK; ctx.fillText(t, x, y + 1);
+  }
+  draw() {
+    const c = this.stageRef.current; if (!c) return; const ctx = c.getContext('2d'), z = this.dpr || 1;
+    ctx.setTransform(z, 0, 0, z, 0, 0); ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, this.W, this.H);
+    if (this.state.mode === 'magneet') this.tekenMagneet(ctx); else this.tekenAarde(ctx);
+  }
+  tekenMagneet(ctx) {
+    const st = this.state, K = this.K, X = (x) => this.W / 2 + x * K, Y = (y) => this.H / 2 - y * K, SS = this.stukken();
+    if (st.naalden) for (let i = -12; i <= 12; i++) for (let j = -7; j <= 7; j++) {
+      const x = i, y = j; if (SS.some(s => Math.abs(x - s.x) < s.a + 0.35 && Math.abs(y) < this.b + 0.35) || Math.hypot(x - this.kx, y - this.ky) < 1.25) continue;
+      const p = this.B(x, y), n = Math.hypot(p[0], p[1]) || 1; this.naald(ctx, X(x), Y(y), p[0] / n, -p[1] / n, 13, 3.4);
+    }
+    const lijnen = (binnen) => {
+      ctx.strokeStyle = this.VELD; ctx.fillStyle = this.VELD; ctx.lineWidth = 1.7;
+      for (const L of this.lijnen()) {
+        ctx.beginPath(); let pen = false, vorige = null, lang = 0, stuk = [];
+        const klaar = () => { if (stuk.length > 24) for (const f of (stuk.length > 420 ? [0.12, 0.5, 0.88] : [0.5])) { const i = Math.min(stuk.length - 2, Math.floor(stuk.length * f)), a = stuk[i], b = stuk[i + 1]; const p = this.B(a[0], a[1]), n = Math.hypot(p[0], p[1]) || 1; if (Math.abs(a[0]) < 12.6 && Math.abs(a[1]) < 8) kop.push([X(a[0]), Y(a[1]), p[0] / n, -p[1] / n]); } stuk = []; };
+        const kop = [];
+        for (const q of L) { const is = !!this.inStuk(q[0], q[1]); if (is !== binnen) { if (pen) klaar(); pen = false; continue; } if (pen) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); pen = true; stuk.push(q); }
+        klaar(); ctx.stroke(); for (const k of kop) this.pijl(ctx, k[0], k[1], k[2], k[3], 5.5);
+      }
+    };
+    if (st.lijnen) lijnen(false);
+    for (const s of SS) {
+      const n = st.om ? -1 : 1, h = this.b * K;
+      for (const d of [1, -1]) {
+        const x0 = X(s.x + (d > 0 ? 0 : -s.a)); ctx.globalAlpha = st.binnen ? 0.3 : 1; ctx.fillStyle = d * n > 0 ? this.ROOD : this.BLAUW; ctx.fillRect(x0, Y(this.b), s.a * K, 2 * h); ctx.globalAlpha = 1;
+      }
+    }
+    if (st.binnen && st.lijnen) lijnen(true);
+    for (const s of SS) {
+      ctx.strokeStyle = this.INK; ctx.lineWidth = 2; ctx.strokeRect(X(s.x - s.a), Y(this.b), 2 * s.a * K, 2 * this.b * K);
+      for (const d of [1, -1]) { const N = d * (st.om ? -1 : 1) > 0, x = X(s.x + d * (s.a - 0.65)); ctx.font = '700 30px ' + this.SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (st.binnen) { ctx.fillStyle = 'rgba(251,248,241,0.92)'; ctx.fillRect(x - 15, Y(0) - 17, 30, 34); } ctx.fillStyle = st.binnen ? (N ? this.ROOD : this.BLAUW) : '#fff'; ctx.fillText(N ? 'N' : 'Z', x, Y(0) + 2); }
+    }
+    const p = this.B(this.kx, this.ky), n = Math.hypot(p[0], p[1]) || 1; this.kompas(ctx, X(this.kx), Y(this.ky), p[0] / n, -p[1] / n, 34);
+    ctx.strokeStyle = this.INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(24, 536); ctx.lineTo(24 + 2 * K, 536); ctx.moveTo(24, 530); ctx.lineTo(24, 542); ctx.moveTo(24 + 2 * K, 530); ctx.lineTo(24 + 2 * K, 542); ctx.stroke(); this.label(ctx, '2 cm', 24 + K, 518, this.INK, '600 14px ' + this.MONO);
+    this.label(ctx, 'versleep het kompas', this.W - 16, 536, '#4f5b69', '500 14px ' + this.SANS, 'r');
+  }
+
+  // ---------- aarde: IGRF-14, epoche 2025, tot graad 10 ----------
+  G = { x: 290, y: 284, r: 132 };
+  IGRF = [-29350,0,-1410.3,4545.5,-2556.2,0,2950.9,-3133.6,1648.7,-814.2,1360.9,0,-2404.2,-56.9,1243.8,237.6,453.4,-549.6,894.7,0,799.6,278.6,55.8,-134,-281.1,212,12,-375.4,-232.9,0,369,45.3,187.2,220,-138.7,-122.9,-141.9,42.9,20.9,106.2,64.3,0,63.8,-18.4,76.7,16.8,-115.7,48.9,-40.9,-59.8,14.9,10.9,-60.8,72.8,79.6,0,-76.9,-48.9,-8.8,-14.4,59.3,-1,15.8,23.5,2.5,-7.4,-11.2,-25.1,14.3,-2.2,23.1,0,10.9,7.2,-17.5,-12.6,2,11.5,-21.8,-9.7,16.9,12.7,14.9,0.7,-16.8,-5.2,1,3.9,4.7,0,8,-24.8,3,12.1,-0.2,8.3,-2.5,-3.4,-13.1,-5.3,2.4,7.2,8.6,-0.6,-8.7,0.8,-12.8,9.8,-1.3,0,-6.4,3.3,0.2,0.1,2,2.5,-1,5.4,-0.5,-9,-0.9,0.4,1.5,-4.2,0.9,-3.8,-2.6,0.9,-3.9,-9];
+  aardveld(lat, lon) { // geeft noord-, oost- en neerwaartse component in nT op een bol met straal 6371,2 km
+    const th = (90 - lat) * Math.PI / 180, ph = lon * Math.PI / 180, ct = Math.cos(th), sn = Math.max(1e-9, Math.sin(th)), P = [[1]], D = [[0]];
+    let X = 0, Y = 0, Z = 0, i = 0;
+    for (let n = 1; n <= 10; n++) {
+      P[n] = []; D[n] = [];
+      for (let m = 0; m <= n; m++) {
+        if (m === n) { const f = n === 1 ? 1 : Math.sqrt((2 * n - 1) / (2 * n)); P[n][m] = f * sn * P[n - 1][n - 1]; D[n][m] = f * (sn * D[n - 1][n - 1] + ct * P[n - 1][n - 1]); }
+        else { const k = Math.sqrt(n * n - m * m), a = (2 * n - 1) / k, b = m <= n - 2 ? Math.sqrt((n - 1) * (n - 1) - m * m) / k : 0; P[n][m] = a * ct * P[n - 1][m] - (b ? b * P[n - 2][m] : 0); D[n][m] = a * (ct * D[n - 1][m] - sn * P[n - 1][m]) - (b ? b * D[n - 2][m] : 0); }
+        const g = this.IGRF[i++], h = this.IGRF[i++], c = Math.cos(m * ph), s = Math.sin(m * ph), q = g * c + h * s;
+        X += q * D[n][m]; Y += m * (g * s - h * c) * P[n][m] / sn; Z -= (n + 1) * q * P[n][m];
+      }
+    }
+    return { X, Y, Z };
+  }
+  meet() { const v = this.aardveld(this.state.lat, this.state.lon), H = Math.hypot(v.X, v.Y); return { D: Math.atan2(v.Y, v.X) * 180 / Math.PI, I: Math.atan2(v.Z, H) * 180 / Math.PI, B: Math.hypot(H, v.Z) / 1000, H: H / 1000 }; }
+  // helling van de magnetische as in het getekende vlak (dipool: 9,2 graden, pool op 72,8 graden westerlengte)
+  helling() { const g = this.IGRF, t = Math.atan2(Math.hypot(g[2], g[3]), -g[0]), lp = Math.atan2(-g[3], -g[2]); return Math.atan(Math.tan(t) * Math.cos(lp - this.state.lon * Math.PI / 180)); }
+  tekenAarde(ctx) {
+    const st = this.state, { x: gx, y: gy, r: R } = this.G, m = this.meet(), rad = Math.PI / 180, hel = this.helling(), INK = this.INK;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 566, this.H); ctx.clip();
+    if (st.elijnen) {
+      ctx.strokeStyle = this.VELD; ctx.fillStyle = this.VELD; ctx.lineWidth = 1.7;
+      for (const L of [1.35, 1.8, 2.6, 4.2, 9]) for (const k of [1, -1]) {
+        const t0 = Math.asin(Math.sqrt(1 / L)); ctx.beginPath(); const pt = (t) => { const r = R * L * Math.sin(t) ** 2, a = hel + k * t; return [gx + r * Math.sin(a), gy - r * Math.cos(a)]; };
+        for (let i = 0; i <= 120; i++) { const q = pt(t0 + (Math.PI - 2 * t0) * i / 120); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke();
+        for (const t of (L < 3 ? [Math.PI / 2] : [t0 + 0.22, Math.PI - t0 - 0.22])) { const a = pt(t + 0.01), b = pt(t - 0.01), n = Math.hypot(b[0] - a[0], b[1] - a[1]); this.pijl(ctx, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (b[0] - a[0]) / n, (b[1] - a[1]) / n, 5.5); }
+      }
+    }
+    ctx.fillStyle = '#dfe8f0'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gx, gy, R, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = '#9fb0c0'; for (const l of [-60, -30, 30, 60]) { ctx.beginPath(); ctx.moveTo(gx - R * Math.cos(l * rad), gy - R * Math.sin(l * rad)); ctx.lineTo(gx + R * Math.cos(l * rad), gy - R * Math.sin(l * rad)); ctx.stroke(); }
+    ctx.lineWidth = 1.8; ctx.strokeStyle = '#4f6275'; ctx.beginPath(); ctx.moveTo(gx - R, gy); ctx.lineTo(gx + R, gy); ctx.stroke();
+    ctx.setLineDash([7, 5]); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(gx, gy - R - 34); ctx.lineTo(gx, gy + R + 34); ctx.stroke();
+    if (st.eas) { ctx.strokeStyle = this.VELD; const s = Math.sin(hel), c = Math.cos(hel), q = R + 34; ctx.beginPath(); ctx.moveTo(gx + q * s, gy - q * c); ctx.lineTo(gx - q * s, gy + q * c); ctx.stroke(); }
+    ctx.setLineDash([]);
+    if (st.emagneet) {
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(hel); ctx.fillStyle = this.BLAUW; ctx.fillRect(-15, -62, 30, 62); ctx.fillStyle = this.ROOD; ctx.fillRect(-15, 0, 30, 62); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.strokeRect(-15, -62, 30, 124);
+      ctx.fillStyle = '#fff'; ctx.font = '700 20px ' + this.SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Z', 0, -45); ctx.fillText('N', 0, 46); ctx.restore();
+    }
+    ctx.restore();
+    this.label(ctx, 'geografische noordpool', gx, 72 + 30); this.label(ctx, 'geografische zuidpool', gx, gy + R + 50);
+    if (st.eas) { this.label(ctx, 'magnetische zuidpool', gx, 78, this.BLAUW); this.label(ctx, 'magnetische noordpool', gx, gy + R + 74, this.ROOD); }
+    this.label(ctx, 'evenaar', gx - R - 8, gy, '#4f5b69', '500 14px ' + this.SANS, 'r');
+    // kompasnaald op de rand: verticaal naar het middelpunt, horizontaal langs het oppervlak
+    const la = st.lat * rad, I = m.I * rad, cD = Math.cos(m.D * rad), u = Math.sin(la), v = Math.cos(la), Rk = R + 31, px = gx + Rk * v, py = gy - Rk * u;
+    const h = Math.cos(I) * cD, d = Math.sin(I); let ux = -h * u - d * v, uy = -h * v + d * u; // noorden langs de rand + naar beneden
+    const n = Math.hypot(ux, uy) || 1; ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(gx + R * v, gy - R * u); ctx.lineTo(px, py); ctx.stroke(); this.kompas(ctx, px, py, ux / n, uy / n, 26);
+    // rechts: declinatie en inclinatie
+    ctx.strokeStyle = '#cfc6b3'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(572, 20); ctx.lineTo(572, 540); ctx.moveTo(592, 280); ctx.lineTo(860, 280); ctx.stroke();
+    const cx = 726, boog = (y, a0, a1, r) => { ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(cx, y, r, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke(); };
+    this.label(ctx, 'declinatie D (bovenaanzicht)', cx, 28); const y1 = 160, dr = m.D * rad;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, y1, 74, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.moveTo(cx, y1 + 74); ctx.lineTo(cx, y1 - 94); ctx.stroke(); ctx.setLineDash([]); this.label(ctx, 'geografisch noorden', cx, y1 - 104, '#4f5b69', '500 14px ' + this.SANS);
+    this.naald(ctx, cx, y1, Math.sin(dr), -Math.cos(dr), 66, 11); if (Math.abs(m.D) > 0.5) boog(y1, -Math.PI / 2, -Math.PI / 2 + dr, 84);
+    this.label(ctx, 'D = ' + this.dStr(m.D), cx, y1 + 96, INK, '600 16px ' + this.MONO);
+    this.label(ctx, 'inclinatie I (zijaanzicht)', cx, 304); const y2 = 416;
+    ctx.setLineDash([7, 5]); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - 96, y2); ctx.lineTo(cx + 96, y2); ctx.stroke(); ctx.setLineDash([]); this.label(ctx, 'horizontaal', cx - 62, y2 - 16, '#4f5b69', '500 14px ' + this.SANS);
+    this.naald(ctx, cx, y2, Math.cos(I), Math.sin(I), 74, 11); if (Math.abs(m.I) > 0.5) boog(y2, 0, I, 48);
+    this.label(ctx, 'I = ' + this.iStr(m.I), cx, y2 + 98, INK, '600 16px ' + this.MONO);
+  }
+  dStr(D) { return this.fmt(Math.abs(D), 1) + '\u00B0' + (Math.abs(D) < 0.05 ? '' : D > 0 ? ' naar het oosten' : ' naar het westen'); }
+  iStr(I) { return this.fmt(Math.abs(I), 1) + '\u00B0' + (Math.abs(I) < 0.05 ? '' : I > 0 ? ' naar beneden' : ' naar boven'); }
+
+  PL = [['Brussel', 50.8, 4.4], ['New York', 40.7, -74], ['Quito', -0.2, -78.5], ['Kaapstad', -33.9, 18.4], ['Sydney', -33.9, 151.2], ['Spitsbergen', 78.2, 15.6]];
+  renderVals() {
+    const st = this.state, M = st.mode === 'magneet';
+    const knop = (n, on, f) => ({ n, p: on ? 'true' : 'false', f, s: 'font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px;border-radius:4px;cursor:pointer;border:1px solid ' + (on ? 'var(--accent)' : 'var(--rule)') + ';background:' + (on ? 'var(--accent)' : '#fff') + ';color:' + (on ? '#fff' : 'var(--muted)') });
+    const laag = (n, k) => knop(n, st[k], () => this.setState({ [k]: !st[k] }));
+    const leg = (k, t, on, h) => ({ k, t: t + (on ? '' : ' (uit)'), o: on ? 1 : 0.35, h: h || '10px' });
+    const legenda = [leg(this.ROOD, 'noordpool N', true), leg(this.BLAUW, 'zuidpool Z', true), leg(this.VELD, 'magnetische veldlijn', M ? st.lijnen : st.elijnen, '3px')];
+    let rijen, help;
+    if (M) {
+      const p = this.B(this.kx, this.ky), B = Math.hypot(p[0], p[1]), hoek = (Math.atan2(p[1], p[0]) * 180 / Math.PI + 360) % 360, s = this.inStuk(this.kx, this.ky);
+      rijen = [{ n: 'Grootte van B', v: B >= 100 ? this.fmt(B, 0) + ' mT' : B >= 1 ? this.fmt(B, 1) + ' mT' : this.fmt(B * 1000, 0) + ' \u00B5T' }, { n: 'Richting van de N-kant', v: this.fmt(hoek, 0) + '\u00B0' }, { n: 'Plaats', v: s ? 'in de magneet' : 'buiten de magneet' }];
+      help = st.breek ? 'Elk stuk is weer een volledige magneet met een noordpool en een zuidpool. Losse polen bestaan niet.'
+        : st.binnen && st.lijnen ? 'Magnetische veldlijnen zijn gesloten krommen: buiten de magneet van N naar Z, binnenin van Z naar N. Waar ze dicht bij elkaar liggen, is het veld het sterkst.'
+        : 'De noordpool van de naald wijst in de zin van het magnetisch veld. Volg met het kompas een lijn van N naar Z en vergelijk B vlak bij een pool met B verder weg. Het aardmagnetisch veld is hier niet meegerekend.';
+    } else {
+      const m = this.meet();
+      rijen = [{ n: 'Declinatie D', v: this.dStr(m.D) }, { n: 'Inclinatie I', v: this.iStr(m.I) }, { n: 'Grootte van B', v: this.fmt(m.B, 1) + ' \u00B5T' }, { n: 'Horizontale component', v: this.fmt(m.H, 1) + ' \u00B5T' }];
+      help = 'Een kompasnaald wijst naar het noorden omdat daar een magnetische zuidpool ligt. D, I en B komen uit het internationale referentiemodel IGRF-14 voor 2025. De getekende magneet en veldlijnen zijn een vereenvoudiging: in werkelijkheid ontstaat het veld door stromen in de vloeibare buitenkern.';
+    }
+    const graad = (x, a, b) => this.fmt(Math.abs(x), 1) + '\u00B0 ' + (x >= 0 ? a : b);
+    return {
+      stageRef: this.stageRef, isAarde: !M, legenda, rijen, help, metingKop: M ? 'Meting bij het kompas' : 'Meting op deze plaats',
+      tabs: [knop('Staafmagneet', M, () => this.setState({ mode: 'magneet', reis: false })), knop('Aarde', !M, () => this.setState({ mode: 'aarde' }))],
+      actieLbl: M ? 'Magneet omdraaien' : st.reis ? 'Pauze' : 'Reis rond de aarde', onActie: () => this.setState(M ? { om: !st.om } : { reis: !st.reis }),
+      onReset: () => { this.kx = 6.5; this.ky = 4.2; this.setState({ ...this.START, mode: st.mode }); },
+      lagen: M ? [laag('Veldlijnen', 'lijnen'), laag('Magneetnaaldjes', 'naalden'), laag('Binnenin kijken', 'binnen'), laag('Magneet breken', 'breek')] : [laag('Veldlijnen', 'elijnen'), laag('Magneet in aarde', 'emagneet'), laag('Magnetische as', 'eas')],
+      plaatsen: this.PL.map(([n, a, b]) => knop(n, Math.abs(st.lat - a) < 0.05 && Math.abs(st.lon - b) < 0.05, () => this.setState({ lat: a, lon: b, reis: false }))),
+      lat: st.lat, lon: st.lon, latStr: graad(st.lat, 'N', 'Z'), lonStr: graad(st.lon, 'O', 'W'), onLat: (e) => this.setState({ lat: +e.target.value }), onLon: (e) => this.setState({ lon: +e.target.value, reis: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

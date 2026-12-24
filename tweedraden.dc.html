@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnetisch veld van twee draden · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#1f9e8f"/>
+  <circle cx="32" cy="50" r="9" fill="#fffdf9"/><circle cx="68" cy="50" r="9" fill="#fffdf9"/><path d="M50 26C30 16 12 32 12 50s18 34 38 24c20 10 38-6 38-24S70 16 50 26z" fill="none" stroke="#fffdf9" stroke-width="4"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/tweedraden.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:150}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+
+  @media (max-width:760px){
+    /* mobile-stack */
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Magnetisch veld van twee draden</h1>
+  </div>
+
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="flex:1;min-height:0;background:#fbf8f1;border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" tabindex="0" role="img" aria-label="Twee evenwijdige stroomvoerende draden loodrecht op het blad, met een punt P. Verplaats P met de muis of de pijltjestoetsen." style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px"></canvas>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 14px;display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--muted)">
+        <sc-for list="{{ legenda }}" as="l" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:{{ l.h }};background:{{ l.k }};display:inline-block;border-radius:2px;opacity:{{ l.o }}"></span>{{ l.t }}</div></sc-for>
+        <div>&#8857; stroom uit het blad</div><div>&#8855; stroom in het blad</div>
+      </div>
+    </div>
+
+    <div style="flex:none;width:330px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="action-row"><button class="btn-accent" onClick="{{ onMidden }}" style="font-family:inherit;font-size:14px">P in het midden</button><button class="btn-secondary" onClick="{{ onReset }}" style="font-family:inherit;font-size:14px">Reset</button></div>
+      <div class="panel-card">
+        <sc-for list="{{ draden }}" as="d" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:7px;margin-bottom:6px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:500">{{ d.n }}</span><span style="font-family:var(--font-mono);font-size:14px">{{ d.v }}</span></div>
+          <input type="range" aria-label="{{ d.n }}" min="0" max="10" step="0.5" value="{{ d.i }}" onInput="{{ d.f }}" style="width:100%">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ d.zin }}" as="b" hint-placeholder-count="2"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}">{{ b.n }}</button></sc-for></div>
+        </div></sc-for>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:500">Afstand d tussen de draden</span><span style="font-family:var(--font-mono);font-size:14px">{{ dStr }}</span></div>
+        <input type="range" aria-label="Afstand d tussen de draden" min="2" max="16" step="0.5" value="{{ d }}" onInput="{{ onD }}" style="width:100%">
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Weergave</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ lagen }}" as="b" hint-placeholder-count="5"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}">{{ b.n }}</button></sc-for></div>
+      </div>
+      <div class="panel-card">
+        <div class="card-head">Meting in punt P</div>
+        <sc-for list="{{ rijen }}" as="r" hint-placeholder-count="6"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:13px;color:var(--muted)">{{ r.n }}</span><span style="font-family:var(--font-mono);font-size:14px;font-weight:500;color:{{ r.k }}">{{ r.v }}</span></div></sc-for>
+      </div>
+      <div class="help">{{ help }}</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
+class Component extends DCLogic {
+  START = { I1: 6, I2: 4, z1: 1, z2: 1, d: 10, px: -1.4, py: 4.8, comp: false, res: false, cirkels: false, lijnen: false, nul: false };
+  state = { ...this.START };
+  stageRef = React.createRef();
+  W = 880; H = 560; K = 38; Y0 = 310;    // 38 px per cm
+  K1 = '#8a2fa0'; K2 = '#1f6fa8'; KR = '#c8443a'; KL = '#a98bb8'; INK = '#1d2a3a';
+  SANS = "'Atkinson Hyperlegible', sans-serif"; MONO = "'IBM Plex Mono', monospace";
+
+  componentDidMount() {
+    const c = this.stageRef.current; this.setupCanvas(); this.draw();
+    this._rz = () => { this.setupCanvas(); this.draw(); };
+    this._acStop = AppletCore.observe(c && c.parentElement, this._rz);
+    this._down = (e) => { this.sleep = true; c.setPointerCapture && c.setPointerCapture(e.pointerId); this.pak(e); };
+    this._move = (e) => { if (this.sleep) this.pak(e); };
+    this._up = () => { this.sleep = false; };
+    this._key = (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; e.preventDefault(); this.zet(this.state.px + d[0] * 0.1, this.state.py + d[1] * 0.1); };
+    c.style.touchAction = 'none'; c.style.cursor = 'grab';
+    c.addEventListener('pointerdown', this._down); c.addEventListener('pointermove', this._move); c.addEventListener('pointerup', this._up); c.addEventListener('pointercancel', this._up); c.addEventListener('keydown', this._key);
+  }
+  componentWillUnmount() {
+    if (this._acStop) this._acStop(); const c = this.stageRef.current; if (!c) return;
+    c.removeEventListener('pointerdown', this._down); c.removeEventListener('pointermove', this._move); c.removeEventListener('pointerup', this._up); c.removeEventListener('pointercancel', this._up); c.removeEventListener('keydown', this._key);
+  }
+  componentDidUpdate() { this.draw(); }
+  setupCanvas() { const c = this.stageRef.current; if (c) this.dpr = AppletCore.fitCanvas(c, this.W, this.H); }
+  pak(e) {
+    const r = this.stageRef.current.getBoundingClientRect(), s = Math.min(r.width / this.W, r.height / this.H);
+    this.zet(((e.clientX - r.left - (r.width - this.W * s) / 2) / s - this.W / 2) / this.K, (this.Y0 - (e.clientY - r.top - (r.height - this.H * s) / 2) / s) / this.K);
+  }
+  zet(x, y) { // P op 0,1 cm; blijft minstens 0,5 cm van elke draad
+    x = Math.max(-11, Math.min(11, x)); y = Math.max(-6, Math.min(7.6, y)); if (Math.abs(y) < 0.15) y = 0;
+    for (const w of [-1, 1]) { const dx = x - w * this.state.d / 2, r = Math.hypot(dx, y); if (r < 0.5) { x = w * this.state.d / 2 + (r ? dx / r : -w) * 0.5; y = r ? y / r * 0.5 : 0; } }
+    this.setState({ px: Math.round(x * 10) / 10, py: Math.round(y * 10) / 10 });
+  }
+  fmt(x, n) { return (Math.abs(x) < 0.5 * Math.pow(10, -n) ? 0 : x).toFixed(n).replace('.', ',').replace('-', '\u2212'); }
+
+  // B in microtesla (I in A, r in cm): mu0 I / (2 pi r) = 20 I / r; stroom uit het blad geeft tegenwijzerzin
+  veld(x, y) {
+    const st = this.state, f = (xd, I) => { const dx = x - xd, r2 = Math.max(1e-6, dx * dx + y * y); return [-20 * I * y / r2, 20 * I * dx / r2]; };
+    const a = f(-st.d / 2, st.I1 * st.z1), b = f(st.d / 2, st.I2 * st.z2); return { a, b, r: [a[0] + b[0], a[1] + b[1]] };
+  }
+  nulpunt() { const st = this.state, i = st.I1 * st.z1, j = st.I2 * st.z2; if (!i || !j || Math.abs(i + j) < 1e-9) return null; return (i - j) * st.d / 2 / (i + j); }
+  // Veldlijnen zijn hoogtelijnen van I1 ln r1 + I2 ln r2; met gelijke stappen is hun dichtheid evenredig met B.
+  lijnen() {
+    const st = this.state, key = [st.I1, st.I2, st.z1, st.z2, st.d].join('|'); if (this._lk === key) return this._l;
+    const h = 6, nx = Math.ceil(this.W / h) + 1, ny = Math.ceil(this.H / h) + 1, i = st.I1 * st.z1, j = st.I2 * st.z2, F = new Float32Array(nx * ny), pad = new Path2D(), kop = [];
+    const f = (X, Y) => { const x = (X - this.W / 2) / this.K, y = (this.Y0 - Y) / this.K; return 0.5 * i * Math.log((x + st.d / 2) ** 2 + y * y + 1e-3) + 0.5 * j * Math.log((x - st.d / 2) ** 2 + y * y + 1e-3); };
+    for (let b = 0; b < ny; b++) for (let a = 0; a < nx; a++) F[b * nx + a] = f(a * h, b * h);
+    const S = 1.5; // stap tussen twee veldlijnen
+    for (let b = 0; b < ny - 1; b++) for (let a = 0; a < nx - 1; a++) {
+      const X = a * h, Y = b * h, x = (X + h / 2 - this.W / 2) / this.K, y = (this.Y0 - Y - h / 2) / this.K; if (Math.min(Math.hypot(x - st.d / 2, y), Math.hypot(x + st.d / 2, y)) < 0.5) continue;
+      const v = [F[b * nx + a], F[b * nx + a + 1], F[(b + 1) * nx + a + 1], F[(b + 1) * nx + a]], lo = Math.min(...v), hi = Math.max(...v);
+      for (let n = Math.ceil(lo / S - 0.5); (n + 0.5) * S < hi; n++) {
+        const L = (n + 0.5) * S, p = [], hk = [[X, Y], [X + h, Y], [X + h, Y + h], [X, Y + h]];
+        for (let k = 0; k < 4; k++) { const u = v[k], w = v[(k + 1) % 4]; if ((u < L) !== (w < L)) { const t = (L - u) / (w - u), q = hk[k], s = hk[(k + 1) % 4]; p.push([q[0] + t * (s[0] - q[0]), q[1] + t * (s[1] - q[1])]); } }
+        for (let k = 0; k + 1 < p.length; k += 2) { pad.moveTo(p[k][0], p[k][1]); pad.lineTo(p[k + 1][0], p[k + 1][1]); }
+        if (p.length === 2) { const mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[1][1]) / 2; if (!kop.some(q => Math.hypot(q[0] - mx, q[1] - my) < (q[2] === n ? 150 : 46))) kop.push([mx, my, n]); }
+      }
+    }
+    this._lk = key; this._l = { pad, kop }; return this._l;
+  }
+  pijl(ctx, x0, y0, x1, y1, k, w) {
+    const L = Math.hypot(x1 - x0, y1 - y0); if (L < 2) return; const ux = (x1 - x0) / L, uy = (y1 - y0) / L, h = Math.min(15, L * 0.6);
+    ctx.strokeStyle = k; ctx.fillStyle = k; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * h * 0.7, y1 - uy * h * 0.7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * h - uy * h * 0.45, y1 - uy * h + ux * h * 0.45); ctx.lineTo(x1 - ux * h + uy * h * 0.45, y1 - uy * h - ux * h * 0.45); ctx.closePath(); ctx.fill();
+  }
+  label(ctx, t, x, y, k, font) { ctx.font = font || '600 15px ' + this.MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(t).width; x = Math.max(w / 2 + 6, Math.min(this.W - w / 2 - 6, x)); y = Math.max(14, Math.min(this.H - 14, y)); ctx.fillStyle = 'rgba(251,248,241,0.88)'; ctx.fillRect(x - w / 2 - 4, y - 11, w + 8, 22); ctx.fillStyle = k || this.INK; ctx.fillText(t, x, y + 1); }
+  draw() {
+    const c = this.stageRef.current; if (!c) return; const ctx = c.getContext('2d'), z = this.dpr || 1, st = this.state, K = this.K;
+    const X = (x) => this.W / 2 + x * K, Y = (y) => this.Y0 - y * K, P = [X(st.px), Y(st.py)], D = [[X(-st.d / 2), Y(0), st.I1, st.z1, this.K1, 'I\u2081'], [X(st.d / 2), Y(0), st.I2, st.z2, this.K2, 'I\u2082']];
+    ctx.setTransform(z, 0, 0, z, 0, 0); ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, this.W, this.H);
+    if (st.lijnen) {
+      const L = this.lijnen(); ctx.strokeStyle = this.KL; ctx.lineWidth = 1.6; ctx.stroke(L.pad);
+      for (const q of L.kop) { const v = this.veld((q[0] - this.W / 2) / K, (this.Y0 - q[1]) / K).r, n = Math.hypot(v[0], v[1]); if (n < 0.5) continue; const ux = v[0] / n, uy = -v[1] / n, s = 5.5; ctx.fillStyle = '#84609a'; ctx.beginPath(); ctx.moveTo(q[0] + ux * s, q[1] + uy * s); ctx.lineTo(q[0] - ux * s - uy * s * 0.75, q[1] - uy * s + ux * s * 0.75); ctx.lineTo(q[0] - ux * s + uy * s * 0.75, q[1] - uy * s - ux * s * 0.75); ctx.closePath(); ctx.fill(); }
+    }
+    // afstanden
+    const v = this.veld(st.px, st.py);
+    if (st.cirkels) for (const q of D) { ctx.strokeStyle = q[4]; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(q[0], q[1], Math.hypot(P[0] - q[0], P[1] - q[1]), 0, 7); ctx.stroke(); }
+    ctx.setLineDash([7, 5]); ctx.lineWidth = 1.6; ctx.strokeStyle = '#5b6776'; for (const q of D) { ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(P[0], P[1]); ctx.stroke(); } ctx.setLineDash([]);
+    const plat = Math.abs(st.py) < 1.2; D.forEach((q, i) => { const r = Math.hypot(P[0] - q[0], P[1] - q[1]) / K; if (r > 1.6) this.label(ctx, 'r' + '\u2081\u2082'[i] + ' = ' + this.fmt(r, 2) + ' cm', (P[0] + q[0]) / 2 + (plat ? 0 : (q[0] < P[0] ? -1 : 1) * 34), (P[1] + q[1]) / 2 + (plat ? (i ? 60 : 36) : 0), '#4f5b69'); });
+    // afstand d
+    const yd = this.H - 34; ctx.strokeStyle = this.INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(D[0][0], yd); ctx.lineTo(D[1][0], yd); for (const q of D) { ctx.moveTo(q[0], yd - 6); ctx.lineTo(q[0], yd + 6); } ctx.stroke(); this.label(ctx, 'd = ' + this.fmt(st.d, 1) + ' cm', this.W / 2, yd - 16);
+    // draden
+    for (const q of D) {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = q[4]; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q[0], q[1], 15, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = q[4];
+      if (q[2] > 0) { if (q[3] > 0) { ctx.beginPath(); ctx.arc(q[0], q[1], 4.5, 0, 7); ctx.fill(); } else { ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(q[0] - 9, q[1] - 9 * s); ctx.lineTo(q[0] + 9, q[1] + 9 * s); } ctx.stroke(); } }
+      this.label(ctx, q[5], q[0], q[1] + 30, q[4], '700 18px ' + this.SANS);
+    }
+    if (st.nul) { const x = this.nulpunt(); if (x !== null && Math.abs(x) < 11.4) { const nx = X(x), ny = Y(0); ctx.strokeStyle = this.INK; ctx.lineWidth = 2.6; ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(nx - 8, ny - 8 * s); ctx.lineTo(nx + 8, ny + 8 * s); } ctx.stroke(); this.label(ctx, 'B = 0', nx, ny - 24); } }
+    // vectoren: 4 px per microtesla, samen verkleind als ze te groot worden
+    const n = (a) => Math.hypot(a[0], a[1]), mx = Math.max(n(v.a), n(v.b), n(v.r)), s = Math.min(4, 210 / Math.max(mx, 1e-9)), E = (a) => [P[0] + a[0] * s, P[1] - a[1] * s], vec = [];
+    if (st.comp) { const a = E(v.a), b = E(v.b), r = E(v.r); if (st.res) { ctx.setLineDash([4, 4]); ctx.strokeStyle = '#5b6776'; ctx.lineWidth = 1.5; for (const q of [a, b]) { ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(r[0], r[1]); ctx.stroke(); } ctx.setLineDash([]); } vec.push([a, v.a, this.K1, 'B\u2081'], [b, v.b, this.K2, 'B\u2082']); }
+    if (st.res) vec.unshift([E(v.r), v.r, this.KR, 'B']);
+    // liggen de vectoren op één lijn, dan tekenen we ze naast elkaar
+    const la = n(v.a), lb = n(v.b), lijn = st.comp && la > 1e-9 && lb > 1e-9 && Math.abs(v.a[0] * v.b[1] - v.a[1] * v.b[0]) < 0.05 * la * lb;
+    const px = lijn ? v.a[1] / la : 0, py = lijn ? v.a[0] / la : 0; // loodrecht op B1 (schermcoördinaten)
+    for (const q of vec) { const o = !lijn ? 0 : q[3] === 'B' ? 0 : q[3] === 'B\u2081' ? -11 : 11; q[4] = px * o; q[5] = py * o; this.pijl(ctx, P[0] + q[4], P[1] + q[5], q[0][0] + q[4], q[0][1] + q[5], q[2], q[3] === 'B' ? 5 : 3.6); }
+    ctx.fillStyle = this.INK; ctx.beginPath(); ctx.arc(P[0], P[1], 6.5, 0, 7); ctx.fill();
+    const weg = [0, 0]; for (const q of vec) { const l = n(q[1]); if (l > 1e-9) { weg[0] += q[1][0] / l; weg[1] -= q[1][1] / l; } } const wl = Math.hypot(weg[0], weg[1]); this.label(ctx, 'P', P[0] + (wl > 0.1 ? -weg[0] / wl * 22 : 0), P[1] + (wl > 0.1 ? -weg[1] / wl * 22 : -22), this.INK, '700 18px ' + this.SANS);
+    for (const q of vec) { const l = n(q[1]); if (l * s < 2) continue; const zij = lijn && q[3] !== 'B', dx = zij ? q[4] / 11 : q[1][0] / l, dy = zij ? q[5] / 11 : -q[1][1] / l, tx = zij ? (P[0] + q[0][0]) / 2 + q[4] : q[0][0], ty = zij ? (P[1] + q[0][1]) / 2 + q[5] : q[0][1]; this.label(ctx, q[3], tx + dx * 20, ty + dy * 20, q[2], '700 17px ' + this.SANS); this.streep(ctx, tx + dx * 20, ty + dy * 20, q[2]); }
+    if (vec.length) { const u = [1, 2, 5, 10, 20, 50, 100, 200, 500].find(q => q * s >= 36) || 500; ctx.strokeStyle = this.INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, 24); ctx.lineTo(18 + u * s, 24); ctx.moveTo(18, 18); ctx.lineTo(18, 30); ctx.moveTo(18 + u * s, 18); ctx.lineTo(18 + u * s, 30); ctx.stroke(); this.label(ctx, u + ' \u00B5T', 18 + u * s / 2, 44, this.INK, '600 14px ' + this.MONO); }
+    this.label(ctx, 'versleep P', this.W - 60, 20, '#4f5b69', '500 14px ' + this.SANS);
+  }
+  // vectorpijltje boven het symbool, op dezelfde plaats als label() de tekst zet
+  streep(ctx, x, y, k) { x = Math.max(16, Math.min(this.W - 16, x)); y = Math.max(14, Math.min(this.H - 14, y)); ctx.strokeStyle = k; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 7, y - 10); ctx.lineTo(x + 6, y - 10); ctx.moveTo(x + 2, y - 13); ctx.lineTo(x + 6, y - 10); ctx.lineTo(x + 2, y - 7); ctx.stroke(); }
+
+  renderVals() {
+    const st = this.state, v = this.veld(st.px, st.py), n = (a) => Math.hypot(a[0], a[1]), uT = (b) => this.fmt(b, b < 100 ? 1 : 0) + ' \u00B5T';
+    const knop = (t, on, f) => ({ n: t, p: on ? 'true' : 'false', f, s: 'font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px;border-radius:4px;cursor:pointer;border:1px solid ' + (on ? 'var(--accent)' : 'var(--rule)') + ';background:' + (on ? 'var(--accent)' : '#fff') + ';color:' + (on ? '#fff' : 'var(--muted)') });
+    const laag = (t, k) => knop(t, st[k], () => this.setState({ [k]: !st[k] })), leg = (k, t, on, h) => ({ k, t: t + (on ? '' : ' (uit)'), o: on ? 1 : 0.35, h: h || '4px' });
+    const draad = (i) => ({ n: 'Stroomsterkte I' + '\u2081\u2082'[i - 1], v: this.fmt(st['I' + i], 1) + ' A', i: st['I' + i], f: (e) => this.setState({ ['I' + i]: +e.target.value }), zin: [knop('\u2299 uit het blad', st['z' + i] > 0, () => this.setState({ ['z' + i]: 1 })), knop('\u2297 in het blad', st['z' + i] < 0, () => this.setState({ ['z' + i]: -1 }))] });
+    const B = n(v.r), hoek = (Math.atan2(v.r[1], v.r[0]) * 180 / Math.PI + 360) % 360, x0 = this.nulpunt(), zelfde = st.z1 === st.z2, ink = 'var(--ink)';
+    const nulTxt = x0 === null ? 'geen' : this.fmt(Math.abs(x0 + st.d / 2), 1) + ' cm van draad 1';
+    const rijen = [{ n: 'Afstand r\u2081 tot draad 1', v: this.fmt(Math.hypot(st.px + st.d / 2, st.py), 2) + ' cm', k: ink }, { n: 'Afstand r\u2082 tot draad 2', v: this.fmt(Math.hypot(st.px - st.d / 2, st.py), 2) + ' cm', k: ink }, { n: 'B\u2081 = \u03BC\u2080\u00B7I\u2081 / (2\u03C0\u00B7r\u2081)', v: uT(n(v.a)), k: this.K1 }, { n: 'B\u2082 = \u03BC\u2080\u00B7I\u2082 / (2\u03C0\u00B7r\u2082)', v: uT(n(v.b)), k: this.K2 }, { n: 'Resulterende inductie B', v: uT(B), k: '#b0352c' }, { n: 'Richting van B', v: B < 0.05 ? '\u2013' : this.fmt(hoek, 0) + '\u00B0', k: ink }];
+    if (st.nul) rijen.push({ n: 'Nulpunt', v: nulTxt, k: ink });
+    const help = !st.I1 || !st.I2 ? 'Met één stroomvoerende draad zijn de veldlijnen concentrische cirkels rond die draad.'
+      : (zelfde ? 'Stromen in dezelfde zin: tussen de draden zijn B\u2081 en B\u2082 tegengesteld, dus daar ligt een punt waar B nul is. Op grote afstand lijkt het veld op dat van één draad.' : 'Stromen in tegengestelde zin: tussen de draden hebben B\u2081 en B\u2082 dezelfde zin en versterken ze elkaar. ' + (x0 === null ? 'Bij gelijke stromen is B nergens nul.' : 'Het nulpunt ligt buiten de draden, aan de kant van de zwakste stroom.')) + ' De zin van elk veld volgt uit de eerste rechterhandregel. De vectoren tel je op met de parallellogramregel.';
+    return {
+      stageRef: this.stageRef, draden: [draad(1), draad(2)], d: st.d, dStr: this.fmt(st.d, 1) + ' cm', rijen, help,
+      onD: (e) => { const d = +e.target.value; this.setState({ d }, () => this.zet(this.state.px, this.state.py)); },
+      onMidden: () => this.zet(0, 0), onReset: () => this.setState({ ...this.START }),
+      lagen: [laag('B\u2081 en B\u2082', 'comp'), laag('Resultante B', 'res'), laag('Cirkels door P', 'cirkels'), laag('Veldlijnen', 'lijnen'), laag('Nulpunt', 'nul')],
+      legenda: [leg(this.K1, 'B\u2081 van draad 1', st.comp), leg(this.K2, 'B\u2082 van draad 2', st.comp), leg(this.KR, 'resultante B', st.res), leg(this.KL, 'veldlijn', st.lijnen, '3px')],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weissgebieden en hysteresis · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#1f9e8f"/>
+  <path d="M18 78C46 76 44 24 84 22C56 24 56 76 18 78zM12 50h76M50 12v76" fill="none" stroke="#fffdf9" stroke-width="4"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/hysteresis.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:150}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+
+  @media (max-width:760px){
+    /* mobile-stack */
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Weissgebieden en hysteresis</h1>
+  </div>
+
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="flex:1;min-height:0;background:#fbf8f1;border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" role="img" aria-label="Links een stuk ferromagnetisch materiaal met Weissgebieden, rechts de grafiek van de magnetische inductie B tegen de magnetische veldsterkte H" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px"></canvas>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 14px;display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--muted)">
+        <sc-for list="{{ legenda }}" as="l" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:{{ l.h }};background:{{ l.k }};display:inline-block;border-radius:2px;opacity:{{ l.o }}"></span>{{ l.t }}</div></sc-for>
+      </div>
+    </div>
+
+    <div style="flex:none;width:330px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="action-row"><button class="btn-accent" onClick="{{ onPlay }}" style="font-family:inherit;font-size:14px">{{ playLbl }}</button><button class="btn-secondary" onClick="{{ onReset }}" style="font-family:inherit;font-size:14px">Reset</button></div>
+      <div class="panel-card">
+        <div class="sec-title">Materiaal</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ mats }}" as="b" hint-placeholder-count="2"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}">{{ b.n }}</button></sc-for></div>
+      </div>
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:500">Veldsterkte H</span><span style="font-family:var(--font-mono);font-size:14px">{{ HStr }}</span></div>
+        <input type="range" aria-label="Veldsterkte H" min="-20" max="20" step="0.1" value="{{ Hv }}" onInput="{{ onH }}" style="width:100%">
+        <button class="btn-secondary" onClick="{{ onNul }}" style="font-family:inherit;font-size:13px;min-height:38px">Uitwendig veld uit (H = 0)</button>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><span style="font-size:14px;font-weight:500">Temperatuur T</span><span style="font-family:var(--font-mono);font-size:14px">{{ TStr }}</span></div>
+        <input type="range" aria-label="Temperatuur T" min="290" max="1200" step="10" value="{{ T }}" onInput="{{ onT }}" style="width:100%">
+      </div>
+      <div class="panel-card">
+        <div class="sec-title">Weergave</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ lagen }}" as="b" hint-placeholder-count="3"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}">{{ b.n }}</button></sc-for><button class="btn-secondary" onClick="{{ onWis }}" style="font-family:inherit;font-size:13px;min-height:38px">Kromme wissen</button></div>
+      </div>
+      <div class="panel-card">
+        <div class="card-head">Meting</div>
+        <sc-for list="{{ rijen }}" as="r" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:13px;color:var(--muted)">{{ r.n }}<sub>{{ r.s }}</sub>{{ r.m }}</span><span style="font-family:var(--font-mono);font-size:14px;font-weight:500">{{ r.v }}</span></div></sc-for>
+      </div>
+      <div class="help">{{ help }}</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
+class Component extends DCLogic {
+  START = { mat: 'staal', T: 290, loopt: false, punten: false, ander: false, randen: false };
+  state = { ...this.START, tik: 0 };
+  stageRef = React.createRef();
+  W = 920; H = 560; N = 96; TC = 1040; HM = 20;     // N x N deeltjes, curietemperatuur ijzer in K, H in kA/m
+  MAT = { staal: { naam: 'Gehard staal', hc: 5, su: 2.6, Bs: 1.8, ha: 14 }, ijzer: { naam: 'Weekijzer', hc: 0.25, su: 1.1, Bs: 2.1, ha: 3 } };
+  ROOD = '#c5272d'; BLAUW = '#284f91'; KRO = '#8a2fa0'; INK = '#1d2a3a'; HK = '#1f7a4d';
+  SANS = "'Atkinson Hyperlegible', sans-serif"; MONO = "'IBM Plex Mono', monospace";
+  Hn = 0; fase = 0; cyc = 0;
+
+  constructor(p) { super(p); this.maakStof(); this.herstel(); }
+  // Preisachmodel: elk deeltje klapt om bij H = u + c (naar rechts) of H = u - c (naar links). u verandert vloeiend
+  // van plaats tot plaats, zodat aangrenzende deeltjes samen een Weissgebied vormen dat groeit of krimpt.
+  maakStof() {
+    let z = 20253; const rnd = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
+    const N = this.N, n = N * N, ruis = (m) => {
+      const g = Array.from({ length: (m + 2) * (m + 2) }, () => rnd() * 2 - 1), f = new Float32Array(n), s = (t) => t * t * (3 - 2 * t);
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i / N * m, y = j / N * m, a = Math.floor(x), b = Math.floor(y), u = s(x - a), v = s(y - b), k = (p, q) => g[(b + q) * (m + 2) + a + p]; f[j * N + i] = (k(0, 0) * (1 - u) + k(1, 0) * u) * (1 - v) + (k(0, 1) * (1 - u) + k(1, 1) * u) * v; }
+      return f;
+    };
+    const probit = (p) => { const t = Math.sqrt(-2 * Math.log(Math.min(p, 1 - p))), x = t - (2.515517 + 0.802853 * t + 0.010328 * t * t) / (1 + 1.432788 * t + 0.189269 * t * t + 0.001308 * t * t * t); return p < 0.5 ? -x : x; };
+    const rang = (f) => { const o = Array.from(f.keys()).sort((a, b) => f[a] - f[b]), r = new Float32Array(n); o.forEach((k, i) => { r[k] = probit((i + 0.5) / n); }); return r; };
+    const a = ruis(6), b = ruis(15), c = ruis(9); this.u = rang(a.map((v, i) => v + 0.45 * b[i])); this.c = rang(c).map(v => Math.exp(0.3 * v));
+    const kern = Array.from({ length: 16 }, (_, i) => [((i % 4) + 0.15 + 0.7 * rnd()) * N / 4, (Math.floor(i / 4) + 0.15 + 0.7 * rnd()) * N / 4, (((i * 7) % 16) - 7.5) / 7.5 * 1.25]);
+    this.hoeken = kern.map(q => q[2]); this.korrel = new Uint8Array(n); this.phi = new Float32Array(n);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let m = 1e9, w = 0; kern.forEach((q, k) => { const d = (q[0] - i) ** 2 + (q[1] - j) ** 2; if (d < m) { m = d; w = k; } }); this.korrel[j * N + i] = w; this.phi[j * N + i] = kern[w][2]; }
+    this.warm = Float32Array.from({ length: n }, () => rnd() * 2 * Math.PI);
+    this.s = new Int8Array(n); this.lussen = {}; for (const k in this.MAT) this.lussen[k] = this.maakLus(this.MAT[k]);
+  }
+  leeg(s) { for (let i = 0; i < s.length; i++) s[i] = this.u[i] < 0 ? 1 : -1; }
+  schaal(T) { return T >= this.TC ? 0 : Math.pow(1 - Math.pow(T / this.TC, 2.4), 0.36); }
+  klap(s, H, m, f) { const hc = m.hc * f, su = m.su * f; for (let i = 0; i < s.length; i++) { const u = this.u[i] * su, c = this.c[i] * hc; if (H >= u + c) s[i] = 1; else if (H <= u - c) s[i] = -1; } }
+  draai(H, t, m) { const x = H * t; return x > 0 ? 1 / (1 + x / m.ha * 2) : 1; } // richting draait bij een sterk veld naar H
+  Bvan(s, H, m, f) {
+    if (!f) return 4e-4 * Math.PI * H * 1.01;
+    let p = 0; for (let i = 0; i < s.length; i++) if (s[i] > 0) p++; p /= s.length;
+    const C = (g) => { let q = 0; for (let k = 0; k < 16; k++) q += Math.cos((k - 7.5) / 7.5 * 1.25 * g); return q / 16; };
+    return 4e-4 * Math.PI * H + m.Bs * f * (p * C(this.draai(H, 1, m)) - (1 - p) * C(this.draai(H, -1, m)));
+  }
+  maakLus(m) { // grote lus bij kamertemperatuur, met remanentie en coercitieve veldsterkte
+    const s = new Int8Array(this.N * this.N), dal = [], st = 0.1; this.leeg(s); this.klap(s, 30, m, 1); let Br = 0, Hc = 0, v = null;
+    for (let H = this.HM; H >= -this.HM - 1e-6; H -= st) { this.klap(s, H, m, 1); const B = this.Bvan(s, H, m, 1); if (Math.abs(H) < st / 2) Br = B; if (v && v[1] > 0 && B <= 0) Hc = -(v[0] + (H - v[0]) * v[1] / (v[1] - B)); dal.push([H, B]); v = [H, B]; }
+    return { dal, Br, Hc };
+  }
+  herstel() { this.Hn = 0; this.fase = 0; this.cyc = 0; this.leeg(this.s); this.spoor = [[0, 0]]; }
+  naar(H) { // verander H in kleine stappen, zodat de kromme volledig getekend wordt
+    const m = this.MAT[this.state.mat], f = this.schaal(this.state.T), st = m.hc < 1 ? 0.05 : 0.1, n = Math.max(1, Math.ceil(Math.abs(H - this.Hn) / st)), H0 = this.Hn, vol = this.cyc > 4.6 * Math.PI; // na ruim twee perioden ligt de lus vast
+    for (let i = 1; i <= n; i++) { const h = H0 + (H - H0) * i / n; if (f) this.klap(this.s, h, m, f); if (!vol) this.spoor.push([h, this.Bvan(this.s, h, m, f)]); }
+    this.Hn = H; if (this.spoor.length > 6000) this.spoor.splice(0, this.spoor.length - 6000);
+  }
+
+  componentDidMount() {
+    this.setupCanvas(); this.draw(); this._rz = () => { this.setupCanvas(); this.draw(); };
+    this._acStop = AppletCore.observe(this.stageRef.current && this.stageRef.current.parentElement, this._rz);
+    this.last = performance.now(); this.raf = requestAnimationFrame(this.loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); if (this._acStop) this._acStop(); }
+  componentDidUpdate() { this.draw(); }
+  setupCanvas() { const c = this.stageRef.current; if (c) this.dpr = AppletCore.fitCanvas(c, this.W, this.H); }
+  loop = (ts) => {
+    const dt = Math.min(0.05, Math.max(0, (ts - this.last) / 1000)); this.last = ts;
+    if (this.state.loopt) { const df = dt * 2 * Math.PI / 12; this.fase += df; this.cyc += df; this.naar(this.HM * Math.sin(this.fase)); this.setState({ tik: this.state.tik + 1 }); }
+    this.raf = requestAnimationFrame(this.loop);
+  };
+  fmt(x, n) { return (Math.abs(x) < 0.5 * Math.pow(10, -n) ? 0 : x).toFixed(n).replace('.', ',').replace('-', '\u2212'); }
+  pijl(ctx, x, y, a, L, k, w) { // pijl met midden (x, y)
+    const ux = Math.cos(a), uy = -Math.sin(a), h = Math.min(11, L * 0.5), x1 = x + ux * L / 2, y1 = y + uy * L / 2; ctx.strokeStyle = k; ctx.fillStyle = k; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x - ux * L / 2, y - uy * L / 2); ctx.lineTo(x1 - ux * h * 0.7, y1 - uy * h * 0.7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * h - uy * h * 0.5, y1 - uy * h + ux * h * 0.5); ctx.lineTo(x1 - ux * h + uy * h * 0.5, y1 - uy * h - ux * h * 0.5); ctx.closePath(); ctx.fill();
+  }
+  label(ctx, t, x, y, k, font, al) { ctx.font = font || '600 15px ' + this.SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const w = ctx.measureText(t).width; x = al === 'l' ? x : al === 'r' ? x - w : x - w / 2; ctx.fillStyle = 'rgba(251,248,241,0.88)'; ctx.fillRect(x - 3, y - 10, w + 6, 20); ctx.fillStyle = k || this.INK; ctx.fillText(t, x, y + 1); }
+  metSub(ctx, t, s, x, y) { this.label(ctx, t + '  ', x, y, this.INK, '700 18px ' + this.SANS, 'l'); const w = ctx.measureText(t).width; ctx.font = '700 13px ' + this.SANS; ctx.fillText(s, x + w + 1, y + 7); }
+  hoek(i, H, m) { const s = this.s[i]; return this.phi[i] * this.draai(H, s, m) + (s > 0 ? 0 : Math.PI); }
+  draw() {
+    const c = this.stageRef.current; if (!c) return; const ctx = c.getContext('2d'), z = this.dpr || 1, st = this.state, N = this.N, H = this.Hn, m = this.MAT[st.mat], f = this.schaal(st.T), INK = this.INK;
+    ctx.setTransform(z, 0, 0, z, 0, 0); ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, this.W, this.H);
+    // --- links: het materiaal ---
+    const x0 = 24, y0 = 112, S = 352;
+    this.label(ctx, 'uitwendig veld H', x0 + S / 2, 26, this.HK); if (Math.abs(H) > 0.05) this.pijl(ctx, x0 + S / 2, 62, H > 0 ? 0 : Math.PI, 24 + 300 * Math.abs(H) / this.HM, this.HK, 5); else this.label(ctx, 'H = 0', x0 + S / 2, 62, this.HK, '600 16px ' + this.MONO);
+    if (!this.beeld) { this.beeld = document.createElement('canvas'); this.beeld.width = this.beeld.height = N; }
+    const g = this.beeld.getContext('2d'), im = g.createImageData(N, N), d = im.data, A = [240, 196, 192], Bk = [190, 205, 230];
+    const gL = Array.from({ length: 2 }, (_, k) => this.draai(H, k ? 1 : -1, m));
+    const tint = []; for (let k = 0; k < 32; k++) { const s = k > 15 ? 1 : -1, t = 0.5 + 0.5 * s * (0.35 + 0.65 * Math.cos(this.hoeken[k % 16] * gL[k > 15 ? 1 : 0])); tint.push([0, 1, 2].map(j => f ? Bk[j] + (A[j] - Bk[j]) * t : 232)); }
+    for (let i = 0; i < N * N; i++) { const q = i * 4, c3 = tint[this.korrel[i] + (this.s[i] > 0 ? 16 : 0)]; d[q] = c3[0]; d[q + 1] = c3[1]; d[q + 2] = c3[2]; d[q + 3] = 255; }
+    g.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(this.beeld, x0, y0, S, S);
+    const cel = S / N, rand = (test, k, w) => { ctx.strokeStyle = k; ctx.lineWidth = w; ctx.beginPath(); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = j * N + i; if (i + 1 < N && test(q, q + 1)) { ctx.moveTo(x0 + (i + 1) * cel, y0 + j * cel); ctx.lineTo(x0 + (i + 1) * cel, y0 + (j + 1) * cel); } if (j + 1 < N && test(q, q + N)) { ctx.moveTo(x0 + i * cel, y0 + (j + 1) * cel); ctx.lineTo(x0 + (i + 1) * cel, y0 + (j + 1) * cel); } } ctx.stroke(); };
+    if (f && st.randen) rand((a, b) => this.s[a] !== this.s[b] || this.korrel[a] !== this.korrel[b], '#4f5b69', 1.4);
+    const P = 11; for (let j = 0; j < P; j++) for (let i = 0; i < P; i++) { const q = Math.floor((j + 0.5) / P * N) * N + Math.floor((i + 0.5) / P * N), a = f ? this.hoek(q, H, m) : this.warm[q] + (st.T - this.TC) * 0.07 * (1 + (q % 5)), co = Math.cos(a); this.pijl(ctx, x0 + (i + 0.5) * S / P, y0 + (j + 0.5) * S / P, a, 22, !f ? '#5b6776' : co > 0 ? this.ROOD : this.BLAUW, 2); }
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(x0, y0, S, S);
+    const B = this.Bvan(this.s, H, m, f), kr = Math.abs(B) / 2.2;
+    this.label(ctx, f ? m.naam : m.naam + ': paramagnetisch', x0 + S / 2, y0 + S + 22); if (Math.abs(B) > 0.05) { this.pijl(ctx, x0 + S / 2, y0 + S + 52, B > 0 ? 0 : Math.PI, 24 + 300 * kr, this.KRO, 5); } this.label(ctx, 'B = ' + this.fmt(B, 2) + ' T', x0 + S / 2, y0 + S + 80, this.KRO, '600 16px ' + this.MONO);
+    // --- rechts: B(H) ---
+    const gx = 440, gw = 456, gy = 34, gh = 470, cx = gx + gw / 2, cy = gy + gh / 2, X = (h) => cx + h / 22 * gw / 2, Y = (b) => cy - b / 2.4 * gh / 2;
+    ctx.fillStyle = '#fff'; ctx.fillRect(gx, gy, gw, gh); ctx.strokeStyle = '#e4ddce'; ctx.lineWidth = 1; ctx.beginPath(); for (let h = -20; h <= 20; h += 5) { ctx.moveTo(X(h), gy); ctx.lineTo(X(h), gy + gh); } for (let b = -2; b <= 2; b += 0.5) { ctx.moveTo(gx, Y(b)); ctx.lineTo(gx + gw, Y(b)); } ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(gx, cy); ctx.lineTo(gx + gw, cy); ctx.moveTo(cx, gy + gh); ctx.lineTo(cx, gy); ctx.stroke(); ctx.strokeRect(gx, gy, gw, gh);
+    ctx.fillStyle = '#4f5b69'; ctx.font = '500 14px ' + this.MONO; ctx.textBaseline = 'top'; ctx.textAlign = 'center'; for (const h of [-20, -10, 10, 20]) ctx.fillText(this.fmt(h, 0), X(h), cy + 6); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; for (const b of [-2, -1, 1, 2]) ctx.fillText(this.fmt(b, 0), cx - 7, Y(b));
+    this.label(ctx, 'B (T)', cx, 16, INK, '600 15px ' + this.MONO); this.label(ctx, 'H (kA/m)', gx + gw, 522, INK, '600 15px ' + this.MONO, 'r');
+    const lus = (L, k, w, da) => { ctx.setLineDash(da); ctx.strokeStyle = k; ctx.lineWidth = w; for (const t of [1, -1]) { ctx.beginPath(); L.dal.forEach((p, i) => { const x = X(p[0] * t), y = Y(p[1] * t); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); } ctx.setLineDash([]); };
+    if (st.ander) lus(this.lussen[st.mat === 'staal' ? 'ijzer' : 'staal'], '#8a6a2a', 2, [6, 4]);
+    ctx.strokeStyle = this.KRO; ctx.lineWidth = 2.6; ctx.beginPath(); this.spoor.forEach((p, i) => { if (p === null || i === 0 || this.spoor[i - 1] === null) { if (p) ctx.moveTo(X(p[0]), Y(p[1])); } else ctx.lineTo(X(p[0]), Y(p[1])); }); ctx.stroke();
+    if (st.punten && f) {
+      const L = this.lussen[st.mat], vol = (x, y) => { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); }, kou = st.T <= 300;
+      if (kou) { vol(X(0), Y(L.Br)); vol(X(-L.Hc), Y(0)); this.metSub(ctx, 'B', 'r', X(0) - 40, Y(L.Br) - 14); this.metSub(ctx, '\u2212H', 'c', X(-L.Hc) - 46, Y(0) + (L.Hc < 1 ? 22 : -18)); }
+      const top = m.Bs * f; ctx.setLineDash([6, 4]); ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); for (const t of [1, -1]) { ctx.moveTo(gx, Y(top * t)); ctx.lineTo(gx + gw, Y(top * t)); } ctx.stroke(); ctx.setLineDash([]); this.label(ctx, 'verzadiging', gx + 60, Y(top) - 14); this.label(ctx, 'verzadiging', gx + gw - 60, Y(-top) + 15);
+    }
+    ctx.fillStyle = this.KRO; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(H), Y(B), 8, 0, 7); ctx.fill(); ctx.stroke();
+  }
+
+  zetT = (T) => {
+    this.cyc = 0;
+    const f = this.schaal(T), m = this.MAT[this.state.mat], was = this.state.T;
+    // boven de curietemperatuur verdwijnt de ordening; bij afkoelen ontstaan nieuwe Weissgebieden, gericht naar het aanwezige veld
+    if (!f || !this.schaal(was)) { for (let i = 0; i < this.s.length; i++) this.s[i] = this.Hn > this.u[i] * m.su ? 1 : -1; } else this.klap(this.s, this.Hn, m, f);
+    this.setState({ T }); this.spoor.push(null, [this.Hn, this.Bvan(this.s, this.Hn, m, f)]);
+  };
+  renderVals() {
+    const st = this.state, m = this.MAT[st.mat], L = this.lussen[st.mat], f = this.schaal(st.T), B = this.Bvan(this.s, this.Hn, m, f), kou = st.T <= 300, hc = (x) => x >= 1 ? this.fmt(x, 1) + ' kA/m' : this.fmt(x * 1000, 0) + ' A/m';
+    const knop = (n, on, fn) => ({ n, p: on ? 'true' : 'false', f: fn, s: 'font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px;border-radius:4px;cursor:pointer;border:1px solid ' + (on ? 'var(--accent)' : 'var(--rule)') + ';background:' + (on ? 'var(--accent)' : '#fff') + ';color:' + (on ? '#fff' : 'var(--muted)') });
+    const laag = (n, k) => knop(n, st[k], () => this.setState({ [k]: !st[k] })), leg = (k, t, on, h) => ({ k, t: t + (on ? '' : ' (uit)'), o: on ? 1 : 0.35, h: h || '10px' });
+    const help = !f ? 'Boven de curietemperatuur (1040 K voor ijzer) verdwijnen de Weissgebieden door de thermische beweging. De stof is dan paramagnetisch en houdt geen magnetisatie over.'
+      : Math.abs(this.Hn) < 0.05 && Math.abs(B) > 0.15 ? 'Het uitwendig veld is weg, maar een deel van de Weissgebieden blijft gericht: dat is de remanentie. Met een tegengesteld veld breng je B weer op nul.'
+      : Math.abs(this.Hn) > 14 ? 'Bijna alle elementaire magneetjes wijzen in de zin van H. B neemt nauwelijks nog toe: de stof is verzadigd.'
+      : (st.mat === 'staal' ? 'Gehard staal is een hard magnetisch materiaal: brede lus, grote remanentie en grote coërciviteit. Geschikt voor permanente magneten.' : 'Weekijzer is een zacht magnetisch materiaal: smalle lus, dus weinig energieverlies per cyclus. Geschikt voor elektromagneten en transformatorkernen.');
+    return {
+      stageRef: this.stageRef, playLbl: st.loopt ? 'Pauze' : 'Start wisselveld', help,
+      onPlay: () => { if (!st.loopt) this.fase = Math.asin(Math.max(-1, Math.min(1, this.Hn / this.HM))); this.setState({ loopt: !st.loopt }); },
+      onReset: () => { this.herstel(); this.setState({ ...this.START, mat: st.mat }); },
+      mats: ['staal', 'ijzer'].map(k => knop(this.MAT[k].naam, st.mat === k, () => { this.herstel(); this.setState({ mat: k, loopt: false, T: 290 }); })),
+      Hv: Math.round(this.Hn * 10) / 10, HStr: this.fmt(this.Hn, 1) + ' kA/m', onH: (e) => { this.cyc = 0; this.naar(+e.target.value); this.setState({ loopt: false }); }, onNul: () => { this.cyc = 0; this.naar(0); this.setState({ loopt: false }); },
+      T: st.T, TStr: st.T + ' K', onT: (e) => this.zetT(+e.target.value),
+      onWis: () => { this.cyc = 0; this.spoor = [[this.Hn, B]]; this.forceUpdate(); },
+      lagen: [laag('Punten op de lus', 'punten'), laag('Ander materiaal', 'ander'), laag('Grenzen', 'randen')],
+      rijen: [{ n: 'Magnetische inductie B', v: this.fmt(B, 2) + ' T' }, { n: 'Remanentie B', s: 'r', m: ' (290 K)', v: this.fmt(L.Br, 2) + ' T' }, { n: 'Coërciviteit H', s: 'c', m: ' (290 K)', v: hc(L.Hc) }, { n: 'Curietemperatuur', v: this.TC + ' K' }],
+      legenda: [leg(this.ROOD, 'magnetisatie naar rechts', !!f), leg(this.BLAUW, 'magnetisatie naar links', !!f), leg(this.HK, 'veldsterkte H', true, '4px'), leg(this.KRO, 'inductie B', true, '4px'), leg('#8a6a2a', st.mat === 'staal' ? 'lus van weekijzer' : 'lus van gehard staal', st.ander, '3px')],
+    };
+  }
+}
+</script>
+</body>
+</html>
