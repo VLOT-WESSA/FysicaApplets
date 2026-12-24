@@ -305,6 +305,28 @@ class Component extends DCLogic {
     this.drawBattery(ctx, 282, 362, U);
     this.drawAmmeter(ctx, 524, 181, this.currentVal());
 
+    const licht = () => {
+      if (this.state.intensity > 0) {
+        ctx.beginPath();
+        ctx.moveTo(g.lampX, g.lampY - 9);
+        ctx.lineTo(g.targetFace, g.plateTop - 2);
+        ctx.lineTo(g.targetFace, g.plateBot + 2);
+        ctx.lineTo(g.lampX, g.lampY + 9);
+        ctx.closePath();
+        ctx.globalAlpha = 0.16 + 0.34 * (this.state.intensity / 100);
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.fillStyle = col;
+      for (const p of this.photons) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 6.2832); ctx.fill();
+      }
+    };
+    // deel van de bundel tussen de lamp en de buis
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 110, this.H); ctx.clip(); licht(); ctx.restore();
+
     ctx.save();
     this.rr(ctx, 110, 118, 320, 172, 16);
     ctx.fillStyle = light ? 'rgba(49,58,66,0.6)' : 'rgba(193,205,222,0.45)';
@@ -313,23 +335,7 @@ class Component extends DCLogic {
     ctx.stroke();
     ctx.clip();
 
-    if (this.state.intensity > 0) {
-      ctx.beginPath();
-      ctx.moveTo(g.lampX, g.lampY - 9);
-      ctx.lineTo(g.targetFace, g.plateTop - 2);
-      ctx.lineTo(g.targetFace, g.plateBot + 2);
-      ctx.lineTo(g.lampX, g.lampY + 9);
-      ctx.closePath();
-      ctx.globalAlpha = 0.16 + 0.34 * (this.state.intensity / 100);
-      ctx.fillStyle = col;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-
-    ctx.fillStyle = col;
-    for (const p of this.photons) {
-      ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 6.2832); ctx.fill();
-    }
+    licht();
 
     const ecol = this.props.electronColor || '#4a8ede';
     for (const e of this.electrons) {
@@ -348,8 +354,9 @@ class Component extends DCLogic {
     ctx.font = "500 13px 'IBM Plex Mono', monospace";
     ctx.textAlign = 'center';
     ctx.fillStyle = light ? '#938c7f' : '#505b67';
-    ctx.fillText('doel: ' + m.name, g.targetFace - 3, g.plateBot + 22);
-    ctx.fillText('collector', g.collectorFace + 4, g.plateBot + 22);
+    ctx.textAlign = 'left'; ctx.fillText('doel: ' + m.name, 124, g.plateBot + 16);
+    ctx.textAlign = 'right'; ctx.fillText('collector', 422, g.plateBot + 16);
+    ctx.textAlign = 'center';
 
     ctx.fillStyle = light ? '#403e3a' : '#d8d6d1';
     this.rr(ctx, 18, 178, 50, 54, 8); ctx.fill();
@@ -372,7 +379,7 @@ class Component extends DCLogic {
     ctx.fillStyle = '#d0744d'; ctx.fillText('+', longX + (posRight ? 11 : -11), cy);
     ctx.fillStyle = '#505b67'; ctx.fillText('\u2212', shortX + (posRight ? -11 : 11), cy);
     ctx.fillStyle = '#474f5a'; ctx.font = "500 13px 'IBM Plex Mono', monospace"; ctx.textBaseline = 'top';
-    ctx.fillText('U = ' + U.toFixed(1) + ' V', cx, cy + 16);
+    ctx.fillText('U = ' + U.toFixed(1).replace('.', ',').replace('-', '\u2212') + ' V', cx, cy + 16);
     ctx.textBaseline = 'alphabetic';
   }
 
@@ -423,7 +430,7 @@ class Component extends DCLogic {
       ctx.stroke();
       this.dot(ctx, xmap(this.state.voltage), ymap(this.currentVal()));
       ctx.textAlign = 'center'; ctx.fillStyle = '#746d5f';
-      ctx.fillText('-8', xmap(-8), H - B + 14); ctx.fillText('0', xmap(0), H - B + 14); ctx.fillText('8', xmap(8), H - B + 14);
+      ctx.fillText('\u22128', xmap(-8), H - B + 14); ctx.fillText('0', xmap(0), H - B + 14); ctx.fillText('8', xmap(8), H - B + 14);
       this.axisTitles(ctx, W, H, B, L, 'Spanning U (V)', 'Stroom I');
     } else if (this.state.graph === 'ci') {
       const xmap = (p) => px(p / 100);
@@ -483,7 +490,7 @@ class Component extends DCLogic {
       wavelength: this.state.wavelength,
       intensity: this.state.intensity,
       voltage: this.state.voltage,
-      voltageStr: this.state.voltage.toFixed(1).replace('.', ','),
+      voltageStr: this.state.voltage.toFixed(1).replace('.', ',').replace('-', '\u2212'),
       regionStr: region,
       markerPct: ((wl - 100) / 750 * 100).toFixed(1) + '%',
       workFnStr: m.W.toFixed(2).replace('.', ',') + ' eV',

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zend- en ontvangstantenne · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#1f9e8f"/>
+  <path d="M24 16v28M24 56v28M84 26v18M84 56v18" stroke="#fffdf9" stroke-width="6"/>
+  <path d="M38 34a21 21 0 0 1 0 32M50 24a36 36 0 0 1 0 52M62 16a48 48 0 0 1 0 68" fill="none" stroke="#fffdf9" stroke-width="3" stroke-dasharray="7 6"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/antenne.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:195}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+
+  @media (max-width:760px){
+    /* mobile-stack */
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Zend- en ontvangstantenne</h1>
+  </div>
+
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="flex:1;min-height:0;background:#fbf8f1;border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" role="img" aria-label="Een zendantenne wekt een elektromagnetische golf op die een ontvangstantenne bereikt" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px"></canvas>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 14px;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none">
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:22px;height:0;border-top:2px dashed #2f7fb0;display:inline-block"></span>golffront</div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:12px;height:12px;background:#2f7fb0;border-radius:50%;display:inline-block"></span>elektronen (enkele getekend)</div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:22px;height:0;border-top:3px solid #c8443a;display:inline-block;opacity:{{ oE }}"></span>elektrisch veld E<span style="font-size:12px">{{ uE }}</span></div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:22px;height:0;border-top:3px solid #2e8b57;display:inline-block;opacity:{{ oB }}"></span>magnetisch veld B<span style="font-size:12px">{{ uB }}</span></div>
+      </div>
+    </div>
+
+    <div style="flex:none;width:320px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="action-row"><button class="btn-accent" onClick="{{ onPlay }}" style="font-family:inherit;font-size:14px">{{ playLbl }}</button><button class="btn-secondary" onClick="{{ onReset }}" style="font-family:inherit;font-size:14px">Reset</button></div>
+      <div class="panel-card" style="gap:14px"><div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><span style="font-size:14px;font-weight:500">Frequentie f</span><span style="font-family:var(--font-mono);font-size:14px">{{ fStr }}</span></div><input type="range" aria-label="Frequentie f" min="75" max="300" step="5" value="{{ f }}" onInput="{{ onF }}" style="width:100%;accent-color:var(--accent)"></div><div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><span style="font-size:14px;font-weight:500">Afstand r</span><span style="font-family:var(--font-mono);font-size:14px">{{ rStr }}</span></div><input type="range" aria-label="Afstand r" min="2" max="7.5" step="0.5" value="{{ r }}" onInput="{{ onR }}" style="width:100%;accent-color:var(--accent)"></div></div>
+      <div class="panel-card"><div style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted);font-weight:600">Informatie meesturen</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:none"><button class="toggle" onClick="{{ onGeen }}" style="background:{{ bGeen }};color:{{ cGeen }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Geen</button><button class="toggle" onClick="{{ onAm }}" style="background:{{ bAm }};color:{{ cAm }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">AM</button><button class="toggle" onClick="{{ onFm }}" style="background:{{ bFm }};color:{{ cFm }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">FM</button></div></div>
+      <div class="panel-card"><div style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted);font-weight:600">Weergave</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none"><button class="toggle" onClick="{{ onE }}" style="background:{{ bE }};color:{{ cE }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Veld E</button><button class="toggle" onClick="{{ onB }}" style="background:{{ bB }};color:{{ cB }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Veld B</button><button class="toggle" onClick="{{ onZend }}" style="background:{{ bZend }};color:{{ cZend }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Zender aan</button><button class="toggle" onClick="{{ onSlow }}" style="background:{{ bSlow }};color:{{ cSlow }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Vertraagd</button></div></div>
+      <div class="panel-card"><div style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted);font-weight:600">Stand ontvangstantenne</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none"><button class="toggle" onClick="{{ onVert }}" style="background:{{ bVert }};color:{{ cVert }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Verticaal</button><button class="toggle" onClick="{{ onDwars }}" style="background:{{ bDwars }};color:{{ cDwars }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Horizontaal</button></div></div>
+      <div class="panel-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;color:var(--muted)">Golflengte &lambda; = c / f</span><span style="font-family:var(--font-mono);font-size:15px;font-weight:500">{{ lamStr }}</span></div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;color:var(--muted)">Reistijd r / c</span><span style="font-family:var(--font-mono);font-size:15px;font-weight:500">{{ tStr }}</span></div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;color:var(--muted)">Signaal (100 % op 2 m)</span><span style="font-family:var(--font-mono);font-size:15px;font-weight:500">{{ ampStr }}</span></div></div>
+      <div class="help">{{ help }}</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
+class Component extends DCLogic {
+  START = { f: 150, r: 6, mod: 'geen', E: false, B: false, dwars: false, zend: true, slow: false, running: false };
+  state = { ...this.START };
+  stageRef = React.createRef();
+  W = 920; H = 560;
+  M = 100;          // px per meter
+  X0 = 90; Y0 = 190; // midden van de zendantenne
+  V = 150;          // snelheid van de golf op het scherm in px/s
+  DS = 2;           // stap van de geschiedenis in px afgelegde weg
+  N = 1024;
+  hist = new Float32Array(1024); head = 0; rest = 0; phase = 0; sig = 0; env = 0; s = 0; fronts = [];
+
+  componentDidMount() {
+    this.setupCanvas(); this.draw();
+    this._rz = () => { this.setupCanvas(); this.draw(); };
+    this._acStop = AppletCore.observe(this.stageRef.current && this.stageRef.current.parentElement, this._rz);
+    this.last = performance.now(); this.raf = requestAnimationFrame(this.loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); if (this._acStop) this._acStop(); }
+  componentDidUpdate() { this.draw(); }
+  setupCanvas() { const c = this.stageRef.current; if (c) this.dpr = AppletCore.fitCanvas(c, this.W, this.H); }
+  loop = (ts) => {
+    const dt = Math.min(0.05, Math.max(0, (ts - this.last) / 1000)); this.last = ts;
+    if (this.state.running) { this.advance(dt * this.V * (this.state.slow ? 0.3 : 1)); this.draw(); }
+    this.raf = requestAnimationFrame(this.loop);
+  };
+
+  lamPx() { return 299.792 / this.state.f * this.M; }
+  // De uitwijking van de elektronen in de zendantenne wordt bijgehouden per afgelegde weg van de golf.
+  // Het veld op afstand r is wat de zender r/c eerder deed, dus elke verandering reist met de golf mee.
+  advance(ds) {
+    this.rest += ds; const st = this.state, k0 = 2 * Math.PI / this.lamPx(), TW = 2 * Math.PI;
+    while (this.rest >= this.DS) {
+      this.rest -= this.DS; this.s += this.DS;
+      this.env += ((st.zend ? 1 : 0) - this.env) * (st.zend ? 0.06 : 0.12);
+      this.sig += TW * this.DS / 520;
+      const m = Math.sin(this.sig), k = k0 * (st.mod === 'fm' ? 1 + 0.55 * m : 1), a = st.mod === 'am' ? 0.58 + 0.42 * m : 1;
+      const n0 = Math.floor((this.phase - 1.5 * Math.PI) / TW); this.phase += k * this.DS;
+      // golffront = plaats waar E naar boven het grootst is; elektronen staan dan onderaan
+      if (Math.floor((this.phase - 1.5 * Math.PI) / TW) > n0 && this.env > 0.3) this.fronts.push({ s: this.s, a: this.env * a });
+      this.head = (this.head + 1) % this.N; this.hist[this.head] = this.env * a * Math.sin(this.phase);
+    }
+    this.fronts = this.fronts.filter(q => this.s - q.s < 1000);
+  }
+  // uitwijking van de zenderelektronen toen de golf die nu op afstand d (px) is, vertrok
+  past(d) { const q = Math.max(0, d) / this.DS, i = Math.floor(q), f = q - i; if (i + 1 >= this.N) return 0; const g = (j) => this.hist[(this.head - j + this.N) % this.N]; return g(i) * (1 - f) + g(i + 1) * f; }
+  // elektrisch veld (positief = omhoog), 1 op 1 m; versnelde elektronen geven E tegengesteld aan hun uitwijking
+  field(d) { return -this.past(d) * Math.min(1, this.M / Math.max(1, d)); }
+  // uitwijking van de elektronen in de ontvanger, 1 op 2 m; de kracht op een elektron is tegengesteld aan E
+  recv(extra) { const d = this.state.r * this.M; return this.state.dwars ? 0 : this.past(d + (extra || 0)) * 2 / this.state.r; }
+  fmt(x, n) { return x.toFixed(n).replace('.', ','); }
+
+  arrow(ctx, x0, y0, x1, y1) {
+    const L = Math.hypot(x1 - x0, y1 - y0); if (L < 3) return;
+    const ux = (x1 - x0) / L, uy = (y1 - y0) / L, h = Math.min(8, L * 0.5);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * h * 0.7, y1 - uy * h * 0.7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * h - uy * h * 0.5, y1 - uy * h + ux * h * 0.5); ctx.lineTo(x1 - ux * h + uy * h * 0.5, y1 - uy * h - ux * h * 0.5); ctx.closePath(); ctx.fill();
+  }
+  antenna(ctx, x, u, dwars) {
+    const y = this.Y0, dx = dwars ? -0.62 : 0, dy = dwars ? 0.46 : 1, HL = 78;
+    ctx.strokeStyle = '#5f6b79'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    for (const g of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + dx * g * 9, y + dy * g * 9); ctx.lineTo(x + dx * g * HL, y + dy * g * HL); ctx.stroke(); }
+    ctx.lineCap = 'butt';
+    for (const g of [-46, 46]) { const p = g - u * 26; ctx.fillStyle = '#2f7fb0'; ctx.beginPath(); ctx.arc(x + dx * p, y + dy * p, 7.5, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + dx * p - 3.6, y + dy * p); ctx.lineTo(x + dx * p + 3.6, y + dy * p); ctx.stroke(); }
+  }
+  draw() {
+    const c = this.stageRef.current; if (!c) return;
+    const ctx = c.getContext('2d'), z = this.dpr || 1, st = this.state, W = this.W, H = this.H, X0 = this.X0, Y0 = this.Y0, D = st.r * this.M, XR = X0 + D;
+    const ink = '#1d2a3a', sans = "'Atkinson Hyperlegible', sans-serif", mono = "'IBM Plex Mono', monospace", TOP = 372;
+    ctx.setTransform(z, 0, 0, z, 0, 0); ctx.setLineDash([]); ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, TOP); ctx.clip();
+    // golffronten
+    ctx.setLineDash([9, 6]); ctx.lineWidth = 2.2;
+    for (const q of this.fronts) { const R = this.s + this.rest - q.s; if (R < 30) continue; ctx.strokeStyle = 'rgba(47,127,176,' + (Math.max(0.18, Math.min(0.9, 1.6 * this.M / R)) * q.a).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(X0, Y0, R, -1.2, 1.2); ctx.stroke(); }
+    ctx.setLineDash([]);
+    // as en velden; vlak bij de antenne is het veld ingewikkelder, dus daar tekenen we niets
+    const NEAR = 60, AE = 105, bx = -0.62, by = 0.46;
+    if (st.E || st.B) { ctx.strokeStyle = '#8994a3'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X0 + NEAR, Y0); ctx.lineTo(W, Y0); ctx.stroke(); }
+    const veld = (kx, ky, col, vol) => {
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.5;
+      for (let d = NEAR + 10; d < W - X0; d += 20) { const e = this.field(d) * AE; this.arrow(ctx, X0 + d, Y0, X0 + d + kx * e, Y0 + ky * e); }
+      ctx.strokeStyle = vol; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let d = NEAR; d < W - X0; d += 3) { const e = this.field(d) * AE; ctx.lineTo(X0 + d + kx * e, Y0 + ky * e); } ctx.stroke();
+    };
+    if (st.B) veld(bx, by, 'rgba(46,139,87,0.6)', '#2e8b57');
+    if (st.E) veld(0, -1, 'rgba(200,68,58,0.6)', '#c8443a');
+    // antennes
+    this.antenna(ctx, X0, this.past(0), false); this.antenna(ctx, XR, this.recv(), st.dwars);
+    ctx.fillStyle = ink; ctx.font = '600 15px ' + sans; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tag = (t, x, y) => { const w = ctx.measureText(t).width; x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x)); ctx.fillStyle = 'rgba(251,248,241,0.92)'; ctx.fillRect(x - w / 2 - 4, y - 11, w + 8, 22); ctx.fillStyle = ink; ctx.fillText(t, x, y + 1); };
+    tag('zendantenne', X0, 300); tag('ontvangstantenne', XR, 300);
+    // maatpijlen
+    const maat = (x0, x1, y, t) => { ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); for (const x of [x0, x1]) { ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6); } ctx.stroke(); ctx.font = '600 15px ' + mono; tag(t, (x0 + x1) / 2, y); };
+    maat(X0, XR, 340, 'r = ' + this.fmt(st.r, 1) + ' m');
+    if (st.mod !== 'fm') { const L = this.lamPx(), a = X0 + 40; maat(a, a + L, 26, '\u03BB'); }
+    ctx.restore();
+    // grafieken: links het verleden, rechts nu
+    const gx = 20, gw = 880, rij = (y, naam, col, fn) => {
+      ctx.fillStyle = '#fff'; ctx.fillRect(gx, y, gw, 66); ctx.strokeStyle = '#d9d2c3'; ctx.lineWidth = 1; ctx.strokeRect(gx, y, gw, 66);
+      ctx.beginPath(); ctx.moveTo(gx, y + 33); ctx.lineTo(gx + gw, y + 33); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath(); for (let i = 0; i <= gw; i += 2) ctx.lineTo(gx + i, y + 33 - 29 * fn(gw - i)); ctx.stroke();
+      ctx.font = '600 14px ' + sans; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const w = ctx.measureText(naam).width; ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fillRect(gx + 2, y + 2, w + 12, 20); ctx.fillStyle = col; ctx.fillText(naam, gx + 8, y + 13);
+    };
+    rij(384, 'spanning zender', '#9a4f12', (d) => this.past(d)); rij(460, 'spanning ontvanger', '#2f6f9b', (d) => this.recv(d));
+    ctx.fillStyle = '#4f5b69'; ctx.font = '500 13px ' + mono; ctx.textBaseline = 'top'; ctx.textAlign = 'center';
+    const ns = this.M * 0.299792; // px per ns
+    for (let t = 0; t * ns < gw - 140; t += 5) { const x = gx + gw - t * ns; ctx.strokeStyle = '#8994a3'; ctx.beginPath(); ctx.moveTo(x, 526); ctx.lineTo(x, 531); ctx.stroke(); ctx.fillText(t ? '\u2212' + t : 'nu', t ? x : x - 6, 534); }
+    ctx.textAlign = 'left'; ctx.fillText('t (ns)', gx, 534);
+  }
+
+  renderVals() {
+    const st = this.state, flip = (n) => () => this.setState({ [n]: !st[n] }), vul = {};
+    for (const [n, on] of [['Geen', st.mod === 'geen'], ['Am', st.mod === 'am'], ['Fm', st.mod === 'fm'], ['E', st.E], ['B', st.B], ['Zend', st.zend], ['Slow', st.slow], ['Vert', !st.dwars], ['Dwars', st.dwars]]) { vul['b' + n] = on ? 'var(--accent)' : '#fff'; vul['c' + n] = on ? '#fff' : 'var(--muted)'; }
+    const leg = (on) => [on ? 1 : 0.35, on ? '' : ' (uit)'], [oE, uE] = leg(st.E), [oB, uB] = leg(st.B);
+    const help = st.dwars ? 'Het elektrisch veld trilt verticaal. Staat de ontvangstantenne er loodrecht op, dan kan het veld de elektronen niet langs de antenne laten bewegen: geen signaal. De golf is gepolariseerd.'
+      : st.mod === 'am' ? 'AM: de informatie zit in de amplitude van de draaggolf. De frequentie blijft gelijk. In werkelijkheid verandert het signaal duizenden keren trager dan de draaggolf.'
+      : st.mod === 'fm' ? 'FM: de informatie zit in de frequentie van de draaggolf. De amplitude blijft gelijk. In werkelijkheid verandert de frequentie maar heel weinig.'
+      : 'Trillende elektronen in de zendantenne wekken een EM-golf op. Het elektrisch veld laat de elektronen in de ontvangstantenne met dezelfde frequentie meetrillen, iets later en zwakker. Er reist geen materie mee.';
+    return {
+      ...vul, stageRef: this.stageRef, playLbl: st.running ? 'Pauze' : 'Start', onPlay: () => this.setState({ running: !st.running }),
+      onReset: () => { this.hist.fill(0); this.fronts = []; this.s = this.rest = this.phase = this.sig = this.env = 0; this.setState({ ...this.START }); },
+      f: st.f, r: st.r, fStr: st.f + ' MHz', rStr: this.fmt(st.r, 1) + ' m', onF: (e) => this.setState({ f: +e.target.value }), onR: (e) => this.setState({ r: +e.target.value }),
+      onGeen: () => this.setState({ mod: 'geen' }), onAm: () => this.setState({ mod: 'am' }), onFm: () => this.setState({ mod: 'fm' }),
+      onE: flip('E'), onB: flip('B'), onZend: flip('zend'), onSlow: flip('slow'), onVert: () => this.setState({ dwars: false }), onDwars: () => this.setState({ dwars: true }),
+      oE, uE, oB, uB, lamStr: this.fmt(299.792 / st.f, 2) + ' m', tStr: this.fmt(st.r / 0.299792, 1) + ' ns', ampStr: st.dwars ? '0 %' : Math.round(200 / st.r) + ' %', help,
+    };
+  }
+}
+</script>
+</body>
+</html>

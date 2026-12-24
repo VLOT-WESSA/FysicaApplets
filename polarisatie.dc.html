@@ -59,7 +59,7 @@
         </div>
         <div style="flex:0 0 180px">
           <div style="height:12px;border-radius:4px;background:#efeadf;overflow:hidden">
-            <div style="height:100%;background:var(--accent);border-radius:4px;transition:width .15s;width:{{ finalPct }}"></div>
+            <div style="height:100%;background:var(--accent);border-radius:4px;transition:width .15s;width:{{ balkBreedte }}"></div>
           </div>
           <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#1f7a6e;font-weight:600;margin-top:5px">{{ finalPct }}</div>
         </div>
@@ -313,7 +313,7 @@ class Component extends DCLogic {
       const p = P[k];
       if (!p.on) continue;
       if (prev === null) terms.push('\u00BD');
-      else terms.push('cos\u00B2(' + Math.abs(p.ang - prev) + '\u00B0)');
+      else { const d = Math.abs(p.ang - prev); terms.push('cos\u00B2(' + (d > 90 ? 180 - d : d) + '\u00B0)'); }
       prev = p.ang;
     }
     const anyOn = P.some(p => p.on);
@@ -325,6 +325,7 @@ class Component extends DCLogic {
       stageRef: this.stageRef,
       malusStr,
       finalPct: (st.final * 100).toFixed(1).replace('.', ',') + ' %',
+      balkBreedte: (st.final * 100).toFixed(1) + '%',
       polCards,
       onTogInd: () => this.setState({ showInd: !this.state.showInd }),
       indLabel: ind ? 'Aan' : 'Uit',

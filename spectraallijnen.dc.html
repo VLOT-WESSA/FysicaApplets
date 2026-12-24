@@ -149,7 +149,7 @@ class Component extends DCLogic {
     ctx.setTransform(s, 0, 0, s, 0, 0); ctx.clearRect(0, 0, this.W, this.H);
     const st = this.state;
     // --- energieniveaus ---
-    const x0 = 70, x1 = 300;
+    const x0 = 70, x1 = 240;
     ctx.fillStyle = '#1d2a3a'; ctx.font = "600 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('Energieniveaus waterstof', 20, 8);
     ctx.setLineDash([5, 4]); ctx.strokeStyle = '#5f6b79'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, this.ySc(0)); ctx.lineTo(x1, this.ySc(0)); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#3a4757'; ctx.font = "600 13px 'IBM Plex Mono',monospace"; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText('n=∞', x0 - 6, this.ySc(0));
@@ -157,11 +157,12 @@ class Component extends DCLogic {
       const y = this.ySc(this.En(n)); const sel = n === st.ni || n === st.nf || n === st.pick;
       ctx.strokeStyle = sel ? '#2a2723' : '#8c8576'; ctx.lineWidth = sel ? 2.5 : 1.5; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
       ctx.fillStyle = '#3a4757'; ctx.font = "600 13px 'IBM Plex Mono',monospace"; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-      if (n <= 5) ctx.fillText('n=' + n, x0 - 6, y);
-      ctx.textAlign = 'left'; ctx.font = "500 12.5px 'IBM Plex Mono',monospace"; if (n <= 5) ctx.fillText(this.fmt(this.En(n), 2) + ' eV', x1 + 6, y);
+      const yl = n === 6 ? y - 4 : y; ctx.fillText('n=' + n, x0 - 6, yl);
+      ctx.textAlign = 'left'; ctx.font = "500 12.5px 'IBM Plex Mono',monospace"; ctx.fillText(this.fmt(this.En(n), 2).replace('-', '\u2212') + ' eV', x1 + 6, yl);
       if (n === st.pick) { ctx.fillStyle = '#c8443a'; ctx.beginPath(); ctx.arc(x0 + 8, y, 5, 0, 7); ctx.fill(); }
     }
-    ctx.fillStyle = '#4f5b69'; ctx.font = "500 12.5px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.textBaseline = 'middle'; ctx.fillText('0 eV (ionisatie)', x1 + 6, this.ySc(0));
+    ctx.fillStyle = '#4f5b69'; ctx.font = "500 12.5px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('ionisatie', x0 + 4, this.ySc(0) + 5);
+    ctx.font = "500 12.5px 'IBM Plex Mono',monospace"; ctx.textBaseline = 'middle'; ctx.fillText('0 eV', x1 + 6, this.ySc(0));
     // alle Balmer-pijlen licht, gekozen overgang sterk
     const arrowAt = (ni, nf, x, col, w) => {
       const ya = this.ySc(this.En(ni)), yb = this.ySc(this.En(nf)); const em = st.kind === 'em';
@@ -171,7 +172,7 @@ class Component extends DCLogic {
     };
     [[3, 2], [4, 2], [5, 2], [6, 2]].forEach(([a, b], i) => { if (!(a === st.ni && b === st.nf)) arrowAt(a, b, 110 + i * 22, this.css(this.lam(a, b), 0.35), 1.5); });
     const L = this.lam(st.ni, st.nf);
-    arrowAt(st.ni, st.nf, 230, L >= 380 && L <= 780 ? this.css(L) : '#6f685c', 3.5);
+    arrowAt(st.ni, st.nf, 212, L >= 380 && L <= 780 ? this.css(L) : '#6f685c', 3.5);
     // foton-animatie
     if (this.anim) {
       const a = this.anim, La = this.lam(a.ni, a.nf), y = (this.ySc(this.En(a.ni)) + this.ySc(this.En(a.nf))) / 2;
@@ -216,7 +217,8 @@ class Component extends DCLogic {
     ctx.fillStyle = '#1d2a3a'; ctx.fillText('Balmer', XL(480), fy + fh + 18);
     ctx.fillStyle = '#b8862a'; ctx.fillText('Paschen', XL(1300), fy + fh + 18);
     ctx.fillStyle = '#4f5b69'; ctx.font = "500 13px 'IBM Plex Mono',monospace";
-    for (const l of [100, 200, 500, 1000, 2000]) ctx.fillText(l + ' nm', XL(l), fy + fh + 3);
+    for (const l of [100, 200, 500, 1000]) ctx.fillText(l + ' nm', XL(l), fy + fh + 3);
+    ctx.textAlign = 'right'; ctx.fillText('2000 nm', this.W - 4, fy + fh + 3); ctx.textAlign = 'center';
     ctx.fillText('UV', XL(200), fy + fh + 32); ctx.fillText('zichtbaar', XL(550), fy + fh + 32); ctx.fillText('IR', XL(1500), fy + fh + 32);
     ctx.fillStyle = '#4f5b69'; ctx.font = "500 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillText('Klik op twee niveaus om een overgang te kiezen.', 20, 420);

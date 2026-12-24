@@ -117,7 +117,7 @@ class Component extends DCLogic {
   onDown = (e) => { const p = this.toPx(e); if (p.y > 170 && p.x > this.gx && p.x < this.gx + this.gw) this.setState({ cursor: (p.x - this.gx - this.gw / 2) / (this.gw / 2) * this.xmax() }); };
   gx = 30; gw = 860;
 
-  fmt(x, n) { return x.toFixed(n).replace('.', ','); }
+  fmt(x, n) { const s = x.toFixed(n); return (Number(s) === 0 ? s.replace('-', '') : s.replace('-', '\u2212')).replace('.', ','); }
   dg() { return 1e-3 / this.state.g; } // roosterconstante (m)
   // halve breedte van het getoonde scherm (m)
   xmax() {
@@ -202,7 +202,7 @@ class Component extends DCLogic {
       if (st.mode === 'enkel' || st.mode === 'haar') for (const m of [-3, -2, -1, 1, 2, 3]) { const s = m * lam / (st.a * 1e-6); if (Math.abs(s) < 1) marks.push([st.L * Math.tan(Math.asin(s)), 'min ' + m, '#c8443a']); }
       else { const d = st.mode === 'dubbel' ? st.d * 1e-6 : this.dg(); for (let m = -8; m <= 8; m++) { const s = m * lam / d; if (Math.abs(s) < 1) marks.push([st.L * Math.tan(Math.asin(s)), 'n = ' + m, '#2f8a4e']); } }
       ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.font = "500 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'center';
-      for (const [x, l, cl] of marks) { if (Math.abs(x) > X) continue; ctx.strokeStyle = cl; ctx.beginPath(); ctx.moveTo(Xp(x), sy + sh); ctx.lineTo(Xp(x), base); ctx.stroke(); ctx.fillStyle = cl; ctx.textBaseline = 'top'; if (st.mode !== 'dubbel' || Math.abs(+l.split(' ').pop()) <= 3) ctx.fillText(l, Xp(x), sy + sh + 3); }
+      for (const [x, l, cl] of marks) { if (Math.abs(x) > X) continue; ctx.strokeStyle = cl; ctx.beginPath(); ctx.moveTo(Xp(x), py - 4); ctx.lineTo(Xp(x), base); ctx.stroke(); ctx.fillStyle = cl; ctx.textBaseline = 'top'; if (st.mode !== 'dubbel' || Math.abs(+l.split(' ').pop()) <= 3) ctx.fillText(l.replace('-', '\u2212'), Xp(x), sy + sh + 3); }
       ctx.setLineDash([]);
     }
     // cursor
