@@ -52,8 +52,8 @@
         <canvas ref="{{ stageRef }}" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px"></canvas>
       </div>
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 18px;display:flex;gap:22px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none">
-        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:11px;height:11px;border-radius:50%;border:2px solid #b8472f;display:inline-block"></span>knoop (node)</div>
-        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:12px;height:12px;background:#1f8a8a;display:inline-block;transform:rotate(45deg)"></span>buik (antinode)</div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:11px;height:11px;border-radius:50%;border:2px solid #b8472f;display:inline-block"></span>knoop</div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:12px;height:12px;background:#1f8a8a;display:inline-block;transform:rotate(45deg)"></span>buik</div>
         <div style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)">{{ endDesc }}</div>
       </div>
     </div>
@@ -164,22 +164,13 @@ class Component extends DCLogic {
   }
   shapeAt(xm, sp) { return sp.kind === 'cos' ? Math.cos(sp.k * xm) : Math.sin(sp.k * xm); }
 
-  // returns arrays of x-fractions (0..1) for nodes and antinodes
-  features(sp) {
-    const L = this.len, nodes = [], anti = [];
-    const Nz = 400; let prev = this.shapeAt(0, sp);
-    if (Math.abs(prev) < 0.02) nodes.push(0);
-    for (let i = 1; i <= Nz; i++) {
-      const xm = L * i / Nz, val = this.shapeAt(xm, sp);
-      if ((prev < 0 && val >= 0) || (prev > 0 && val <= 0)) nodes.push(i / Nz);
-      prev = val;
-    }
-    // antinodes where |shape| ~ 1
-    const M = 12;
-    for (let j = 0; j <= M; j++) {
-      const xm = L * j / M, a = Math.abs(this.shapeAt(xm, sp));
-      if (a > 0.985) anti.push(j / M);
-    }
+  // Plaats van knopen en buiken als fractie (0..1) van L, rechtstreeks uit de randvoorwaarden.
+  // Knopen en buiken wisselen elkaar af om de lambda/4; q = aantal kwart golflengtes in de kolom.
+  features() {
+    const b = this.state.bound, n = this.n, nodes = [], anti = [];
+    const q = (b === 'bb' || b === 'nn') ? 2 * n : 2 * n - 1;
+    const startNode = (b === 'nn' || b === 'nb');
+    for (let i = 0; i <= q; i++) ((i % 2 === 0) === startNode ? nodes : anti).push(i / q);
     return { nodes, anti };
   }
 
@@ -254,7 +245,7 @@ class Component extends DCLogic {
     }
 
     // node / antinode markers (from displacement pattern)
-    const f = this.features(sp);
+    const f = this.features();
     for (const fr of f.nodes) {
       const x = mapX(fr);
       ctx.strokeStyle = '#b8472f'; ctx.lineWidth = 2; ctx.fillStyle = '#fff';
@@ -270,7 +261,7 @@ class Component extends DCLogic {
     ctx.strokeStyle = '#9a927f'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
     ctx.beginPath(); ctx.moveTo(x0, yMid + th / 2 + 24); ctx.lineTo(x1, yMid + th / 2 + 24); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#4f5b69'; ctx.font = "600 13px 'IBM Plex Mono',monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillText('L = ' + this.len.toFixed(2) + ' m', (x0 + x1) / 2, yMid + th / 2 + 30);
+    ctx.fillText('L = ' + this.len.toFixed(2).replace('.', ',') + ' m', (x0 + x1) / 2, yMid + th / 2 + 30);
 
     // end labels
     ctx.font = "600 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textBaseline = 'bottom';
@@ -286,8 +277,7 @@ class Component extends DCLogic {
     const lambda = half ? (2 * L / n) : (4 * L / (2 * n - 1));
     const freq = v / lambda;
     const harmonic = half ? n : (2 * n - 1);
-    const sp = this.shapeParams();
-    const f = this.features(sp);
+    const f = this.features();
     const seg = (on) => ({ bg: on ? '#fff' : 'transparent', fg: on ? '#1f7a7a' : '#4f5b69', sh: on ? '0 1px 2px rgba(0,0,0,.12)' : 'none' });
     const tr = seg(this.state.mode === 'trans'), lo = seg(this.state.mode === 'long');
     const pick = (id, lbl) => {

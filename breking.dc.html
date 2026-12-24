@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Breking en totale reflectie · Natuurkunde simulaties</title>
+<title>Breking en totale terugkaatsing · Natuurkunde simulaties</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -43,7 +43,7 @@
 <div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
   <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
     <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
-    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Breking en totale reflectie</h1>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Breking en totale terugkaatsing</h1>
   </div>
   <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
     <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
@@ -58,7 +58,7 @@
         </sc-for>
       </div>
       <div class="card">
-        <div class="row"><span class="lbl">Invalshoek &theta;&#8321;</span><span class="val">{{ thStr }}</span></div>
+        <div class="row"><span class="lbl">Invalshoek i</span><span class="val">{{ thStr }}</span></div>
         <div class="sl"><input type="range" min="0" max="85" step="0.5" value="{{ th }}" onInput="{{ onTh }}"></div>
         <div style="font-size:12px;color:var(--muted)">Middenstof 1 (boven)</div>
         <div class="chips">
@@ -85,7 +85,7 @@
         <div style="{{ msgStyle }}">{{ msg }}</div>
       </div>
       <div class="note">
-        <div class="mono">n&#8321;&middot;sin &theta;&#8321; = n&#8322;&middot;sin &theta;&#8322; &nbsp;&nbsp; n = c / v</div>
+        <div class="mono">n&#8321;&middot;sin i = n&#8322;&middot;sin r &nbsp;&nbsp; n = c / v</div>
         <div class="mono">sin &theta;<sub>g</sub> = n&#8322; / n&#8321; &nbsp;(als n&#8321; &gt; n&#8322;)</div>
         <div style="margin-top:4px">{{ noteText }}</div>
       </div>
@@ -171,11 +171,11 @@ class Component extends DCLogic {
     if (!tir) { t2 = Math.asin(s2); this.ray(ctx, O, Y, O + L * Math.sin(t2), Y + L * Math.cos(t2), Math.max(0.15, 1 - R), 1 + 2 * (1 - R)); }
     if (st.showAng) {
       const up = -Math.PI / 2, dn = Math.PI / 2;
-      this.arcLabel(ctx, up, up - t1, 60, '#c8443a', 'θ₁');
-      if (st.showRefl || tir) this.arcLabel(ctx, up, up + t1, 78, '#8c8576', 'θᵣ');
-      if (t2 != null) this.arcLabel(ctx, dn, dn - t2, 60, '#2a6fb8', 'θ₂');
+      this.arcLabel(ctx, up, up - t1, 60, '#c8443a', 'i');
+      if (st.showRefl || tir) this.arcLabel(ctx, up, up + t1, 78, '#8c8576', 't');
+      if (t2 != null) this.arcLabel(ctx, dn, dn - t2, 60, '#2a6fb8', 'r');
     }
-    if (tir) { ctx.fillStyle = '#8a3b2c'; ctx.font = "600 14px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Totale reflectie', O, Y + 30); }
+    if (tir) { ctx.fillStyle = '#8a3b2c'; ctx.font = "600 14px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Totale terugkaatsing', O, Y + 30); }
     if (n1 > n2) { // grenshoek tonen
       const tc = Math.asin(n2 / n1); ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(138,59,44,0.5)'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(O, Y); ctx.lineTo(O - 200 * Math.sin(tc), Y - 200 * Math.cos(tc)); ctx.stroke(); ctx.setLineDash([]);
@@ -195,7 +195,7 @@ class Component extends DCLogic {
     const off = ((sNow % lam1) + lam1) % lam1;
     for (let s = sMin + off; s < sMax; s += lam1) fronts.push(s);
     const sOf = (x) => x * k1[0] + Y * k1[1]; // wanneer bereikt het front punt (x, Y)
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2; ctx.setLineDash([9, 6]); // golffronten altijd als stippellijn, zoals in de cursus
     for (const s of fronts) {
       const xc = (s - Y * k1[1]) / k1[0]; // snijpunt met grensvlak
       // deel boven: richting loodrecht op k1, naar rechtsboven
@@ -204,6 +204,7 @@ class Component extends DCLogic {
       if (!tir) { ctx.strokeStyle = 'rgba(42,138,149,0.9)'; ctx.beginPath(); ctx.moveTo(xc, Y); ctx.lineTo(xc - 1200 * Math.cos(t2), Y + 1200 * Math.sin(t2)); ctx.stroke(); }
       if (st.showReflH || tir) { ctx.strokeStyle = 'rgba(42,111,184,0.3)'; ctx.beginPath(); ctx.moveTo(xc, Y); ctx.lineTo(xc - 1200 * Math.cos(t1), Y - 1200 * Math.sin(t1)); ctx.stroke(); }
     }
+    ctx.setLineDash([]);
     // Huygens-golfjes: punten op het grensvlak die het front al raakte
     if (st.showWl) {
       const lamMax = 2.2 * lam1 * (v2 / v1);
@@ -222,8 +223,8 @@ class Component extends DCLogic {
     arrow(O - 200 * k1[0], Y - 200 * k1[1], 90 * k1[0], 90 * k1[1], '#2a2723');
     if (!tir) arrow(O + 80 * Math.sin(t2), Y + 80 * Math.cos(t2), 90 * Math.sin(t2), 90 * Math.cos(t2), '#2a2723');
     ctx.fillStyle = '#3a4757'; ctx.font = "500 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    ctx.fillText('blauw: golffronten  ·  rood: Huygens-golfjes vanuit het grensvlak', this.W - 14, 12);
-    if (tir) { ctx.fillStyle = '#8a3b2c'; ctx.font = "600 14px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'center'; ctx.fillText('Totale reflectie: de golfjes vormen geen gebroken front', O, Y + 40); }
+    ctx.fillText('blauwe stippellijn: golffronten  ·  rood: Huygens-golfjes vanuit het grensvlak', this.W - 14, 12);
+    if (tir) { ctx.fillStyle = '#8a3b2c'; ctx.font = "600 14px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'center'; ctx.fillText('Totale terugkaatsing: de golfjes vormen geen gebroken front', O, Y + 40); }
   }
   renderVals() {
     const st = this.state, n1 = this.n1(), n2 = this.n2();
@@ -233,16 +234,16 @@ class Component extends DCLogic {
     const t1 = st.th * Math.PI / 180, s2 = n1 / n2 * Math.sin(t1), tir = s2 >= 1;
     const R = this.fresnel(t1, n1, n2);
     const rows = [
-      { n: 'n₁·sin θ₁', v: this.fmt(n1 * Math.sin(t1), 3) },
-      { n: 'Brekingshoek θ₂', v: tir ? '—' : this.fmt(Math.asin(s2) * 180 / Math.PI, 1) + '°' },
-      { n: 'Terugkaatsingshoek θᵣ', v: this.fmt(st.th, 1) + '°' },
+      { n: 'n₁·sin i', v: this.fmt(n1 * Math.sin(t1), 3) },
+      { n: 'Brekingshoek r', v: tir ? '—' : this.fmt(Math.asin(s2) * 180 / Math.PI, 1) + '°' },
+      { n: 'Terugkaatsingshoek t', v: this.fmt(st.th, 1) + '°' },
       { n: 'Snelheid v₁ = c/n₁', v: this.fmt(3e5 / n1, 0) + ' km/s' },
       { n: 'Snelheid v₂ = c/n₂', v: this.fmt(3e5 / n2, 0) + ' km/s' },
       { n: 'Grenshoek θg', v: n1 > n2 ? this.fmt(Math.asin(n2 / n1) * 180 / Math.PI, 1) + '°' : 'geen (n₁ ≤ n₂)' },
       { n: 'Teruggekaatst deel', v: this.fmt(R * 100, 0) + ' %' },
     ];
     let msg, ok;
-    if (tir) { msg = 'Totale reflectie: θ₁ is groter dan de grenshoek.'; ok = false; }
+    if (tir) { msg = 'Totale terugkaatsing: i is groter dan de grenshoek.'; ok = false; }
     else if (n2 > n1) { msg = 'Naar een optisch dichtere stof: breking naar de normaal toe.'; ok = true; }
     else if (n2 < n1) { msg = 'Naar een optisch ijlere stof: breking van de normaal weg.'; ok = true; }
     else { msg = 'Gelijke brekingsindex: geen breking.'; ok = true; }
@@ -255,7 +256,7 @@ class Component extends DCLogic {
       toggles: (st.tab === 'ray' ? [['showAng', 'Hoeken'], ['showRefl', 'Teruggekaatste straal']] : [['showWl', 'Huygens-golfjes'], ['showReflH', 'Teruggekaatste golf']]).map(([k, n]) => ({ name: n, style: chip(st[k]), onClick: () => this.setState({ [k]: !st[k] }) })),
       rows, msg, msgStyle: 'margin-top:4px;padding:7px 9px;border-radius:4px;font-weight:600;' + (ok ? 'background:#e6f2ea;color:#2f7a45' : 'background:#fbeeea;color:#8a3b2c'),
       noteText: st.tab === 'ray'
-        ? 'Kies water of glas boven en lucht onder om totale reflectie te zien (glasvezel, luchtspiegeling, de schittering van diamant). Een deel van het licht wordt altijd teruggekaatst; bij scherende inval en vlak onder de grenshoek wordt dat deel groot.'
+        ? 'Kies water of glas boven en lucht onder om totale terugkaatsing te zien (glasvezel, luchtspiegeling, de schittering van diamant). Een deel van het licht wordt altijd teruggekaatst; bij scherende inval en vlak onder de grenshoek wordt dat deel groot.'
         : 'Volgens Huygens is elk punt van een golffront een bron van nieuwe golfjes. Elk punt van het grensvlak dat door het front geraakt wordt, zendt golfjes uit met de snelheid van middenstof 2. De raaklijn aan die golfjes is het nieuwe, gebroken golffront: omdat de golf trager gaat, liggen de fronten dichter op elkaar en buigt de golf naar de normaal.',
     };
   }

@@ -53,9 +53,9 @@
         <canvas ref="{{ stageRef }}" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px;touch-action:none;cursor:grab"></canvas>
       </div>
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 18px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none">
-        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:16px;height:0;border-top:2px solid {{ legendFront }};display:inline-block"></span>{{ legendFrontLbl }}</div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:16px;height:0;border-top:2px dashed {{ legendFront }};display:inline-block"></span>{{ legendFrontLbl }}</div>
         <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}">
-          <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:16px;height:0;border-top:2px solid #ff6e6e;display:inline-block"></span>roodverschuiving (achter)</div>
+          <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:16px;height:0;border-top:2px dashed #ff6e6e;display:inline-block"></span>roodverschuiving (achter)</div>
         </sc-if>
         <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:11px;height:11px;border-radius:50%;background:#1f9e8f;display:inline-block"></span>bron</div>
         <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:11px;height:11px;border-radius:50%;background:#b57edc;display:inline-block"></span>waarnemer (sleepbaar)</div>
@@ -77,18 +77,23 @@
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
-          <span style="font-size:14px;font-weight:500">Bronsnelheid v</span>
+          <span style="font-size:14px;font-weight:500">Snelheid bron v<sub>b</sub></span>
           <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">{{ speedReadout }}</span>
         </div>
         <sc-if value="{{ isSound }}" hint-placeholder-val="{{ true }}">
           <input type="range" min="0" max="500" step="5" value="{{ vms }}" onChange="{{ onSpeed }}" style="width:100%;accent-color:var(--accent);margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+            <span style="font-size:14px;font-weight:500">Snelheid waarnemer v<sub>w</sub></span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">{{ vwStr }}</span>
+          </div>
+          <input type="range" min="-100" max="100" step="5" value="{{ vw }}" onChange="{{ onVw }}" style="width:100%;accent-color:var(--accent);margin-bottom:18px">
         </sc-if>
         <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}">
           <input type="range" min="0" max="0.95" step="0.01" value="{{ beta }}" onChange="{{ onBeta }}" style="width:100%;accent-color:var(--accent);margin-bottom:18px">
         </sc-if>
 
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
-          <span style="font-size:14px;font-weight:500">Uitgezonden frequentie f</span>
+          <span style="font-size:14px;font-weight:500">Frequentie bron f<sub>b</sub></span>
           <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">{{ freqStr }}</span>
         </div>
         <input type="range" min="200" max="800" step="10" value="{{ freq }}" onChange="{{ onFreq }}" style="width:100%;accent-color:var(--accent)">
@@ -124,15 +129,15 @@
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:14px 16px;color:var(--ink);box-shadow:var(--shadow)">
         <div style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted);font-weight:600;margin-bottom:12px">Waarnemer</div>
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-          <span style="font-size:13px;color:var(--muted)">uitgezonden f</span>
+          <span style="font-size:13px;color:var(--muted)">frequentie bron f<sub>b</sub></span>
           <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500">{{ freqStr }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-          <span style="font-size:13px;color:var(--muted)">waargenomen f&prime;</span>
+          <span style="font-size:13px;color:var(--muted)">frequentie waarnemer f<sub>w</sub></span>
           <span style="font-family:'IBM Plex Mono',monospace;font-family:var(--font-display);font-size:16px;font-weight:700;color:{{ fpColor }}">{{ fpStr }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-          <span style="font-size:13px;color:var(--muted)">f&prime; / f</span>
+          <span style="font-size:13px;color:var(--muted)">f<sub>w</sub> / f<sub>b</sub></span>
           <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500">{{ ratioStr }}</span>
         </div>
         <sc-if value="{{ isSound }}" hint-placeholder-val="{{ true }}">
@@ -159,7 +164,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
 class Component extends DCLogic {
-  state = { mode: 'sound', vms: 30, beta: 0.10, freq: 400, vehicle: 'amb',
+  state = { mode: 'sound', vms: 30, vw: 0, beta: 0.10, freq: 400, vehicle: 'amb',
             showTrail: false, showCone: false, slow: false, running: false,
             fp: 400, ratio: 1, z: 0, verdict: '\u2014', near: 'mid' };
   stageRef = React.createRef();
@@ -171,6 +176,7 @@ class Component extends DCLogic {
   t = 0; lastTs = 0; emitAcc = 0;
   src = { x: 90, y: 280 };
   obs = { x: 700, y: 175 };
+  obs0 = { x: 700, y: 175 };   // startplaats waarnemer; keert hiernaar terug na het verlaten van het beeld
   dragging = false;
 
   componentDidMount() {
@@ -180,8 +186,8 @@ class Component extends DCLogic {
     this._onResize = () => { this.setupCanvas(); this.drawStage(); };
     this._acStop = AppletCore.observe(this.stageRef.current && this.stageRef.current.parentElement, this._onResize);
     const cv = this.stageRef.current;
-    this._down = (e) => { e.preventDefault(); this.dragging = true; this.obs = this.clampObs(this.evtPt(e)); cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} };
-    this._move = (e) => { if (this.dragging) { e.preventDefault(); this.obs = this.clampObs(this.evtPt(e)); } };
+    this._down = (e) => { e.preventDefault(); this.dragging = true; this.obs = this.clampObs(this.evtPt(e)); this.obs0 = { ...this.obs }; cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} };
+    this._move = (e) => { if (this.dragging) { e.preventDefault(); this.obs = this.clampObs(this.evtPt(e)); this.obs0 = { ...this.obs }; } };
     this._up = (e) => { this.dragging = false; cv.style.cursor = 'grab'; try { cv.releasePointerCapture(e.pointerId); } catch (_) {} };
     cv.addEventListener('pointerdown', this._down);
     cv.addEventListener('pointermove', this._move);
@@ -224,7 +230,11 @@ class Component extends DCLogic {
       this.t += sdt;
       const vs = this.vsPx();
       this.src.x += vs * sdt;
-      if (this.src.x > this.W + 60) { this.src.x = -60; this.fronts = []; this.trail = []; }
+      if (this.src.x > this.W + 60) { this.src.x = -60; this.fronts = []; this.trail = []; this.obs = { ...this.obs0 }; }
+      if (this.isSound() && !this.dragging) {
+        this.obs.x += this.state.vw / this.vSound * this.cPx * sdt;
+        if (this.obs.x < 10 || this.obs.x > this.W - 10) this.obs = { ...this.obs0 };
+      }
       if (this.state.showTrail && vs > 0.5) {
         this.trail.push({ x: this.src.x, y: this.src.y });
         if (this.trail.length > 300) this.trail.shift();
@@ -247,19 +257,31 @@ class Component extends DCLogic {
   updateReadout() {
     const dx = this.obs.x - this.src.x, dy = this.obs.y - this.src.y;
     const dist = Math.hypot(dx, dy) || 1;
-    const cosA = dx / dist;
     const fr = this.frac();
+    // De golf die nu aankomt, vertrok toen de bron nog verder terug was. R = afstand tot die vertrekplaats:
+    // (dx + fr*R)^2 + dy^2 = R^2. De hoek wordt vanaf die vertrekplaats gerekend.
+    let cosA = dx / dist;
+    if (fr < 1) {
+      const R = (fr * dx + Math.sqrt(fr * fr * dx * dx + (1 - fr * fr) * dist * dist)) / (1 - fr * fr);
+      if (R > 1e-6) cosA = (dx + fr * R) / R;
+    }
     const fracRad = fr * cosA;
+    const fw = this.state.vw / this.vSound * cosA;   // > 0: waarnemer beweegt van de bron weg
     let ratio, fp, z, near, verdict;
     if (this.isSound()) {
       if (this.mach() >= 1) {
         ratio = NaN; fp = NaN; z = NaN; near = 'shock';
         verdict = 'schokgolf \u2014 v \u2265 geluidssnelheid';
       } else {
-        ratio = 1 / (1 - fracRad);
+        ratio = (1 - fw) / (1 - fracRad);   // f_w = f_b (v ± v_w)/(v ∓ v_b), componenten langs de verbindingslijn
         if (!isFinite(ratio) || ratio < 0) ratio = NaN;
         fp = this.state.freq * ratio; z = isNaN(ratio) ? NaN : (1 / ratio - 1);
-        if (fracRad > 0.004) { near = 'con'; verdict = 'bron nadert \u2192 hogere toon'; }
+        if (this.state.vw !== 0) {
+          if (ratio > 1.004) { near = 'con'; verdict = 'ze naderen elkaar \u2192 hogere toon'; }
+          else if (ratio < 0.996) { near = 'des'; verdict = 'ze verwijderen zich \u2192 lagere toon'; }
+          else { near = 'mid'; verdict = 'geen verschil \u2192 zelfde toon'; }
+        }
+        else if (fracRad > 0.004) { near = 'con'; verdict = 'bron nadert \u2192 hogere toon'; }
         else if (fracRad < -0.004) { near = 'des'; verdict = 'bron verwijdert \u2192 lagere toon'; }
         else { near = 'mid'; verdict = this.state.vms < 1 ? 'bron in rust' : 'dwars \u2192 geen verschuiving'; }
       }
@@ -343,12 +365,12 @@ class Component extends DCLogic {
     }
 
     const maxAge = 1100 / this.cPx;
-    ctx.lineWidth = 1.7;
+    ctx.lineWidth = 1.8; ctx.setLineDash([8, 5]); // golffronten altijd als stippellijn, zoals in de cursus
     for (const f of this.fronts) {
       const r = this.cPx * (this.t - f.t0);
       if (r < 2) continue;
       const age = (this.t - f.t0) / maxAge;
-      const a = (0.55 * (1 - age) + 0.12).toFixed(3);
+      const a = (0.65 * (1 - age) + 0.2).toFixed(3);
       if (this.isSound()) {
         ctx.strokeStyle = 'rgba(50,144,194,' + a + ')';
         ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 6.2832); ctx.stroke();
@@ -359,6 +381,8 @@ class Component extends DCLogic {
         ctx.beginPath(); ctx.arc(f.x, f.y, r, Math.PI / 2, 3 * Math.PI / 2); ctx.stroke();
       }
     }
+
+    ctx.setLineDash([]);
 
     if (this.isSound() && this.state.showCone && this.mach() > 1.001) {
       const sinMu = 1 / this.mach();
@@ -392,8 +416,14 @@ class Component extends DCLogic {
     ctx.font = "600 13px 'IBM Plex Mono', monospace"; ctx.textAlign = flip ? 'right' : 'left';
     const tx = this.obs.x + (flip ? -14 : 14);
     const fpv = Number(this.state.fp);
-    const fpTxt = isNaN(fpv) ? 'f\u2032 \u2192 schok' : "f\u2032 = " + Math.round(fpv) + ' Hz';
-    ctx.fillStyle = '#877798'; ctx.fillText(fpTxt, tx, this.obs.y - 11);
+    const fpTxt = isNaN(fpv) ? 'schokgolf' : 'hoort ' + Math.round(fpv) + ' Hz';
+    if (this.isSound() && this.state.vw !== 0) {
+      const sg = Math.sign(this.state.vw), ex = this.obs.x + sg * (25 + Math.abs(this.state.vw) * 0.28), oy = this.obs.y;
+      ctx.strokeStyle = '#8a4fb5'; ctx.fillStyle = '#8a4fb5'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(this.obs.x, oy); ctx.lineTo(ex, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ex + sg * 5, oy); ctx.lineTo(ex - sg * 4, oy - 5); ctx.lineTo(ex - sg * 4, oy + 5); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#6b4a86'; ctx.fillText(this.isSound() || isNaN(fpv) ? fpTxt : 'ziet ' + Math.round(fpv) + ' Hz', tx, this.obs.y - 14);
     ctx.beginPath(); ctx.arc(this.obs.x, this.obs.y, 9, 0, 6.2832);
     ctx.fillStyle = '#ad73d5'; ctx.fill();
     ctx.lineWidth = 2.5; ctx.strokeStyle = '#1d2a3a'; ctx.stroke();
@@ -435,6 +465,8 @@ class Component extends DCLogic {
       speedReadout: sound
         ? this.state.vms + ' m/s \u00b7 M ' + (this.state.vms / this.vSound).toFixed(2).replace('.', ',')
         : 'v = ' + this.state.beta.toFixed(2).replace('.', ',') + ' c',
+      vw: this.state.vw,
+      vwStr: this.state.vw === 0 ? '0 m/s' : Math.abs(this.state.vw) + ' m/s ' + (this.state.vw > 0 ? '\u2192' : '\u2190'),
       machStr: this.state.vms + ' m/s \u00b7 M ' + (this.state.vms / this.vSound).toFixed(2).replace('.', ','),
       lamFrontStr: lamF <= 0 ? '\u2014' : lamF.toFixed(2).replace('.', ',') + ' m',
       lamBackStr: lamB.toFixed(2).replace('.', ',') + ' m',
@@ -452,6 +484,7 @@ class Component extends DCLogic {
       onModeSound: () => this.switchMode('sound'),
       onModeLight: () => this.switchMode('light'),
       onSpeed: (e) => this.setState({ vms: Number(e.target.value) }),
+      onVw: (e) => this.setState({ vw: Number(e.target.value) }),
       onBeta: (e) => this.setState({ beta: Number(e.target.value) }),
       onFreq: (e) => this.setState({ freq: Number(e.target.value) }),
       onPreAmb: () => this.setState({ vms: 30, vehicle: 'amb' }),
@@ -476,9 +509,9 @@ class Component extends DCLogic {
   }
   resetSim() {
     this.t = 0; this.emitAcc = 0; this.fronts = []; this.trail = [];
-    this.src = { x: 90, y: 280 }; this.obs = { x: 700, y: 175 };
+    this.src = { x: 90, y: 280 }; this.obs = { x: 700, y: 175 }; this.obs0 = { x: 700, y: 175 };
     this.setState({ running: false, slow: false, showTrail: false, showCone: false,
-      vms: 30, beta: 0.10, freq: 400, vehicle: 'amb' });
+      vms: 30, vw: 0, beta: 0.10, freq: 400, vehicle: 'amb' });
   }
 }
 </script>

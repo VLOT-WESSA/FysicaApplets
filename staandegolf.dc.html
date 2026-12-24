@@ -57,6 +57,7 @@
         <button onClick="{{ onTogInc }}" style="display:flex;align-items:center;gap:9px;font-family:inherit;font-size:13px;border:1px solid var(--rule);border-radius:4px;padding:8px 13px;cursor:pointer;background:{{ incBg }};color:{{ incFg }}"><span style="width:22px;height:3px;background:#7fb4ff;border-radius:2px;display:inline-block;opacity:{{ incDot }}"></span>heenlopend</button>
         <button onClick="{{ onTogRef }}" style="display:flex;align-items:center;gap:9px;font-family:inherit;font-size:13px;border:1px solid var(--rule);border-radius:4px;padding:8px 13px;cursor:pointer;background:{{ refBg }};color:{{ refFg }}"><span style="width:22px;height:3px;background:#e8964c;border-radius:2px;display:inline-block;opacity:{{ refDot }}"></span>teruglopend</button>
         <button onClick="{{ onTogRes }}" style="display:flex;align-items:center;gap:9px;font-family:inherit;font-size:13px;border:1px solid var(--rule);border-radius:4px;padding:8px 13px;cursor:pointer;background:{{ resBg }};color:{{ resFg }}"><span style="width:22px;height:4px;background:var(--accent);border-radius:2px;display:inline-block;opacity:{{ resDot }}"></span>resultaat</button>
+        <button onClick="{{ onTogKB }}" style="display:flex;align-items:center;gap:9px;font-family:inherit;font-size:13px;border:1px solid var(--rule);border-radius:4px;padding:8px 13px;cursor:pointer;background:{{ kbBg }};color:{{ kbFg }}"><span style="width:11px;height:11px;border-radius:50%;border:2px solid #b8472f;background:#fff;display:inline-block;opacity:{{ kbDot }}"></span>knopen<span style="width:9px;height:9px;background:#1d2a3a;display:inline-block;transform:rotate(45deg);margin-left:4px;opacity:{{ kbDot }}"></span>buiken</button>
       </div>
     </div>
 
@@ -92,7 +93,7 @@
       </div>
 
       <div style="background:#f4f1ea;border:1px solid var(--rule);border-radius:4px;padding:13px 16px">
-        <div style="font-size:12px;color:var(--muted);line-height:1.5">Druk op <b>Start</b>; de heenlopende golf vertrekt links en weerkaatst rechts. Vast uiteinde &rarr; knoop tegen de wand; los uiteinde &rarr; buik. Zet de losse golven aan om de optelling te zien.</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.5">Druk op <b>Start</b>; de heenlopende golf vertrekt links en weerkaatst rechts. Vast uiteinde &rarr; knoop tegen de wand; los uiteinde &rarr; buik. Zet de losse golven aan om de optelling te zien. <b>Knopen en buiken</b> verschijnen waar beide golven elkaar overlappen: een knoop beweegt niet, een buik beweegt het meest.</div>
       </div>
     </div>
   </div>
@@ -100,7 +101,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
 class Component extends DCLogic {
-  state = { end: 'vast', showInc: false, showRef: false, showRes: false,
+  state = { end: 'vast', showInc: false, showRef: false, showRes: false, showKB: false,
             lambdaCm: 12, ampCm: 4, speedCm: 10, running: false };
   stageRef = React.createRef();
   W = 640; H = 320;
@@ -201,6 +202,32 @@ class Component extends DCLogic {
       }
     }
 
+    // Knopen en buiken bestaan enkel waar heen- en teruglopende golf elkaar al overlappen.
+    // Vanaf de wand: vast uiteinde begint met een knoop, los uiteinde met een buik; daarna om de lambda/4.
+    if (this.state.showKB && frontRef > 0) {
+      const q = lambdaPx / 4, vast = this.state.end === 'vast';
+      // omhullende: grootste uitwijking 2A|sin| of 2A|cos|
+      ctx.strokeStyle = 'rgba(29,42,58,0.35)'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+      for (const sgn of [1, -1]) {
+        ctx.beginPath();
+        for (let d = 0; d <= frontRef; d += 2) {
+          const e = 2 * A * Math.abs(vast ? Math.sin(k * d) : Math.cos(k * d));
+          if (d === 0) ctx.moveTo(xL, ay - sgn * e); else ctx.lineTo(xL - d, ay - sgn * e);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      for (let i = 0; i * q <= frontRef + 0.01; i++) {
+        const x = xL - i * q;
+        if ((i % 2 === 0) === vast) {
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = '#b8472f'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, ay, 5, 0, 6.2832); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.save(); ctx.translate(x, ay); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#1d2a3a'; ctx.fillRect(-4.5, -4.5, 9, 9); ctx.restore();
+        }
+      }
+    }
+
     if (this.state.showInc && frontInc < Lpx && frontInc > 0) {
       ctx.fillStyle = '#558bd7';
       ctx.beginPath(); ctx.arc(x0 + frontInc, ay - yi(frontInc), 4, 0, 6.2832); ctx.fill();
@@ -224,7 +251,7 @@ class Component extends DCLogic {
     ctx.strokeStyle = '#b8b9cd'; ctx.fillStyle = '#737c8b'; ctx.lineWidth = 1; ctx.textAlign = 'left';
     ctx.beginPath(); ctx.moveTo(x0, ay + 110); ctx.lineTo(x0 + lambdaPx, ay + 110); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x0, ay + 106); ctx.lineTo(x0, ay + 114); ctx.moveTo(x0 + lambdaPx, ay + 106); ctx.lineTo(x0 + lambdaPx, ay + 114); ctx.stroke();
-    ctx.fillText('\u03BB = ' + this.state.lambdaCm + ' cm', x0 + 6, ay + 102);
+    ctx.fillText('\u03BB = ' + String(this.state.lambdaCm).replace('.', ',') + ' cm', x0 + 6, ay + 102);
   }
 
   renderVals() {
@@ -232,7 +259,7 @@ class Component extends DCLogic {
     const fx = seg(this.state.end === 'vast');
     const ls = seg(this.state.end === 'los');
     const tog = (on) => ({ bg: on ? '#eef6f4' : '#fff', fg: on ? '#1f7a6e' : '#a39c8d', dot: on ? '1' : '0.3' });
-    const ti = tog(this.state.showInc), tr = tog(this.state.showRef), ts = tog(this.state.showRes);
+    const ti = tog(this.state.showInc), tr = tog(this.state.showRef), ts = tog(this.state.showRes), tk = tog(this.state.showKB);
     return {
       stageRef: this.stageRef,
       lambdaCm: this.state.lambdaCm, ampCm: this.state.ampCm, speedCm: this.state.speedCm,
@@ -243,10 +270,12 @@ class Component extends DCLogic {
       incBg: ti.bg, incFg: ti.fg, incDot: ti.dot,
       refBg: tr.bg, refFg: tr.fg, refDot: tr.dot,
       resBg: ts.bg, resFg: ts.fg, resDot: ts.dot,
+      kbBg: tk.bg, kbFg: tk.fg, kbDot: tk.dot,
       playLbl: this.state.running ? 'Pauze' : 'Start',
       onTogInc: () => this.setState({ showInc: !this.state.showInc }),
       onTogRef: () => this.setState({ showRef: !this.state.showRef }),
       onTogRes: () => this.setState({ showRes: !this.state.showRes }),
+      onTogKB: () => this.setState({ showKB: !this.state.showKB }),
       onEndFixed: () => { this.t = 0; this.setState({ end: 'vast' }); },
       onEndLoose: () => { this.t = 0; this.setState({ end: 'los' }); },
       onLambda: (e) => this.setState({ lambdaCm: Number(e.target.value) }),

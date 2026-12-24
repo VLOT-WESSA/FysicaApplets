@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buiging van golven · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#1f9e8f"/>
+  <path d="M46 10v28M46 62v28" stroke="#fffdf9" stroke-width="6"/>
+  <path d="M16 18v64M31 18v64M56 34a20 20 0 0 1 0 32M65 20a36 36 0 0 1 0 60" fill="none" stroke="#fffdf9" stroke-width="3" stroke-dasharray="7 6"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/buiging.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:195}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+
+  @media (max-width:760px){
+    /* mobile-stack */
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Buiging van golven</h1>
+  </div>
+
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="flex:1;min-height:0;background:#fbf8f1;border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" role="img" aria-label="Vlakke golffronten die buigen aan een opening of hindernis" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px"></canvas>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 14px;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none">
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:22px;height:0;border-top:2px dashed #2f7fb0;display:inline-block"></span>golffront</div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:14px;height:14px;background:#98c7dd;border-radius:2px;display:inline-block;opacity:{{ oField }}"></span>golftop<span style="font-size:12px">{{ uField }}</span></div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:14px;height:14px;background:#d2b0e6;border-radius:2px;display:inline-block;opacity:{{ oField }}"></span>golfdal<span style="font-size:12px">{{ uField }}</span></div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:9px;height:9px;background:#c8443a;border-radius:50%;display:inline-block;opacity:{{ oHuy }}"></span>Huygens-golfjes<span style="font-size:12px">{{ uHuy }}</span></div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:14px;height:14px;background:#dcdad6;border:1px solid #b9b6b0;border-radius:2px;display:inline-block;opacity:{{ oShadow }}"></span>schaduwgebied<span style="font-size:12px">{{ uShadow }}</span></div>
+      </div>
+    </div>
+
+    <div style="flex:none;width:320px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="action-row">
+        <button class="btn-accent" onClick="{{ onPlay }}" style="font-family:inherit;font-size:14px">{{ playLbl }}</button>
+        <button class="btn-secondary" onClick="{{ onReset }}" style="font-family:inherit;font-size:14px">Reset</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none"><button class="toggle" onClick="{{ onOpen }}" style="background:{{ bOpen }};color:{{ cOpen }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Opening</button><button class="toggle" onClick="{{ onHind }}" style="background:{{ bHind }};color:{{ cHind }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Hindernis</button></div>
+      <div class="panel-card" style="gap:14px">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><span style="font-size:14px;font-weight:500">Golflengte &lambda;</span><span style="font-family:var(--font-mono);font-size:14px">{{ lamStr }}</span></div>
+          <input type="range" min="1.5" max="6" step="0.5" value="{{ lam }}" onInput="{{ onLam }}" style="width:100%;accent-color:var(--accent)">
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><span style="font-size:14px;font-weight:500">{{ dLabel }}</span><span style="font-family:var(--font-mono);font-size:14px">{{ dStr }}</span></div>
+          <input type="range" min="0.75" max="16" step="0.25" value="{{ d }}" onInput="{{ onD }}" style="width:100%;accent-color:var(--accent)">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button class="toggle" onClick="{{ onR1 }}" style="background:{{ bR1 }};color:{{ cR1 }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">d = &frac12;&lambda;</button><button class="toggle" onClick="{{ onR2 }}" style="background:{{ bR2 }};color:{{ cR2 }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">d = &lambda;</button><button class="toggle" onClick="{{ onR3 }}" style="background:{{ bR3 }};color:{{ cR3 }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">d = 5&lambda;</button></div>
+      </div>
+      <div class="panel-card">
+        <div style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted);font-weight:600">Weergave</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="toggle" onClick="{{ onField }}" style="background:{{ bField }};color:{{ cField }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Golfveld</button><button class="toggle" onClick="{{ onHuy }}" style="background:{{ bHuy }};color:{{ cHuy }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Huygens-golfjes</button><button class="toggle" onClick="{{ onShadow }}" style="background:{{ bShadow }};color:{{ cShadow }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Schaduwgebied</button><button class="toggle" onClick="{{ onSlow }}" style="background:{{ bSlow }};color:{{ cSlow }};font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px">Vertraagd</button></div>
+      </div>
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;color:var(--muted)">d / &lambda;</span><span style="font-family:var(--font-mono);font-size:15px;font-weight:500">{{ ratioStr }}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;color:var(--muted)">&lambda; achter de {{ ding }}</span><span style="font-family:var(--font-mono);font-size:15px;font-weight:500">{{ lamStr }}</span></div>
+        <div style="font-size:13px;font-weight:600;padding:7px 11px;border-radius:4px;background:{{ verdBg }};color:{{ verdFg }};text-align:center">{{ verdict }}</div>
+      </div>
+      <div class="help">{{ help }}</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
+class Component extends DCLogic {
+  START = { mode: 'open', lam: 3, d: 3, field: false, huy: false, shadow: false, slow: false, running: false };
+  state = { ...this.START };
+  stageRef = React.createRef();
+  W = 920; H = 560;
+  XB = 270;        // rechterkant van de wand (hier begint het gebied achter de wand)
+  S = 20;          // px per cm
+  V = 90;          // golfsnelheid op het scherm in px/s
+  G = 3;           // celgrootte van het rekenrooster in px
+  s = 0;           // afgelegde weg van de golf in px
+
+  componentDidMount() {
+    this.setupCanvas(); this.compute(); this.draw();
+    this._rz = () => { this.setupCanvas(); this.draw(); };
+    this._acStop = AppletCore.observe(this.stageRef.current && this.stageRef.current.parentElement, this._rz);
+    this.last = performance.now(); this.raf = requestAnimationFrame(this.loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); if (this._acStop) this._acStop(); }
+  componentDidUpdate() { this.compute(); this.draw(); }
+  setupCanvas() { const c = this.stageRef.current; if (c) this.dpr = AppletCore.fitCanvas(c, this.W, this.H); }
+  loop = (ts) => {
+    const dt = Math.min(0.05, Math.max(0, (ts - this.last) / 1000)); this.last = ts;
+    if (this.state.running) { this.s += dt * this.V * (this.state.slow ? 0.25 : 1); this.draw(); }
+    this.raf = requestAnimationFrame(this.loop);
+  };
+
+  // Besselfuncties J1 en Y1 (rationale benaderingen, fout < 1e-7)
+  bessel(x) {
+    if (x < 8) {
+      const y = x * x;
+      const j = x * (72362614232 + y * (-7895059235 + y * (242396853.1 + y * (-2972611.439 + y * (15704.4826 - y * 30.16036606)))))
+        / (144725228442 + y * (2300535178 + y * (18583304.74 + y * (99447.43394 + y * (376.9991397 + y)))));
+      const a = x * (-0.4900604943e13 + y * (0.127527439e13 + y * (-0.5153438139e11 + y * (0.7349264551e9 + y * (-0.4237922726e7 + y * 0.8511937935e4)))));
+      const b = 0.249958057e14 + y * (0.4244419664e12 + y * (0.3733650367e10 + y * (0.2245904002e8 + y * (0.102042605e6 + y * (0.3549632885e3 + y)))));
+      return [j, a / b + 0.636619772 * (j * Math.log(x) - 1 / x)];
+    }
+    const z = 8 / x, y = z * z, xx = x - 2.356194491, q = Math.sqrt(0.636619772 / x);
+    const a = 1 + y * (0.183105e-2 + y * (-0.3516396496e-4 + y * (0.2457520174e-5 - y * 0.240337019e-6)));
+    const b = 0.04687499995 + y * (-0.2002690873e-3 + y * (0.8449199096e-5 + y * (-0.88228987e-6 + y * 0.105787412e-6)));
+    return [q * (Math.cos(xx) * a - z * Math.sin(xx) * b), q * (Math.sin(xx) * a + z * Math.cos(xx) * b)];
+  }
+
+  // Golf achter de wand volgens Huygens: som van de golfjes uit alle punten van de opening
+  // (Rayleigh-Sommerfeld in 2D). Een hindernis is de volledige golf min die van een even grote opening.
+  // Het veld is symmetrisch rond de as, dus enkel y >= 0 wordt berekend.
+  compute() {
+    const st = this.state, key = st.mode + st.lam + '/' + st.d;
+    if (key === this.key) return; this.key = key;
+    const G = this.G, k = 2 * Math.PI / (st.lam * this.S), a = st.d * this.S / 2;
+    const nx = this.nx = Math.ceil((this.W - this.XB) / G) + 1, ny = this.ny = Math.ceil(this.H / 2 / G) + 1;
+    const re = this.re = new Float32Array(nx * ny), im = this.im = new Float32Array(nx * ny);
+    const dz = 0.01, nz = Math.ceil(k * 830 / dz) + 2;
+    if (this.tabK !== k) { this.tabK = k; this.J = new Float32Array(nz); this.Y = new Float32Array(nz); for (let i = 1; i < nz; i++) { const b = this.bessel(i * dz); this.J[i] = b[0]; this.Y[i] = b[1]; } }
+    const J = this.J, Y = this.Y, N = Math.max(8, Math.ceil(2 * a / 2)), ds = 2 * a / N, hind = st.mode === 'hind';
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = i * G, y = j * G; let R = 0, I = 0;
+      if (i === 0) R = y < a ? 1 : 0;
+      else for (let m = 0; m < N; m++) {
+        const dy = y - (-a + (m + 0.5) * ds), r = Math.sqrt(x * x + dy * dy), q = k * r / dz, n = q | 0, f = q - n, w = 0.5 * k * ds * x / r;
+        R -= w * (Y[n] + f * (Y[n + 1] - Y[n])); I += w * (J[n] + f * (J[n + 1] - J[n]));
+      }
+      if (hind) { R = Math.cos(k * x) - R; I = Math.sin(k * x) - I; }
+      re[j * nx + i] = R; im[j * nx + i] = I;
+    }
+    this.scanLines(k, a, hind);
+  }
+  at(x, y) {
+    const G = this.G, nx = this.nx, u = Math.min(nx - 1.001, x / G), v = Math.min(this.ny - 1.001, Math.abs(y) / G), i = u | 0, j = v | 0, p = u - i, q = v - j, o = j * nx + i;
+    const mix = (A) => (A[o] * (1 - p) + A[o + 1] * p) * (1 - q) + (A[o + nx] * (1 - p) + A[o + nx + 1] * p) * q;
+    return [mix(this.re), mix(this.im)];
+  }
+  // Leeslijnen waarlangs de golftoppen gezocht worden: evenwijdige lijnen in het rechtdoor lopende deel,
+  // daarna stralen vanuit de rand. Zo volgen we elk golffront van recht stuk tot boog.
+  scanLines(k, a, hind) {
+    const L = this.lines = [], step = 4, x1 = this.W - this.XB, y1 = this.H / 2;
+    const add = (x0, y0, cx, cy) => {
+      const ph = [], am = []; let prev = null, acc = 0;
+      for (let r = 0; r < 900; r += step) {
+        const x = x0 + r * cx, y = y0 + r * cy; if (x > x1 || y > y1 || y < -0.01) break;
+        const [R, I] = this.at(x, y); let p = Math.atan2(I, R);
+        if (prev != null) { let dp = p - prev; dp -= 2 * Math.PI * Math.round(dp / (2 * Math.PI)); acc += dp; } else acc = p;
+        prev = p; ph.push(acc); am.push(Math.hypot(R, I));
+      }
+      L.push({ x0, y0, cx, cy, ph, am });
+    };
+    const n = Math.max(2, Math.ceil((hind ? y1 - a : a) / 4));
+    for (let i = 0; i <= n; i++) add(0, hind ? y1 + (a - y1) * i / n : a * i / n, 1, 0);
+    for (let t = 1; t <= 88; t += 1) { const g = t * Math.PI / 180; add(0, a, Math.cos(g), hind ? -Math.sin(g) : Math.sin(g)); }
+    // Bij een opening telt de sterkte ten opzichte van de sterkste richting op dezelfde afstand.
+    this.ref = null;
+    if (!hind) { this.ref = []; for (const l of L) l.am.forEach((v, i) => { this.ref[i] = Math.max(this.ref[i] || 0, v); }); }
+    this.step = step;
+  }
+
+  drawFronts(ctx, lamPx) {
+    const k = 2 * Math.PI / lamPx, w = k * this.s, TW = 2 * Math.PI, step = this.step, DASH = 9, GAP = 6;
+    const B = [[], [], [], [], []]; let prev = [];
+    for (const l of this.lines) {
+      const cur = [];
+      for (let i = 0; i + 1 < l.ph.length; i++) {
+        const p = l.ph[i] - w, q = l.ph[i + 1] - w, m = Math.floor(q / TW);
+        if (q <= p || Math.floor(p / TW) === m) continue;
+        const f = (m * TW - p) / (q - p), r = (i + f) * step;
+        const rel = Math.min(1, l.am[i] / (this.ref ? Math.max(1e-6, this.ref[i]) : 1));
+        cur.push({ r, x: l.x0 + r * l.cx, y: l.y0 + r * l.cy, rel, len: DASH / 2 });
+      }
+      for (const c of cur) {
+        let best = null; for (const o of prev) if (Math.abs(o.r - c.r) < lamPx / 3 && (!best || Math.abs(o.r - c.r) < Math.abs(best.r - c.r))) best = o;
+        if (!best) continue;
+        const dl = Math.hypot(c.x - best.x, c.y - best.y); c.len = best.len + dl;
+        const rel = (c.rel + best.rel) / 2; if (rel < 0.1 || dl < 1e-6) continue;
+        const b = B[Math.min(4, Math.floor(rel * 5))];
+        // knip het stukje in streepjes
+        let z = best.len; while (z < c.len - 1e-6) {
+          const pos = z % (DASH + GAP), on = pos < DASH, e = Math.min(c.len, z + (on ? DASH : DASH + GAP) - pos + 1e-4);
+          if (on) { const f0 = (z - best.len) / dl, f1 = (e - best.len) / dl; b.push(best.x + f0 * (c.x - best.x), best.y + f0 * (c.y - best.y), best.x + f1 * (c.x - best.x), best.y + f1 * (c.y - best.y)); }
+          z = e;
+        }
+      }
+      prev = cur;
+    }
+    const cy = this.H / 2; ctx.lineWidth = 2.2; ctx.lineCap = 'butt';
+    B.forEach((b, i) => {
+      ctx.strokeStyle = 'rgba(47,127,176,' + [0.22, 0.4, 0.6, 0.8, 1][i] + ')'; ctx.beginPath();
+      for (let j = 0; j < b.length; j += 4) for (const g of [1, -1]) { ctx.moveTo(this.XB + b[j], cy + g * b[j + 1]); ctx.lineTo(this.XB + b[j + 2], cy + g * b[j + 3]); }
+      ctx.stroke();
+    });
+  }
+
+  drawField(ctx, k) {
+    const G = this.G, nl = Math.ceil(this.XB / G), w = nl + this.nx, h = 2 * this.ny - 1;
+    if (!this.buf || this.buf.width !== w || this.buf.height !== h) { this.buf = document.createElement('canvas'); this.buf.width = w; this.buf.height = h; this.img = this.buf.getContext('2d').createImageData(w, h); }
+    const D = this.img.data, C = Math.cos(k * this.s), Q = Math.sin(k * this.s);
+    for (let j = 0; j < h; j++) { const row = Math.abs(j - this.ny + 1) * this.nx;
+      for (let i = 0; i < w; i++) {
+        const u = i < nl ? Math.cos(k * ((i - nl) * G - this.s)) : this.re[row + i - nl] * C + this.im[row + i - nl] * Q;
+        const o = 4 * (j * w + i), top = u > 0;
+        D[o] = top ? 50 : 171; D[o + 1] = top ? 144 : 116; D[o + 2] = top ? 194 : 214; D[o + 3] = 135 * Math.min(1, Math.pow(Math.abs(u), 0.7));
+      } }
+    this.buf.getContext('2d').putImageData(this.img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(this.buf, this.XB - nl * G - G / 2, this.H / 2 - (this.ny - 1) * G - G / 2, w * G, h * G);
+  }
+
+  draw() {
+    const c = this.stageRef.current; if (!c || !this.lines) return;
+    const ctx = c.getContext('2d'), z = this.dpr || 1, st = this.state, W = this.W, H = this.H, XB = this.XB, cy = H / 2;
+    const lamPx = st.lam * this.S, a = st.d * this.S / 2, k = 2 * Math.PI / lamPx, hind = st.mode === 'hind', T = 10;
+    ctx.setTransform(z, 0, 0, z, 0, 0); ctx.setLineDash([]); ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+    if (st.shadow) {
+      ctx.fillStyle = 'rgba(29,42,58,0.13)';
+      if (hind) ctx.fillRect(XB, cy - a, W - XB, 2 * a); else { ctx.fillRect(XB, 0, W - XB, cy - a); ctx.fillRect(XB, cy + a, W - XB, cy - a); }
+    }
+    if (st.field) this.drawField(ctx, k);
+    // invallende vlakke golffronten
+    const off = ((this.s % lamPx) + lamPx) % lamPx;
+    ctx.strokeStyle = 'rgb(47,127,176)'; ctx.lineWidth = 2.2; ctx.setLineDash([9, 6]); ctx.lineDashOffset = 4.5;
+    ctx.beginPath(); for (let x = XB + off - lamPx; x > 0; x -= lamPx) for (const g of [1, -1]) { ctx.moveTo(x, cy); ctx.lineTo(x, cy + g * H); } ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    this.drawFronts(ctx, lamPx);
+    // Huygens-golfjes uit de punten waar de golf doorgaat
+    if (st.huy) {
+      const pts = [];
+      if (hind) { for (let y = a + 8; y < cy; y += 22) pts.push(y, -y); }
+      else { const n = Math.max(3, Math.round(2 * a / 16)); for (let i = 0; i < n; i++) pts.push(-a + 2 * a * (i + 0.5) / n); }
+      for (const y of pts) {
+        ctx.strokeStyle = 'rgba(200,68,58,0.4)'; ctx.lineWidth = 1.1;
+        for (let r = off; r < 2 * lamPx; r += lamPx) { ctx.beginPath(); ctx.arc(XB, cy + y, r, -Math.PI / 2, Math.PI / 2); ctx.stroke(); }
+        ctx.fillStyle = '#c8443a'; ctx.beginPath(); ctx.arc(XB, cy + y, 2.8, 0, 7); ctx.fill();
+      }
+    }
+    // wand of hindernis
+    ctx.fillStyle = '#3a4757';
+    if (hind) ctx.fillRect(XB - T, cy - a, T, 2 * a); else { ctx.fillRect(XB - T, 0, T, cy - a); ctx.fillRect(XB - T, cy + a, T, cy - a); }
+    // maatpijlen en labels
+    const ink = '#1d2a3a', tag = (t, x, y, al) => { ctx.font = "600 15px 'IBM Plex Mono', monospace"; ctx.textAlign = al; ctx.textBaseline = 'middle'; const w = ctx.measureText(t).width, x0 = al === 'right' ? x - w : al === 'center' ? x - w / 2 : x; ctx.fillStyle = 'rgba(251,248,241,0.92)'; ctx.fillRect(x0 - 4, y - 11, w + 8, 22); ctx.fillStyle = ink; ctx.fillText(t, x, y + 1); };
+    const maat = (x0, y0, x1, y1) => { ctx.strokeStyle = ink; ctx.lineWidth = 1.6; const h = x0 === x1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      for (const [x, y] of [[x0, y0], [x1, y1]]) { if (h) { ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); } else { ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6); } } ctx.stroke(); };
+    maat(XB - T - 14, cy - a, XB - T - 14, cy + a); tag('d', XB - T - 26, cy, 'right');
+    maat(20, H - 22, 20 + lamPx, H - 22); tag('\u03BB', 20 + lamPx + 12, H - 22, 'left');
+    // looprichting
+    const ay = 40; ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(24, ay); ctx.lineTo(88, ay); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(98, ay); ctx.lineTo(86, ay - 6); ctx.lineTo(86, ay + 6); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  renderVals() {
+    const st = this.state, q = st.d / st.lam, hind = st.mode === 'hind', f = (x) => x.toFixed(2).replace('.', ',');
+    const kl = q <= 1 ? 0 : q < 4 ? 1 : 2;
+    const verd = hind
+      ? ['d \u2264 \u03BB: bijna geen schaduw', 'd > \u03BB: zwakke schaduw', 'd \u226B \u03BB: duidelijke schaduw'][kl]
+      : ['d \u2264 \u03BB: sterke buiging', 'd > \u03BB: minder buiging', 'd \u226B \u03BB: enkel buiging aan de randen'][kl];
+    const c = [['rgba(46,139,87,0.14)', '#236b42'], ['rgba(200,116,29,0.14)', '#8a4f12'], ['rgba(42,39,35,0.07)', '#4f4a42']][kl];
+    const flip = (n) => () => this.setState({ [n]: !st[n] });
+    const ratio = (r) => () => { const lam = Math.min(st.lam, Math.floor(16 / r * 2) / 2); this.setState({ lam, d: r * lam }); };
+    const near = (r) => Math.abs(q - r) < 1e-6, leg = (on) => [on ? 1 : 0.35, on ? '' : ' (uit)'];
+    const [oField, uField] = leg(st.field), [oHuy, uHuy] = leg(st.huy), [oShadow, uShadow] = leg(st.shadow);
+    // applet-core.js zet aria-pressed (en dus het vinkje) op basis van deze inline kleuren
+    const vul = {};
+    for (const [n, on] of [['Open', !hind], ['Hind', hind], ['R1', near(0.5)], ['R2', near(1)], ['R3', near(5)], ['Field', st.field], ['Huy', st.huy], ['Shadow', st.shadow], ['Slow', st.slow]]) { vul['b' + n] = on ? 'var(--accent)' : '#fff'; vul['c' + n] = on ? '#fff' : 'var(--muted)'; }
+    return {
+      ...vul,
+      stageRef: this.stageRef, playLbl: st.running ? 'Pauze' : 'Start',
+      onPlay: () => this.setState({ running: !st.running }),
+      onReset: () => { this.s = 0; this.setState({ ...this.START }); },
+      onOpen: () => this.setState({ mode: 'open' }), onHind: () => this.setState({ mode: 'hind' }),
+      lam: st.lam, d: st.d, lamStr: f(st.lam) + ' cm', dStr: f(st.d) + ' cm', dLabel: hind ? 'Grootte hindernis d' : 'Grootte opening d', ding: hind ? 'hindernis' : 'opening',
+      onLam: (e) => this.setState({ lam: +e.target.value }), onD: (e) => this.setState({ d: +e.target.value }),
+      onR1: ratio(0.5), onR2: ratio(1), onR3: ratio(5),
+      onField: flip('field'), onHuy: flip('huy'), onShadow: flip('shadow'), onSlow: flip('slow'),
+      oField, uField, oHuy, uHuy, oShadow, uShadow,
+      ratioStr: f(q), verdict: verd, verdBg: c[0], verdFg: c[1],
+      help: hind
+        ? 'Vergelijk een kleine en een grote hindernis. Is d \u2264 \u03BB, dan sluit de golf zich achter de hindernis. Is d veel groter dan \u03BB, dan blijft er een schaduw. Hoe lichter een golffront getekend is, hoe zwakker de golf.'
+        : 'Elk punt van de opening zendt golfjes uit (Huygens). Buiging is er altijd, maar ze is het sterkst als d \u2264 \u03BB. De golflengte verandert niet. Hoe lichter een golffront getekend is, hoe zwakker de golf in die richting.',
+    };
+  }
+}
+</script>
+</body>
+</html>
