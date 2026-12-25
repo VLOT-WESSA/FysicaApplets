@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Massabalans en bindingsenergie · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#963e35" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v32M15 41h18M7 15l34-4"/><path d="M7 15l-4 10h8zM41 11l-4 10h8z" fill="#fed2cc"/><circle cx="24" cy="13" r="2.4" fill="#c86459" stroke="#c86459"/></svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/massabalans.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:28}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  sub,sup{font-size:.76em;line-height:0;vertical-align:baseline;position:relative}
+  sub{top:.28em} sup{top:-.42em}
+
+  @media (max-width:760px){
+    /* mobile-stack */
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Massabalans en bindingsenergie</h1>
+  </div>
+
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="flex:1;min-height:0;background:#fbf8f1;border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" tabindex="0" role="img" aria-label="Atoomkernen met hun massa, de afgetrokken elektronen en de energie. In de grafiek kies je een kern met de muis of de pijltjestoetsen." style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px"></canvas>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 14px;display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--muted)">
+        <sc-for list="{{ legenda }}" as="l" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:{{ l.h }};background:{{ l.k }};display:inline-block;border-radius:2px;opacity:{{ l.o }}"></span><span><sc-for list="{{ l.t }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></div></sc-for>
+      </div>
+    </div>
+
+    <div style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="action-row"><sc-for list="{{ acties }}" as="b" hint-placeholder-count="2"><button class="{{ b.c }}" onClick="{{ b.f }}" style="font-family:inherit;font-size:14px">{{ b.n }}</button></sc-for></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none"><sc-for list="{{ tabs }}" as="b" hint-placeholder-count="2"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}"><span><sc-for list="{{ b.n }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></button></sc-for></div>
+      <sc-for list="{{ kaarten }}" as="k" hint-placeholder-count="3"><div class="panel-card" style="flex:none">
+        <sc-for list="{{ k.kop }}" as="t" hint-placeholder-count="1"><div class="card-head">{{ t.t }}</div></sc-for>
+        <sc-for list="{{ k.items }}" as="i" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:7px">
+          <sc-for list="{{ i.sec }}" as="t" hint-placeholder-count="0"><div class="sec-title">{{ t.t }}</div></sc-for>
+          <sc-for list="{{ i.sliders }}" as="r" hint-placeholder-count="1"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:500"><span><sc-for list="{{ r.n }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></span><span style="font-family:var(--font-mono);font-size:14px;white-space:nowrap"><span><sc-for list="{{ r.v }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></span></div>
+          <input type="range" aria-label="{{ r.a }}" min="{{ r.min }}" max="{{ r.max }}" step="{{ r.step }}" value="{{ r.i }}" onInput="{{ r.f }}" style="width:100%"></sc-for>
+          <sc-for list="{{ i.knoppen }}" as="g" hint-placeholder-count="1"><div style="{{ g.s }}"><sc-for list="{{ g.k }}" as="b" hint-placeholder-count="4"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}"><span><sc-for list="{{ b.n }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></button></sc-for></div></sc-for>
+          <sc-for list="{{ i.rijen }}" as="r" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:13px;color:var(--muted)"><span><sc-for list="{{ r.n }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></span><span style="font-family:var(--font-mono);font-size:14px;font-weight:500;white-space:nowrap;color:{{ r.k }}"><span><sc-for list="{{ r.v }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></span></div></sc-for>
+          <sc-for list="{{ i.help }}" as="h" hint-placeholder-count="0"><div class="help"><span><sc-for list="{{ h.q }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></div></sc-for>
+        </div></sc-for>
+      </div></sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
+class Component extends DCLogic {
+  START = { tab: 'bind', nuc: 2, elek: false, dm: false, pijlen: false, rea: 1, belek: false, bdm: false };
+  state = { ...this.START };
+  ME = 0.00054858; MP = 1.007276; MN = 1.008665; C2 = 931.5;
+  KP = '#c8443a'; KN = '#7b8794'; KE = '#1f6fa8'; KG = '#28823c'; KL = '#8a4b12';
+  // atoommassa's in u (IAEA LiveChart, AME2020)
+  NUC = [['H', 1, 2, 2.014102], ['H', 1, 3, 3.016049], ['He', 2, 4, 4.002603], ['Li', 3, 7, 7.016003], ['C', 6, 12, 12], ['O', 8, 16, 15.994915], ['Ca', 20, 40, 39.962591], ['Fe', 26, 56, 55.934936], ['Kr', 36, 90, 89.919528], ['Ba', 56, 143, 142.920625], ['Pb', 82, 208, 207.976652], ['U', 92, 235, 235.043928]];
+  EB = [[1,-0.000],[2,1.112],[3,2.827],[4,7.074],[6,5.332],[7,5.606],[9,6.463],[10,6.498],[11,6.928],[12,7.680],[13,7.470],[14,7.520],[15,7.699],[16,7.976],[17,7.751],[18,7.767],[19,7.779],[20,8.032],[21,7.972],[22,8.080],[23,8.111],[24,8.261],[25,8.224],[26,8.334],[27,8.332],[28,8.448],[29,8.449],[30,8.521],[31,8.481],[32,8.493],[33,8.514],[34,8.583],[35,8.538],[36,8.575],[37,8.570],[38,8.614],[39,8.563],[40,8.595],[41,8.576],[42,8.617],[43,8.601],[44,8.658],[45,8.631],[46,8.669],[47,8.665],[48,8.723],[49,8.711],[50,8.756],[51,8.742],[52,8.776],[53,8.760],[54,8.778],[55,8.765],[56,8.790],[57,8.770],[58,8.792],[59,8.768],[60,8.781],[61,8.765],[62,8.795],[63,8.763],[64,8.777],[65,8.757],[66,8.760],[67,8.737],[68,8.756],[69,8.725],[70,8.730],[71,8.718],[72,8.732],[73,8.705],[74,8.725],[75,8.701],[76,8.711],[77,8.696],[78,8.718],[79,8.696],[80,8.711],[81,8.696],[82,8.711],[83,8.696],[84,8.717],[85,8.699],[86,8.712],[87,8.711],[88,8.733],[89,8.714],[90,8.710],[91,8.693],[92,8.693],[93,8.672],[94,8.667],[95,8.649],[96,8.654],[97,8.635],[98,8.635],[99,8.614],[100,8.619],[101,8.601],[102,8.607],[103,8.584],[104,8.587],[105,8.573],[106,8.580],[107,8.561],[108,8.567],[109,8.548],[110,8.551],[111,8.537],[112,8.545],[113,8.527],[114,8.532],[115,8.517],[116,8.523],[117,8.510],[118,8.517],[119,8.499],[120,8.504],[121,8.485],[122,8.488],[123,8.472],[124,8.473],[125,8.458],[126,8.463],[127,8.446],[128,8.449],[129,8.436],[130,8.438],[131,8.424],[132,8.428],[133,8.413],[134,8.414],[135,8.401],[136,8.403],[137,8.392],[138,8.393],[139,8.378],[140,8.376],[141,8.355],[142,8.347],[143,8.330],[144,8.327],[145,8.309],[146,8.304],[147,8.284],[148,8.280],[149,8.263],[150,8.262],[151,8.244],[152,8.244],[153,8.229],[154,8.227],[155,8.217],[156,8.215],[157,8.204],[158,8.202],[159,8.189],[160,8.184],[161,8.174],[162,8.173],[163,8.162],[164,8.159],[165,8.147],[166,8.142],[167,8.132],[168,8.130],[169,8.117],[170,8.112],[171,8.102],[172,8.097],[173,8.087],[174,8.084],[175,8.071],[176,8.064],[177,8.053],[178,8.049],[179,8.039],[180,8.035],[181,8.023],[182,8.018],[183,8.008],[184,8.005],[185,7.993],[186,7.989],[187,7.978],[188,7.974],[189,7.963],[190,7.962],[191,7.951],[192,7.949],[193,7.938],[194,7.936],[195,7.927],[196,7.927],[197,7.916],[198,7.914],[199,7.907],[200,7.906],[201,7.898],[202,7.897],[203,7.887],[204,7.886],[205,7.878],[206,7.875],[207,7.870],[208,7.867],[209,7.849],[210,7.836],[211,7.820],[212,7.810],[213,7.794],[214,7.785],[215,7.768],[216,7.759],[217,7.745],[218,7.739],[219,7.724],[220,7.717],[221,7.703],[222,7.697],[223,7.685],[224,7.680],[225,7.668],[226,7.662],[227,7.651],[228,7.645],[229,7.635],[230,7.631],[231,7.620],[232,7.615],[233,7.605],[234,7.601],[235,7.591],[236,7.586],[237,7.576],[238,7.570],[239,7.561],[240,7.556]];
+  M = { n: [0, 1, 1.008665], H1: [1, 1, 1.007825], H2: [1, 2, 2.014102], H3: [1, 3, 3.016049], He4: [2, 4, 4.002603], Li7: [3, 7, 7.016003], Be7: [4, 7, 7.016929], C14: [6, 14, 14.003242], N14: [7, 14, 14.003074], O17: [8, 17, 16.999132], Ne22: [10, 22, 21.991385], Na22: [11, 22, 21.994438], K40: [19, 40, 39.963998], Ca40: [20, 40, 39.962591], Kr90: [36, 90, 89.919528], Ba143: [56, 143, 142.920625], Rn222: [86, 222, 222.017576], Ra226: [88, 226, 226.025408], U235: [92, 235, 235.043928] };
+  REA = [
+    { n: '\u03B1-verval', l: ['Ra226'], r: ['Rn222', 'He4'], u: 'De atoommassa van helium bevat 2 elektronen. Links en rechts trek je er 88 af: ze vallen weg.' },
+    { n: '\u03B2^{\u2212}-verval', l: ['C14'], r: ['N14', 'e-', 'nu~'], u: 'Rechts trek je één elektron meer af dan links, maar er is ook één elektron uitgezonden. Samen vallen ze weg.' },
+    { n: '\u03B2^{+}-verval', l: ['Na22'], r: ['Ne22', 'e+', 'nu'], u: 'Rechts trek je één elektron minder af dan links. Er is ook een positron uitgezonden, met dezelfde massa. Er blijven 2 elektronmassa\u2019s over: 1,022 MeV.' },
+    { n: 'e-vangst', l: ['Be7', 'e-'], r: ['Li7', 'nu'], u: 'Het gevangen elektron zat al in de atoommassa van Be-7. Tel je het nog eens mee, dan reken je het dubbel.' },
+    { n: '\u03B2^{+} van Ca-40?', l: ['Ca40'], r: ['K40', 'e+', 'nu'], u: 'Q is negatief: dit verval gebeurt niet spontaan. Ca-40 is stabiel.' },
+    { n: 'Kernsplijting', l: ['U235', 'n'], r: ['Ba143', 'Kr90', '3n'], u: 'Links en rechts staan 92 protonen in kernen. De elektronen vallen weg.' },
+    { n: 'Kernfusie', l: ['H2', 'H3'], r: ['He4', 'n'], u: 'Links en rechts staan 2 protonen. De elektronen vallen weg.' },
+    { n: '\u03B1 op N-14', l: ['N14', 'He4'], r: ['O17', 'H1'], u: 'Voor het losse proton gebruiken we de atoommassa van H-1. Zo telt ook zijn elektron mee en vallen de elektronen weg. Q is negatief: de \u03B1-deeltjes moeten die energie meebrengen.' },
+  ];
+
+  naam(k) { if (k === 'e-') return 'e^{\u2212}'; if (k === 'e+') return 'e^{+}'; if (k === 'nu') return '\u03BD_{e}'; if (k === 'nu~') return 'anti-\u03BD_{e}'; if (k === 'n') return 'n'; if (k === '3n') return '3 n'; const m = /([A-Za-z]+)(\d+)/.exec(k); return '^{' + m[2] + '}' + m[1]; }
+  // deeltje: Z, A, massa uit de tabel; lep = 1 voor een los elektron of positron
+  dl(k) { if (k === 'e-' || k === 'e+') return { k, Z: 0, A: 0, m: this.ME, lep: 1 }; if (k === 'nu' || k === 'nu~') return { k, Z: 0, A: 0, m: 0, nu: 1 }; if (k === '3n') return { k, Z: 0, A: 3, m: 3 * this.M.n[2] }; const q = this.M[k]; return { k, Z: q[0], A: q[1], m: q[2] }; }
+  // dTab: alle massa's gewoon overgenomen uit de tabel; dKern: met kernmassa's
+  bal(i) { const R = this.REA[i], L = R.l.map(k => this.dl(k)), P = R.r.map(k => this.dl(k)), s = (a, f) => a.reduce((t, q) => t + f(q), 0), dTab = s(L, q => q.m) - s(P, q => q.m), zl = s(L, q => q.Z), zr = s(P, q => q.Z); return { R, L, P, dTab, zl, zr, dKern: dTab - (zl - zr) * this.ME }; }
+  bind() { const q = this.NUC[this.state.nuc], [s, Z, A, M] = q, N = A - Z, los = Z * this.MP + N * this.MN, kern = M - Z * this.ME, d = los - (this.state.elek ? kern : M); return { s, Z, A, N, M, los, kern, d, E: d * this.C2, goed: this.state.elek }; }
+
+  // grafiek onderaan
+  gx(A) { return 78 + A * 3.18; } gy(E) { return 516 - E * 22.4; }
+  neer(p) { if (this.state.tab !== 'bind' || p[1] < 290) return false; this.beweeg(p); return true; }
+  beweeg(p) { let b = 0, bd = 1e9; this.NUC.forEach((q, i) => { const E = this.EB[q[2] - 1][1], d = Math.hypot(this.gx(q[2]) - p[0], (this.gy(E) - p[1]) * 0.5); if (d < bd) { bd = d; b = i; } }); if (b !== this.state.nuc) this.setState({ nuc: b }); }
+  pijltoets(d) { const s = d[0] || -d[1]; if (this.state.tab === 'bind') this.setState({ nuc: Math.max(0, Math.min(this.NUC.length - 1, this.state.nuc + s)) }); else this.setState({ rea: Math.max(0, Math.min(this.REA.length - 1, this.state.rea + s)) }); return true; }
+
+  bol(ctx, x, y, r, k) { ctx.fillStyle = k; ctx.strokeStyle = 'rgba(29,42,58,.55)'; ctx.lineWidth = Math.min(1, r / 6); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); }
+  // kern met protonen en neutronen door elkaar, in een zonnebloempatroon
+  kern(ctx, x, y, Z, A, r, los) { let p = 0; const g = los ? 1.95 : 1.02; for (let i = 0; i < A; i++) { const wil = Math.round((i + 1) * Z / A), is = wil > p; if (is) p++; const R = A === 1 ? 0 : g * r * Math.sqrt(i + 0.5) * 1.02, h = i * 2.39996 + (A === 2 ? 1 : 0); this.bol(ctx, x + R * Math.cos(h), y + R * Math.sin(h), r, is ? this.KP : this.KN); } return g * r * Math.sqrt(A) + r; }
+  wolk(ctx, x, y, Z, R0, R1) { const S = [2, 8, 18, 32, 32]; let rest = Z, ns = 0; const sch = []; for (const c of S) { if (rest <= 0) break; sch.push(Math.min(c, rest)); rest -= c; } ns = sch.length; sch.forEach((n, i) => { const R = ns === 1 ? (R0 + R1) / 2 : R0 + (R1 - R0) * i / (ns - 1); ctx.strokeStyle = 'rgba(31,111,168,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke(); for (let j = 0; j < n; j++) { const h = 6.2832 * j / n + i * 0.6; ctx.fillStyle = this.KE; ctx.beginPath(); ctx.arc(x + R * Math.cos(h), y + R * Math.sin(h), Z > 40 ? 2.3 : 3.6, 0, 7); ctx.fill(); } }); }
+
+  draw() { const ctx = this.blad(); if (!ctx) return; if (this.state.tab === 'bind') this.tekenBind(ctx); else this.tekenBal(ctx); }
+  tekenBind(ctx) {
+    const st = this.state, b = this.bind(), r = Math.min(13, 58 / Math.sqrt(b.A)), rl = Math.min(11, 47 / Math.sqrt(b.A)), y = 118;
+    this.tekst(ctx, 'losse nucleonen', 175, 18, { px: 16 }); this.kern(ctx, 175, y, b.Z, b.A, rl, true);
+    this.tekst(ctx, b.Z + '\u00B7m_{p} + ' + b.N + '\u00B7m_{n} = ' + this.fmt(b.los, 6) + ' u', 175, 236, { px: 16, mono: 1, w: 500 });
+    this.pijl(ctx, 335, y, 520, y, this.INK, 3); if (!this.klein()) this.tekst(ctx, 'vorming van de kern', 427, y - 20, { px: 15, w: 500 });
+    if (st.dm) { ctx.strokeStyle = this.KG; ctx.lineWidth = 2.6; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const x = 392 + i * 1.2, yy = y + 26 + i * 0.35 + 6 * Math.sin(i * 0.62); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); } ctx.stroke(); this.tekst(ctx, b.goed ? 'E_{b} = ' + this.fmt(b.E, b.A > 20 ? 1 : 2) + ' MeV' : this.klein() ? 'let op e^{\u2212}' : 'elektronen nog meegeteld', 427, y + 72, { px: 16, k: b.goed ? this.KG : '#a5342b', mono: b.goed }); }
+    this.tekst(ctx, st.elek ? 'kern' : 'heel atoom' + (this.klein() ? '' : ' (uit de tabel)'), 690, 18, { px: 16 }); if (!st.elek) this.wolk(ctx, 690, y, b.Z, r * Math.sqrt(b.A) * 1.05 + r + 8, 92); this.kern(ctx, 690, y, b.Z, b.A, r);
+    this.tekst(ctx, st.elek ? 'M \u2212 ' + b.Z + '\u00B7m_{e} = ' + this.fmt(b.kern, 6) + ' u' : 'M = ' + this.fmt(b.M, 6) + ' u', 690, 236, { px: 16, mono: 1, w: 500 });
+    // grafiek van de specifieke bindingsenergie
+    this.lijn(ctx, [[20, 262], [860, 262]], '#cfc6b3', 1);
+    const gx = (a) => this.gx(a), gy = (e) => this.gy(e);
+    for (const e of [0, 2, 4, 6, 8]) { if (e) this.lijn(ctx, [[gx(0), gy(e)], [gx(245), gy(e)]], '#e9e2d2', 1); this.tekst(ctx, String(e), gx(0) - 10, gy(e), { px: 14, al: 'r', mono: 1, w: 400, k: this.MUT }); }
+    for (const a of [50, 100, 150, 200]) { this.lijn(ctx, [[gx(a), gy(0)], [gx(a), gy(0) + 5]], this.INK, 1.4); this.tekst(ctx, String(a), gx(a), gy(0) + 18, { px: 14, mono: 1, w: 400, k: this.MUT }); }
+    this.pijl(ctx, gx(0), gy(0), gx(0), 284, this.INK, 1.8); this.pijl(ctx, gx(0), gy(0), gx(248), gy(0), this.INK, 1.8); this.tekst(ctx, 'E_{sb} (MeV)', gx(0) + 12, 286, { al: 'l', px: 16 }); this.tekst(ctx, 'A', gx(248) - 4, gy(0) + 20, { px: 16 });
+    this.lijn(ctx, this.EB.map(q => [gx(q[0]), gy(q[1])]), this.KL, 2.6);
+    this.NUC.forEach((q, i) => { const E = this.EB[q[2] - 1][1]; ctx.fillStyle = '#fffdf7'; ctx.strokeStyle = this.KL; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gx(q[2]), gy(E), 5, 0, 7); ctx.fill(); ctx.stroke(); });
+    if (st.pijlen) { this.pijl(ctx, gx(24), gy(3.4), gx(47), gy(6.6), this.KG, 3.4); this.tekst(ctx, 'kernfusie', gx(42), gy(4.4), { px: 16, k: this.KG, al: 'l' }); this.pijl(ctx, gx(228), gy(6), gx(140), gy(6.9), this.KG, 3.4); this.tekst(ctx, 'kernsplijting', gx(188), gy(5.2), { px: 16, k: this.KG }); }
+    const Eg = this.EB[b.A - 1][1], X = gx(b.A), Y = gy(Eg); ctx.fillStyle = this.KL; ctx.strokeStyle = this.INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 8.5, 0, 7); ctx.fill(); ctx.stroke();
+    this.tekst(ctx, '^{' + b.A + '}' + b.s, X + (b.A < 20 ? 40 : 0), Y + (b.A < 20 ? 34 : -24), { px: 18, al: b.A < 20 ? 'l' : 'c' });
+  }
+  tekenBal(ctx) {
+    const st = this.state, B = this.bal(st.rea), kol = (P, x0, x1, kop) => {
+      this.tekst(ctx, kop, (x0 + x1) / 2, 20, { px: 16 }); const n = P.length, h = Math.min(128, 366 / n), y0 = 40 + (366 - n * h) / 2;
+      P.forEach((q, i) => { const y = y0 + h * (i + 0.5), x = x0 + 66, R = h * 0.46;
+        if (q.lep) { this.bol(ctx, x, y, 9, q.k === 'e-' ? this.KE : '#d68c14'); }
+        else if (q.nu) { ctx.strokeStyle = this.MUT; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+        else if (q.k === '3n') { for (const d of [-20, 0, 20]) this.bol(ctx, x + d, y, 9, this.KN); }
+        else { const kr = Math.min(9, (q.Z > 18 ? 0.46 : 0.42) * R / Math.sqrt(q.A)); if (q.Z && !st.belek) this.wolk(ctx, x, y, q.Z, kr * Math.sqrt(q.A) + kr + 5, R); this.kern(ctx, x, y, q.Z, q.A, Math.max(kr, 1.8)); }
+        const X = x0 + 136, twee = q.Z && st.belek; this.tekst(ctx, this.naam(q.k), X, y - (this.klein() ? (twee ? 36 : 18) : twee ? 26 : 12), { px: 20, al: 'l', w: 700 });
+        this.tekst(ctx, q.nu ? 'massa \u2248 0' : this.fmt(q.m, q.lep ? 8 : 6) + ' u', X, y + (twee ? 0 : this.klein() ? 18 : 14), { px: 16, al: 'l', mono: 1, w: 500 });
+        if (twee) this.tekst(ctx, '\u2212 ' + q.Z + '\u00B7m_{e}', X, y + (this.klein() ? 32 : 24), { px: 16, al: 'l', mono: 1, k: this.KE });
+        if (i < n - 1) this.tekst(ctx, '+', x, y + h / 2, { px: 20, k: this.MUT });
+      }); };
+    kol(B.L, 20, 380, 'voor de reactie'); kol(B.P, 490, 860, 'na de reactie'); this.pijl(ctx, 400, 223, 472, 223, this.INK, 4);
+    this.lijn(ctx, [[20, 418], [860, 418]], '#cfc6b3', 1);
+    const d = st.belek ? B.dKern : B.dTab, fout = Math.abs(B.dTab - B.dKern) > 1e-7, y = 444;
+    if (st.belek) { const lepL = B.L.some(q => q.lep), lepR = B.P.find(q => q.lep); this.tekst(ctx, (this.klein() ? 'elektronen: links ' : 'elektronen in de atoommassa\u2019s:  links ') + B.zl + ', rechts ' + B.zr + (lepR ? (this.klein() ? ', uit: 1 ' : '  |  uitgezonden: 1 ') + (lepR.k === 'e+' ? 'positron' : 'elektron') : lepL ? (this.klein() ? ', gevangen: 1' : '  |  gevangen: 1 elektron') : ''), 440, y, { px: 16, k: this.KE }); }
+    else this.tekst(ctx, this.klein() ? 'atoommassa\u2019s: elektronen nog meegeteld' : 'massa\u2019s uit de tabel: elk atoom telt zijn elektronen nog mee', 440, y, { px: 16, k: this.MUT });
+    if (st.bdm) {
+      this.tekst(ctx, '\u0394m = m_{voor} \u2212 m_{na} = ' + this.fmt(d, 6) + ' u', 440, this.klein() ? 484 : 480, { px: 20, mono: 1 });
+      const Q = d * this.C2, mis = fout && !st.belek; this.tekst(ctx, mis ? 'Q = ' + this.fmt(Q, 2) + ' MeV klopt niet' + (this.klein() ? '' : ': trek eerst de elektronen af') : 'Q = \u0394m\u00B7c^{2} = ' + this.fmt(Q, 2) + ' MeV: ' + (Q > 0 ? 'er komt energie vrij' : 'er is energie nodig'), 440, this.klein() ? 532 : 520, { px: 20, k: mis ? '#a5342b' : Q > 0 ? this.KG : '#a5342b' });
+    } else this.tekst(ctx, 'Bereken eerst zelf \u0394m en Q.' + (this.klein() ? '' : ' Toon daarna het resultaat.'), 440, 500, { px: 17, w: 500, k: this.MUT });
+  }
+
+  renderVals() {
+    const st = this.state, bind = st.tab === 'bind', b = this.bind(), B = this.bal(st.rea); let kaarten;
+    if (bind) {
+      const rij = [['Protonen Z en neutronen N', b.Z + ' en ' + b.N], ['Atoommassa M', this.fmt(b.M, 6) + ' u'], ['Elektronen Z\u00B7m_{e}', this.fmt(b.Z * this.ME, 6) + ' u', this.KE], ['Kernmassa m_{kern}', st.elek ? this.fmt(b.kern, 6) + ' u' : '?'], ['Losse nucleonen', this.fmt(b.los, 6) + ' u']];
+      if (st.dm) rij.push(['Massadefect \u0394m', this.fmt(b.d, 6) + ' u' + (b.goed ? '' : ' (fout)'), b.goed ? undefined : '#a5342b'], ['E_{b} = \u0394m\u00B7c^{2}', this.fmt(b.E, 2) + ' MeV', b.goed ? this.KG : '#a5342b'], ['E_{sb} = E_{b}/A', this.fmt(b.E / b.A, 3) + ' MeV', b.goed ? this.KG : '#a5342b']);
+      kaarten = [
+        { kop: [{ t: 'Kies een kern' }], items: [this.keuze(this.NUC.map((q, i) => this.knop('^{' + q[2] + '}' + q[0], i === st.nuc, () => this.setState({ nuc: i }))), 4)] },
+        { kop: [], items: [this.sectie('Weergave'), this.keuze([this.laag('Elektronen aftrekken', 'elek'), this.laag('Massadefect en E_{b}', 'dm'), this.laag('Fusie en splijting', 'pijlen')])] },
+        { kop: [{ t: 'Massabalans' }], items: [this.waarden(rij)] },
+        { kop: [], items: [this.uitleg(st.dm && !st.elek ? 'Je vergeleek losse nucleonen met een heel atoom. Daardoor is \u0394m precies ' + b.Z + ' elektronmassa' + (b.Z > 1 ? '\u2019s' : '') + ' te klein: ' + this.fmt(b.Z * this.ME * this.C2, 1) + ' MeV. Trek eerst de elektronen af.' : 'De kern weegt minder dan haar losse nucleonen. Het verschil is als bindingsenergie vrijgekomen. Hoe groter E_{sb}, hoe steviger de kern: het maximum ligt bij ijzer en nikkel. Constanten: m_{p} = 1,007276 u, m_{n} = 1,008665 u, m_{e} = 0,00054858 u, c^{2} = 931,5 MeV/u.')] }];
+    } else {
+      const s = (P) => P.reduce((t, q) => t + q.m, 0), rij = [['Massa voor (tabel)', this.fmt(s(B.L), 6) + ' u'], ['Massa na (tabel)', this.fmt(s(B.P), 6) + ' u']];
+      if (st.belek) rij.push(['Kernmassa voor', this.fmt(s(B.L) - B.zl * this.ME, 6) + ' u', this.KE], ['Kernmassa na', this.fmt(s(B.P) - B.zr * this.ME, 6) + ' u', this.KE]);
+      if (st.bdm) rij.push(['\u0394m', this.fmt(st.belek ? B.dKern : B.dTab, 6) + ' u'], ['Q', this.fmt((st.belek ? B.dKern : B.dTab) * this.C2, 2) + ' MeV']);
+      const fout = Math.abs(B.dTab - B.dKern) > 1e-7;
+      kaarten = [
+        { kop: [{ t: 'Kies een reactie' }], items: [this.keuze(this.REA.map((q, i) => this.knop(q.n, i === st.rea, () => this.setState({ rea: i }))))] },
+        { kop: [], items: [this.sectie('Weergave'), this.keuze([this.laag('Elektronen aftrekken', 'belek'), this.laag('\u0394m en Q', 'bdm')])] },
+        { kop: [{ t: 'Massabalans' }], items: [this.waarden(rij)] },
+        { kop: [], items: [this.uitleg(st.belek ? B.R.u : st.bdm ? (fout ? 'De massa\u2019s uit de tabel zijn gewoon overgenomen, samen met het losse elektron of positron. Dan tel je elektronen verkeerd. Zet \u201CElektronen aftrekken\u201D aan.' : 'Hier klopt het resultaat ook met atoommassa\u2019s. Zet \u201CElektronen aftrekken\u201D aan om te zien waarom.') : 'In de tabel staat de massa van hele atomen, met hun elektronen. Bij een kernreactie heb je kernmassa\u2019s nodig. Moet je hier corrigeren?')] }];
+    }
+    return {
+      stageRef: this.stageRef, kaarten,
+      acties: [this.actie(bind ? 'Volgende kern' : 'Volgende reactie', () => this.setState(bind ? { nuc: (st.nuc + 1) % this.NUC.length } : { rea: (st.rea + 1) % this.REA.length, belek: false, bdm: false }), true), this.actie('Reset', () => this.setState({ ...this.START, tab: st.tab }))],
+      tabs: [this.knop('Bindingsenergie', bind, () => this.setState({ tab: 'bind' }), true), this.knop('Reacties en verval', !bind, () => this.setState({ tab: 'bal' }), true)],
+      legenda: [this.leg(this.KP, 'proton', true, '12px'), this.leg(this.KN, 'neutron', true, '12px'), this.leg(this.KE, 'elektron', bind ? !st.elek : true, '12px')].concat(bind ? [this.leg(this.KL, 'specifieke bindingsenergie E_{sb}'), this.leg(this.KG, 'vrijgekomen energie', st.dm || st.pijlen)] : [this.leg('#d68c14', 'positron', true, '12px')]),
+    };
+  }
+
+  stageRef = React.createRef();
+  W = 880; H = 560; INK = '#1d2a3a'; MUT = '#4f5b69';
+  SANS = "'Atkinson Hyperlegible', sans-serif"; MONO = "'IBM Plex Mono', monospace";
+
+  componentDidMount() {
+    const c = this.stageRef.current; this.setupCanvas();
+    this._acStop = AppletCore.observe(c && c.parentElement, () => { this.setupCanvas(); this.draw(); });
+    const pt = (e) => { const r = c.getBoundingClientRect(), s = Math.min(r.width / this.W, r.height / this.H); return [(e.clientX - r.left - (r.width - this.W * s) / 2) / s, (e.clientY - r.top - (r.height - this.H * s) / 2) / s]; };
+    this._ev = {
+      pointerdown: (e) => { this.sleep = this.neer ? this.neer(pt(e)) : false; if (this.sleep && c.setPointerCapture) c.setPointerCapture(e.pointerId); },
+      pointermove: (e) => { if (this.sleep) this.beweeg(pt(e)); },
+      pointerup: () => { this.sleep = false; }, pointercancel: () => { this.sleep = false; },
+      keydown: (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d && this.pijltoets && this.pijltoets(d)) e.preventDefault(); },
+    };
+    c.style.touchAction = 'pan-y'; if (this.neer) c.style.cursor = 'pointer';
+    for (const k in this._ev) c.addEventListener(k, this._ev[k]);
+    let vorige = performance.now();
+    const lus = (nu) => { const dt = Math.min(0.6, (nu - vorige) / 1000); vorige = nu; if (this.stap && this.stap(dt)) this.draw(); this._raf = requestAnimationFrame(lus); };
+    this._raf = requestAnimationFrame(lus); if (this.begin) this.begin(); this.draw();
+  }
+  componentWillUnmount() { cancelAnimationFrame(this._raf); if (this._acStop) this._acStop(); const c = this.stageRef.current; if (c) for (const k in this._ev) c.removeEventListener(k, this._ev[k]); }
+  componentDidUpdate() { this.draw(); }
+  setupCanvas() { const c = this.stageRef.current; if (c) this.dpr = AppletCore.fitCanvas(c, this.W, this.H); }
+  blad() { const c = this.stageRef.current; if (!c) return null; const ctx = c.getContext('2d'), z = this.dpr || 1; ctx.setTransform(z, 0, 0, z, 0, 0); ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, this.W, this.H); return ctx; }
+
+  // op een smal scherm zijn de letters naar verhouding groter: toon dan kortere labels
+  klein() { const c = this.stageRef.current; return !!c && c.clientWidth < 560; }
+
+  fmt(x, n) { return (Math.abs(x) < 0.5 * Math.pow(10, -n) ? 0 : x).toFixed(n).replace('.', ',').replace('-', '\u2212'); }
+  // wetenschappelijke notatie: 1,23 maal een macht van tien
+  wet(x, n = 2) { if (!x) return '0'; let e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); if (Math.abs(+m.toFixed(n)) >= 10) { m /= 10; e++; } return e === 0 ? this.fmt(m, n) : this.fmt(m, n) + '\u00B710^{' + String(e).replace('-', '\u2212') + '}'; }
+  // opmaak: ^{14}C en m_{e} worden een echt boven- en onderschrift
+  seg(t) { const uit = []; for (const m of String(t).matchAll(/(?:\^\{([^}]*)\})?([^_^]*)(?:_\{([^}]*)\})?/g)) if (m[0]) uit.push({ p: m[1] || '', t: m[2] || '', s: m[3] || '' }); return uit; }
+  tekst(ctx, t, x, y, o = {}) {
+    const px0 = o.px || 15, fam = o.mono ? this.MONO : this.SANS, w = o.w || 600; ctx.font = w + ' ' + px0 + 'px ' + fam;
+    const F = ctx.font, px = parseFloat(/([\d.]+)px/.exec(F)[1]), K = F.replace(/[\d.]+px/, (px * 0.72).toFixed(1) + 'px'), st = this.seg(t), maat = (f, q) => { if (!q) return 0; ctx.font = f; return ctx.measureText(q).width; };
+    let b = 0; for (const q of st) b += maat(K, q.p) + maat(F, q.t) + maat(K, q.s);
+    const al = o.al || 'c'; let cx = al === 'c' ? x - b / 2 : al === 'r' ? x - b : x;
+    // op een klein scherm vergroot applet-core de letters: hou de tekst dan binnen het blad
+    cx = Math.max(6, Math.min(this.W - 6 - b, cx));
+    if (o.bg) { ctx.fillStyle = o.bg === true ? 'rgba(251,248,241,0.9)' : o.bg; ctx.fillRect(cx - 5, y - px * 0.72, b + 10, px * 1.44); }
+    ctx.fillStyle = o.k || this.INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (const q of st) { if (q.p) { ctx.font = K; ctx.fillText(q.p, cx, y - px * 0.36); cx += ctx.measureText(q.p).width; } if (q.t) { ctx.font = F; ctx.fillText(q.t, cx, y + 1); cx += ctx.measureText(q.t).width; } if (q.s) { ctx.font = K; ctx.fillText(q.s, cx, y + px * 0.3); cx += ctx.measureText(q.s).width; } }
+    return b;
+  }
+  pijl(ctx, x0, y0, x1, y1, k, w) {
+    const L = Math.hypot(x1 - x0, y1 - y0); if (L < 2) return; const ux = (x1 - x0) / L, uy = (y1 - y0) / L, h = Math.min(5 + w * 2.4, L * 0.6);
+    ctx.strokeStyle = k; ctx.fillStyle = k; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * h * 0.7, y1 - uy * h * 0.7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * h - uy * h * 0.45, y1 - uy * h + ux * h * 0.45); ctx.lineTo(x1 - ux * h + uy * h * 0.45, y1 - uy * h - ux * h * 0.45); ctx.closePath(); ctx.fill();
+  }
+  lijn(ctx, p, k, w, d) { ctx.strokeStyle = k; ctx.lineWidth = w; ctx.setLineDash(d || []); ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.setLineDash([]); }
+
+  // bouwstenen voor het zijpaneel
+  knop(t, aan, f, inkt) { const k = inkt ? 'var(--ink)' : 'var(--accent)'; return { n: this.seg(t), p: aan ? 'true' : 'false', f, s: 'font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px;border-radius:4px;cursor:pointer;border:1px solid ' + (aan ? k : 'var(--rule)') + ';background:' + (aan ? k : '#fff') + ';color:' + (aan ? '#fff' : 'var(--muted)') }; }
+  item(o) { return { sec: [], knoppen: [], sliders: [], rijen: [], help: [], ...o }; }
+  keuze(knoppen, kol = 2) { return this.item({ knoppen: [{ s: 'display:grid;grid-template-columns:repeat(' + kol + ',1fr);gap:8px', k: knoppen }] }); }
+  schuif(n, v, val, min, max, step, f) { return this.item({ sliders: [{ n: this.seg(n), a: n.replace(/[_^{}]/g, ''), v: this.seg(v), i: val, min, max, step, f: (e) => f(+e.target.value) }] }); }
+  waarden(r) { return this.item({ rijen: r.map(q => ({ n: this.seg(q[0]), v: this.seg(q[1]), k: q[2] || 'var(--ink)' })) }); }
+  uitleg(t) { return this.item({ help: [{ q: this.seg(t) }] }); }
+  sectie(t) { return this.item({ sec: [{ t }] }); }
+  laag(t, k) { return this.knop(t, this.state[k], () => this.setState({ [k]: !this.state[k] })); }
+  leg(k, t, aan = true, h = '4px') { return { k, t: this.seg(t + (aan ? '' : ' (uit)')), o: aan ? 1 : 0.35, h }; }
+  actie(n, f, hoofd) { return { n, f, c: hoofd ? 'btn-accent' : 'btn-secondary' }; }
+}
+</script>
+</body>
+</html>

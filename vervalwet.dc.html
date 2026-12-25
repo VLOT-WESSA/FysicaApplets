@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vervalwet, activiteit en ouderdom · Natuurkunde simulaties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#963e35" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6v36h36"/><path d="M6 10c5 17 13 26 34 28" stroke="#c86459"/><path d="M8 17l17 22" stroke-width="1.8" stroke-dasharray="3 4"/><circle cx="14" cy="25" r="3" fill="#963e35"/><circle cx="35" cy="15" r="8" fill="#fed2cc"/><path d="M35 10.500v4.500l3 2" stroke-width="2"/></svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icons/vervalwet.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:28}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  sub,sup{font-size:.76em;line-height:0;vertical-align:baseline;position:relative}
+  sub{top:.28em} sup{top:-.42em}
+
+  @media (max-width:760px){
+    /* mobile-stack */
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Vervalwet, activiteit en ouderdom</h1>
+  </div>
+
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="flex:1;min-height:0;background:#fbf8f1;border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" tabindex="0" role="img" aria-label="Een staal met radioactieve kernen naast een grafiek van het verval. Verplaats het tijdstip met de muis of de pijltjestoetsen." style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px"></canvas>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 14px;display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--muted)">
+        <sc-for list="{{ legenda }}" as="l" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:{{ l.h }};background:{{ l.k }};display:inline-block;border-radius:2px;opacity:{{ l.o }}"></span><span><sc-for list="{{ l.t }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></div></sc-for>
+      </div>
+    </div>
+
+    <div style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="action-row"><sc-for list="{{ acties }}" as="b" hint-placeholder-count="2"><button class="{{ b.c }}" onClick="{{ b.f }}" style="font-family:inherit;font-size:14px">{{ b.n }}</button></sc-for></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none"><sc-for list="{{ tabs }}" as="b" hint-placeholder-count="2"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}"><span><sc-for list="{{ b.n }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></button></sc-for></div>
+      <sc-for list="{{ kaarten }}" as="k" hint-placeholder-count="3"><div class="panel-card" style="flex:none">
+        <sc-for list="{{ k.kop }}" as="t" hint-placeholder-count="1"><div class="card-head">{{ t.t }}</div></sc-for>
+        <sc-for list="{{ k.items }}" as="i" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:7px">
+          <sc-for list="{{ i.sec }}" as="t" hint-placeholder-count="0"><div class="sec-title">{{ t.t }}</div></sc-for>
+          <sc-for list="{{ i.sliders }}" as="r" hint-placeholder-count="1"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:500"><span><sc-for list="{{ r.n }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></span><span style="font-family:var(--font-mono);font-size:14px;white-space:nowrap"><span><sc-for list="{{ r.v }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></span></div>
+          <input type="range" aria-label="{{ r.a }}" min="{{ r.min }}" max="{{ r.max }}" step="{{ r.step }}" value="{{ r.i }}" onInput="{{ r.f }}" style="width:100%"></sc-for>
+          <sc-for list="{{ i.knoppen }}" as="g" hint-placeholder-count="1"><div style="{{ g.s }}"><sc-for list="{{ g.k }}" as="b" hint-placeholder-count="4"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}"><span><sc-for list="{{ b.n }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></button></sc-for></div></sc-for>
+          <sc-for list="{{ i.rijen }}" as="r" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:13px;color:var(--muted)"><span><sc-for list="{{ r.n }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></span><span style="font-family:var(--font-mono);font-size:14px;font-weight:500;white-space:nowrap;color:{{ r.k }}"><span><sc-for list="{{ r.v }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></span></div></sc-for>
+          <sc-for list="{{ i.help }}" as="h" hint-placeholder-count="0"><div class="help"><span><sc-for list="{{ h.q }}" as="q" hint-placeholder-count="1"><sup>{{ q.p }}</sup>{{ q.t }}<sub>{{ q.s }}</sub></sc-for></span></div></sc-for>
+        </div></sc-for>
+      </div></sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
+class Component extends DCLogic {
+  START = { tab: 'verval', nuc: 0, x: 0, loopt: false, m0: 10, graf: 'N', wet: false, halv: false, raak: false, mc: 5, uur: 4, gok: 10000, meting: null, controle: false, lijnA: false };
+  state = { ...this.START, proef: 0, mon: 0 };
+  KK = '#c8443a'; KD = '#b9c0c8'; KW = '#1f6fa8'; KR = '#8a4b12'; KH = '#4f5b69'; KM = '#28823c';
+  JAAR = 365.25 * 86400; TC = 5730; AG = 0.23;
+  // symbool, A, halveringstijd in de eigen eenheid, eenheid, seconden per eenheid, massa-eenheid, factor naar kg, gebruik
+  NUC = [['C', 14, 5730, 'jaar', 365.25 * 86400, '\u00B5g', 1e-9, 'ouderdomsbepaling'], ['I', 131, 8.0, 'dagen', 86400, 'ng', 1e-12, 'behandeling van de schildklier'], ['Tc', '99m', 6.0, 'uur', 3600, 'pg', 1e-15, 'medische beeldvorming'], ['Cs', 137, 30, 'jaar', 365.25 * 86400, 'ng', 1e-12, 'fall-out van kernproeven en Tsjernobyl'], ['Ra', 226, 1600, 'jaar', 365.25 * 86400, '\u00B5g', 1e-9, 'vroeger in lichtgevende wijzerplaten'], ['P', 30, 2.5, 'min', 60, 'pg', 1e-15, 'eerste kunstmatige radionuclide']];
+  MON = [['Houten balk', 400, 3500], ['Linnen doek', 1200, 6000], ['Bot', 4000, 18000], ['Houtskool', 12000, 35000]];
+
+  begin() { this.nieuweProef(); this.nieuwMonster(0); }
+  nieuweProef() { this.leef = Array.from({ length: 400 }, () => -Math.log2(1 - Math.random())); this.setState({ x: 0, loopt: false, proef: this.state.proef + 1 }); }
+  nieuwMonster(i) { const q = this.MON[i]; this.oud = Math.round((q[1] + Math.random() * (q[2] - q[1])) / 10) * 10; this.setState({ mon: i, meting: null, controle: false }); }
+  stap(dt) { const st = this.state; if (st.tab === 'verval' && st.loopt) { this.xl = Math.min(6, (this.xl ?? st.x) + dt * 0.35); this.wacht = (this.wacht || 0) + dt; if (this.wacht > 0.15 || this.xl >= 6) { this.wacht = 0; this.setState({ x: this.xl, loopt: this.xl < 6 }); } return true; } this.xl = null; if (this.tel > 0) { this.tel = Math.max(0, this.tel - dt); return true; } return false; }
+  // toevalsgetal volgens de poissonverdeling (benaderd met de normale verdeling bij grote aantallen)
+  poisson(m) { if (m < 40) { const L = Math.exp(-m); let k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; } const u = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random()); return Math.max(0, Math.round(m + Math.sqrt(m) * u)); }
+  meet() { const st = this.state, s = st.uur * 3600, n = this.poisson(this.AG * Math.pow(2, -this.oud / this.TC) * st.mc * s); this.tel = 0.8; this.setState({ meting: { n, s, m: st.mc, Ag: n / s / st.mc }, controle: false }); }
+  // tijdens het afspelen loopt de tekening voor op het paneel
+  nu() { return this.state.loopt && this.xl != null ? this.xl : this.state.x; }
+  over() { const x = this.nu(); return this.leef ? this.leef.filter(l => l > x).length : 400; }
+  si(x, e) { const P = [['G', 1e9], ['M', 1e6], ['k', 1e3], ['', 1], ['m', 1e-3]]; for (const [p, f] of P) if (x >= f) return this.fmt(x / f, x / f >= 100 ? 0 : x / f >= 10 ? 1 : 2) + ' ' + p + e; return this.wet(x) + ' ' + e; }
+
+  gx(x) { return 430 + x * 66; } gy(y) { return 470 - y * 380; }
+  ax(j) { return 430 + j * 396 / 40000; } ay(A) { return 470 - A * 380 / 0.25; }
+  neer(p) { if (p[0] < 415) return false; this.beweeg(p); return true; }
+  beweeg(p) { if (this.state.tab === 'verval') this.setState({ x: Math.max(0, Math.min(6, Math.round((p[0] - 430) / 66 * 50) / 50)), loopt: false }); else this.setState({ gok: Math.max(0, Math.min(40000, Math.round((p[0] - 430) / 396 * 400) * 100)), controle: false }); }
+  pijltoets(d) { if (!d[0]) return false; if (this.state.tab === 'verval') this.setState({ x: Math.max(0, Math.min(6, this.state.x + d[0] * 0.05)), loopt: false }); else this.setState({ gok: Math.max(0, Math.min(40000, this.state.gok + d[0] * 100)), controle: false }); return true; }
+
+  draw() { const ctx = this.blad(); if (!ctx) return; if (this.state.tab === 'verval') this.tekenVerval(ctx); else this.tekenDatering(ctx); }
+  assen(ctx, ty, tx) { this.pijl(ctx, 430, 470, 430, 62, this.INK, 1.8); this.pijl(ctx, 430, 470, 856, 470, this.INK, 1.8); this.tekst(ctx, ty, 440, 50, { px: 16, al: 'l' }); this.tekst(ctx, tx, 850, 524, { px: 16, al: 'r' }); }
+  tekenVerval(ctx) {
+    const st = { ...this.state, x: this.nu() }, q = this.NUC[st.nuc], n = this.over(), T = q[2], isN = st.graf === 'N', S = isN ? 'N' : 'A';
+    this.tekst(ctx, '400 kernen van ^{' + q[1] + '}' + q[0], 200, 34, { px: 18 });
+    for (let i = 0; i < 400; i++) { const x = 38 + (i % 20) * 17, y = 74 + Math.floor(i / 20) * 19, leeft = !this.leef || this.leef[i] > st.x; if (leeft) { ctx.fillStyle = this.KK; ctx.beginPath(); ctx.arc(x, y, 6.6, 0, 7); ctx.fill(); } else { ctx.strokeStyle = this.KD; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, 5.6, 0, 7); ctx.stroke(); } }
+    this.tekst(ctx, n + ' over, ' + (400 - n) + ' vervallen', 200, 482, { px: 17, mono: 1 }); this.tekst(ctx, 't = ' + this.fmt(st.x * T, T >= 1000 ? 0 : T >= 10 ? 1 : 2) + ' ' + q[3], 200, 514, { px: 17, mono: 1 });
+    const gx = (x) => this.gx(x), gy = (y) => this.gy(y);
+    for (const [y, t] of [[1, S + '_{0}'], [0.5, S + '_{0}/2'], [0.25, S + '_{0}/4'], [0.125, S + '_{0}/8']]) { this.lijn(ctx, [[gx(0), gy(y)], [gx(6.2), gy(y)]], '#e9e2d2', 1); this.klein() ? this.tekst(ctx, t, gx(6.2), gy(y) - 18, { px: 15, al: 'r', w: 500 }) : this.tekst(ctx, t, gx(0) - 8, gy(y), { px: 15, al: 'r', w: 500 }); }
+    if (st.halv) for (const k of [1, 2, 3]) { const y = Math.pow(2, -k); this.lijn(ctx, [[gx(0), gy(y)], [gx(k), gy(y)], [gx(k), gy(0)]], this.KH, 1.6, [6, 5]); }
+    for (let k = 1; k <= 6; k++) { this.lijn(ctx, [[gx(k), gy(0)], [gx(k), gy(0) + 6]], this.INK, 1.4); if (!this.klein() || k % 2 === 0) this.tekst(ctx, (k > 1 ? k : '') + 'T_{1/2}', gx(k), gy(0) + 20, { px: 14, w: 500 }); }
+    this.assen(ctx, isN ? 'aantal kernen N' : 'activiteit A', 'tijd t');
+    if (st.wet) { const p = []; for (let x = 0; x <= 6.001; x += 0.05) p.push([gx(x), gy(Math.pow(2, -x))]); this.lijn(ctx, p, this.KW, 3, [9, 5]); }
+    // getelde kernen: de trap volgt het toeval van de 400 kernen links
+    if (this.leef && isN) { const L = [...this.leef].filter(l => l <= st.x).sort((a, b) => a - b), p = [[gx(0), gy(1)]]; L.forEach((l, i) => { p.push([gx(l), gy(1 - i / 400)], [gx(l), gy(1 - (i + 1) / 400)]); }); p.push([gx(st.x), gy(n / 400)]); this.lijn(ctx, p, this.KK, 3); }
+    // gemeten activiteit: aantal vervallen kernen per vak van een kwart halveringstijd
+    if (this.leef && !isN) { for (let k = 0; (k + 1) * 0.25 <= st.x + 1e-9; k++) { const c = this.leef.filter(l => l > k * 0.25 && l <= (k + 1) * 0.25).length, y = c / 0.25 / 400 / Math.LN2; ctx.fillStyle = 'rgba(200,68,58,.35)'; ctx.strokeStyle = this.KK; ctx.lineWidth = 1.4; const h = Math.min(y, 1.06) * 380; ctx.fillRect(gx(k * 0.25), gy(0) - h, 16.5, h); ctx.strokeRect(gx(k * 0.25), gy(0) - h, 16.5, h); } }
+    const y = Math.pow(2, -st.x), X = gx(st.x), Y = gy(y);
+    if (st.raak && isN) { const rc = -Math.LN2 * y, x0 = Math.max(0, st.x - 1), x1 = Math.min(6.2, st.x + Math.min(1.44, 1.2)); this.lijn(ctx, [[gx(x0), gy(y + rc * (x0 - st.x))], [gx(x1), gy(y + rc * (x1 - st.x))]], this.KR, 3.4); const lx = Math.min(gx(4.6), X + 46); this.tekst(ctx, 'raaklijn: A = \u2212helling', lx, Math.max(84, Y - 34), { px: 16, k: this.KR, al: 'l', bg: true }); }
+    this.lijn(ctx, [[X, gy(0)], [X, gy(1.05)]], this.INK, 1.2, [3, 4]); ctx.fillStyle = this.INK; ctx.beginPath(); ctx.arc(X, Y, 6, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(X, gy(0) - 2); ctx.lineTo(X - 7, gy(0) + 10); ctx.lineTo(X + 7, gy(0) + 10); ctx.fill();
+  }
+  tekenDatering(ctx) {
+    const st = this.state, m = st.meting, naam = this.MON[st.mon][0], bezig = this.tel > 0;
+    this.tekst(ctx, naam + (this.klein() ? '' : ' met onbekende ouderdom'), 195, 34, { px: 18 });
+    // monster in een schaaltje onder een telbuis
+    ctx.fillStyle = '#dfe4e8'; ctx.strokeStyle = this.INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(155, 84, 80, 120, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#aab4bd'; ctx.fillRect(163, 196, 64, 8); this.tekst(ctx, 'telbuis', 195, this.klein() ? 66 : 140, { px: 15 });
+    this.lijn(ctx, [[235, 110], [300, 110], [300, 150]], this.INK, 2.4); ctx.fillStyle = '#1d2a3a'; ctx.beginPath(); ctx.roundRect(246, 150, 124, 62, 5); ctx.fill(); this.tekst(ctx, m && !bezig ? String(m.n) : bezig ? '\u2026' : '0', 308, 174, { px: 22, mono: 1, k: '#fffdf7' }); this.tekst(ctx, 'tellen', 308, 198, { px: 13, k: '#dfe4e8', w: 500 });
+    ctx.strokeStyle = this.INK; ctx.lineWidth = 2; const sch = 40 + st.mc * 5, K = ['#a9743f', '#e6dcc0', '#efe8d6', '#3b3f45'][st.mon]; ctx.fillStyle = K; ctx.beginPath(); if (st.mon === 0) ctx.rect(195 - sch, 268, 2 * sch, 34); else if (st.mon === 1) { ctx.moveTo(195 - sch, 300); ctx.quadraticCurveTo(195 - sch * 0.5, 262, 195, 284); ctx.quadraticCurveTo(195 + sch * 0.5, 262, 195 + sch, 300); ctx.closePath(); } else if (st.mon === 2) { ctx.moveTo(195 - sch, 278); ctx.lineTo(195 + sch, 278); ctx.arc(195 + sch + 4, 274, 9, 2.6, 7.4); ctx.arc(195 + sch + 4, 294, 9, -1.1, 3.6); ctx.lineTo(195 - sch, 292); ctx.arc(195 - sch - 4, 294, 9, -0.5, 4.2); ctx.arc(195 - sch - 4, 274, 9, 2.0, 6.8); ctx.closePath(); } else { ctx.moveTo(195 - sch, 302); ctx.lineTo(195 - sch * 0.7, 272); ctx.lineTo(195 - sch * 0.1, 262); ctx.lineTo(195 + sch * 0.6, 270); ctx.lineTo(195 + sch, 302); ctx.closePath(); } ctx.fill(); ctx.stroke();
+    this.lijn(ctx, [[60, 306], [330, 306]], this.INK, 3); this.tekst(ctx, this.fmt(st.mc, 0) + ' g koolstof', 195, 330, { px: 16, mono: 1 });
+    if (bezig) for (let i = 0; i < 6; i++) { const f = (this.tel * 2.3 + i / 6) % 1, x = 150 + i * 18; ctx.fillStyle = this.KW; ctx.beginPath(); ctx.arc(x + (195 - x) * (1 - f) * 0.6, 262 - (1 - f) * 52, 3.4, 0, 7); ctx.fill(); }
+    if (m && !bezig) { this.tekst(ctx, (this.klein() ? '' : 'A = ') + m.n + ' / ' + m.s + ' s', 195, 374, { px: 17, mono: 1 }); this.tekst(ctx, '= ' + this.fmt(m.n / m.s, 4) + ' Bq', 195, 410, { px: 17, mono: 1 }); this.tekst(ctx, (this.klein() ? '' : 'per gram: ') + this.fmt(m.Ag, 4) + ' Bq/g', 195, 450, { px: 18, mono: 1, k: this.KM }); }
+    else if (!bezig) this.tekst(ctx, 'Druk op Meet.', 195, 400, { px: 17, w: 500, k: this.MUT });
+    this.tekst(ctx, this.klein() ? 'levend: 0,23 Bq/g' : 'levend organisme: 0,23 Bq per gram koolstof', 195, 500, { px: 15, w: 500, k: this.MUT });
+    const ax = (j) => this.ax(j), ay = (A) => this.ay(A);
+    for (const A of [0.05, 0.1, 0.15, 0.2, 0.25]) { this.lijn(ctx, [[ax(0), ay(A)], [ax(41000), ay(A)]], '#e9e2d2', 1); this.tekst(ctx, this.fmt(A, 2), this.klein() ? ax(41000) : ax(0) - 8, ay(A) - (this.klein() ? 18 : 0), { px: 14, al: 'r', mono: 1, w: 400, k: this.MUT }); }
+    for (const j of [10000, 20000, 30000, 40000]) { this.lijn(ctx, [[ax(j), ay(0)], [ax(j), ay(0) + 6]], this.INK, 1.4); if (!this.klein() || j % 20000 === 0) this.tekst(ctx, j / 1000 + ' 000', ax(j), ay(0) + 20, { px: 14, mono: 1, w: 400, k: this.MUT }); }
+    this.assen(ctx, this.klein() ? 'A (Bq/g)' : 'A per gram koolstof (Bq/g)', 'ouderdom (jaar)');
+    const p = []; for (let j = 0; j <= 40000; j += 250) p.push([ax(j), ay(this.AG * Math.pow(2, -j / this.TC))]); this.lijn(ctx, p, this.KW, 3.2);
+    if (m && !bezig && st.lijnA) { this.lijn(ctx, [[ax(0), ay(m.Ag)], [ax(40600), ay(m.Ag)]], this.KM, 2.4, [8, 5]); this.tekst(ctx, 'gemeten', ax(39800), ay(m.Ag) - 14, { px: 15, k: this.KM, al: 'r' }); }
+    const X = ax(st.gok), Ag = this.AG * Math.pow(2, -st.gok / this.TC); this.lijn(ctx, [[X, ay(0)], [X, ay(Ag)], [ax(0), ay(Ag)]], this.INK, 1.6, [4, 4]); ctx.fillStyle = this.INK; ctx.beginPath(); ctx.arc(X, ay(Ag), 7, 0, 7); ctx.fill();
+    this.tekst(ctx, this.jr(st.gok) + ' jaar?', Math.max(ax(6000), Math.min(ax(34500), X + 60)), Math.max(88, ay(Ag) - 28), { px: 17, bg: true });
+    if (st.controle) { const Y = ax(this.oud); this.lijn(ctx, [[Y, ay(0)], [Y, ay(0.21)]], this.KK, 3); this.tekst(ctx, 'echt: ' + this.jr(this.oud) + ' jaar', Y + (this.oud > 26000 ? -10 : 10), ay(0.2) - 6, { px: 17, k: '#a5342b', bg: true, al: this.oud > 26000 ? 'r' : 'l' }); }
+  }
+  jr(x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0'); }
+
+  renderVals() {
+    const st = this.state, V = st.tab === 'verval'; let kaarten, legenda, acties;
+    if (V) {
+      const q = this.NUC[st.nuc], Ts = q[2] * q[4], lam = Math.LN2 / Ts, N0 = st.m0 * q[6] / (parseInt(q[1]) * 1.661e-27), f = Math.pow(2, -st.x), sy = '^{' + q[1] + '}' + q[0];
+      kaarten = [
+        { kop: [{ t: 'Radionuclide' }], items: [this.keuze(this.NUC.map((k, i) => this.knop('^{' + k[1] + '}' + k[0], i === st.nuc, () => { this.setState({ nuc: i }, () => this.nieuweProef()); })), 3), this.uitleg('T_{1/2} = ' + this.fmt(q[2], q[2] < 100 && q[2] !== 30 ? 1 : 0) + ' ' + q[3] + ' \u2013 ' + q[7])] },
+        { kop: [], items: [this.schuif('Tijd t', this.fmt(st.x, 2) + ' \u00B7 T_{1/2}', st.x, 0, 6, 0.02, (x) => this.setState({ x, loopt: false })), this.schuif('Beginmassa m_{0}', this.fmt(st.m0, 0) + ' ' + q[5], st.m0, 1, 100, 1, (m0) => this.setState({ m0 }))] },
+        { kop: [], items: [this.sectie('Weergave'), this.keuze([this.knop('Grafiek N(t)', st.graf === 'N', () => this.setState({ graf: 'N' })), this.knop('Grafiek A(t)', st.graf === 'A', () => this.setState({ graf: 'A' })), this.laag('Vervalwet', 'wet'), this.laag('Halveringstijden', 'halv')].concat(st.graf === 'N' ? [this.laag('Raaklijn', 'raak')] : []))] },
+        { kop: [{ t: 'Berekend met de vervalwet' }], items: [this.waarden([['\u03BB = ln 2 / T_{1/2}', this.wet(lam) + ' s^{\u22121}'], ['Kernen in het begin N_{0}', this.wet(N0)], ['Kernen over N(t)', this.wet(N0 * f), '#a5342b'], ['Massa over m(t)', this.fmt(st.m0 * f, 2) + ' ' + q[5]], ['Activiteit A = \u03BB\u00B7N', this.si(lam * N0 * f, 'Bq'), this.KR]])] },
+        { kop: [], items: [this.uitleg('Welke kern vervalt, is toeval. Daarom wijkt de telling van 400 kernen wat af van de vervalwet. ' + (st.graf === 'N' ? 'Hoe steiler N(t) daalt, hoe groter de activiteit.' : 'De activiteit daalt met dezelfde halveringstijd als het aantal kernen. De staven tonen het gemeten verval per kwart halveringstijd.') + ' Vergelijk ' + sy + ' met een andere nuclide: een korte halveringstijd geeft bij evenveel kernen een grotere activiteit.')] }];
+      legenda = [this.leg(this.KK, 'nog niet vervallen kern', true, '12px'), this.leg(this.KD, 'vervallen kern', true, '12px'), this.leg(this.KW, 'vervalwet', st.wet), this.leg(this.KH, 'halveringstijden', st.halv)].concat(st.graf === 'N' ? [this.leg(this.KR, 'raaklijn', st.raak)] : []);
+      acties = [this.actie(st.loopt ? 'Pauze' : 'Start', () => this.setState({ loopt: !st.loopt, x: st.x >= 6 ? 0 : st.x }), true), this.actie('Reset', () => { this.setState({ ...this.START, nuc: st.nuc }, () => this.nieuweProef()); })];
+    } else {
+      const m = st.meting, rij = [['Halveringstijd C-14', '5730 jaar'], ['A_{0} (levend)', '0,23 Bq/g']];
+      if (m) rij.push(['Gemeten A per gram', this.fmt(m.Ag, 4) + ' Bq/g', this.KM], ['Statistische fout', m.n ? '\u00B1 ' + this.fmt(100 / Math.sqrt(m.n), 1) + ' %' : '\u2013']);
+      if (st.controle) rij.push(['Jouw ouderdom', this.jr(st.gok) + ' jaar'], ['Echte ouderdom', this.jr(this.oud) + ' jaar', '#a5342b'], ['Verschil', this.jr(Math.abs(st.gok - this.oud)) + ' jaar']);
+      kaarten = [
+        { kop: [{ t: 'Monster' }], items: [this.keuze(this.MON.map((k, i) => this.knop(k[0], i === st.mon, () => this.nieuwMonster(i))))] },
+        { kop: [], items: [this.schuif('Massa koolstof', this.fmt(st.mc, 0) + ' g', st.mc, 1, 10, 1, (mc) => this.setState({ mc, meting: null, controle: false })), this.schuif('Meettijd', this.fmt(st.uur, 0) + ' h', st.uur, 1, 48, 1, (uur) => this.setState({ uur, meting: null, controle: false }))] },
+        { kop: [{ t: 'Jouw besluit' }], items: [this.schuif('Ouderdom', this.jr(st.gok) + ' jaar', st.gok, 0, 40000, 100, (gok) => this.setState({ gok, controle: false })), this.keuze([this.laag('Meting op grafiek', 'lijnA')].concat(m ? [this.knop('Controleer', st.controle, () => this.setState({ controle: !st.controle }))] : []))] },
+        { kop: [{ t: 'Gegevens' }], items: [this.waarden(rij)] },
+        { kop: [], items: [this.uitleg('Bereken de ouderdom uit A = A_{0}\u00B72^{\u2212n} met n = t/T_{1/2}, of zoek hem op de grafiek. Meet je langer of neem je meer koolstof, dan tel je meer en wordt de statistische fout kleiner. Er is geen achtergrondstraling meegerekend. De monsters zijn verzonnen.')] }];
+      legenda = [this.leg(this.KW, 'activiteit van C-14 per gram koolstof'), this.leg(this.KM, 'gemeten activiteit', st.lijnA), this.leg(this.KK, 'echte ouderdom', st.controle)];
+      acties = [this.actie('Meet', () => this.meet(), true), this.actie('Nieuw monster', () => this.nieuwMonster((st.mon + 1) % 4)), this.actie('Reset', () => { this.setState({ ...this.START, tab: 'datering' }, () => this.nieuwMonster(0)); })];
+    }
+    return { stageRef: this.stageRef, kaarten, legenda, acties, tabs: [this.knop('Vervalwet', V, () => this.setState({ tab: 'verval' }), true), this.knop('Dateren met C-14', !V, () => this.setState({ tab: 'datering', loopt: false }), true)] };
+  }
+
+  stageRef = React.createRef();
+  W = 880; H = 560; INK = '#1d2a3a'; MUT = '#4f5b69';
+  SANS = "'Atkinson Hyperlegible', sans-serif"; MONO = "'IBM Plex Mono', monospace";
+
+  componentDidMount() {
+    const c = this.stageRef.current; this.setupCanvas();
+    this._acStop = AppletCore.observe(c && c.parentElement, () => { this.setupCanvas(); this.draw(); });
+    const pt = (e) => { const r = c.getBoundingClientRect(), s = Math.min(r.width / this.W, r.height / this.H); return [(e.clientX - r.left - (r.width - this.W * s) / 2) / s, (e.clientY - r.top - (r.height - this.H * s) / 2) / s]; };
+    this._ev = {
+      pointerdown: (e) => { this.sleep = this.neer ? this.neer(pt(e)) : false; if (this.sleep && c.setPointerCapture) c.setPointerCapture(e.pointerId); },
+      pointermove: (e) => { if (this.sleep) this.beweeg(pt(e)); },
+      pointerup: () => { this.sleep = false; }, pointercancel: () => { this.sleep = false; },
+      keydown: (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d && this.pijltoets && this.pijltoets(d)) e.preventDefault(); },
+    };
+    c.style.touchAction = 'pan-y'; if (this.neer) c.style.cursor = 'pointer';
+    for (const k in this._ev) c.addEventListener(k, this._ev[k]);
+    let vorige = performance.now();
+    const lus = (nu) => { const dt = Math.min(0.6, (nu - vorige) / 1000); vorige = nu; if (this.stap && this.stap(dt)) this.draw(); this._raf = requestAnimationFrame(lus); };
+    this._raf = requestAnimationFrame(lus); if (this.begin) this.begin(); this.draw();
+  }
+  componentWillUnmount() { cancelAnimationFrame(this._raf); if (this._acStop) this._acStop(); const c = this.stageRef.current; if (c) for (const k in this._ev) c.removeEventListener(k, this._ev[k]); }
+  componentDidUpdate() { this.draw(); }
+  setupCanvas() { const c = this.stageRef.current; if (c) this.dpr = AppletCore.fitCanvas(c, this.W, this.H); }
+  blad() { const c = this.stageRef.current; if (!c) return null; const ctx = c.getContext('2d'), z = this.dpr || 1; ctx.setTransform(z, 0, 0, z, 0, 0); ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, this.W, this.H); return ctx; }
+
+  // op een smal scherm zijn de letters naar verhouding groter: toon dan kortere labels
+  klein() { const c = this.stageRef.current; return !!c && c.clientWidth < 560; }
+
+  fmt(x, n) { return (Math.abs(x) < 0.5 * Math.pow(10, -n) ? 0 : x).toFixed(n).replace('.', ',').replace('-', '\u2212'); }
+  // wetenschappelijke notatie: 1,23 maal een macht van tien
+  wet(x, n = 2) { if (!x) return '0'; let e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); if (Math.abs(+m.toFixed(n)) >= 10) { m /= 10; e++; } return e === 0 ? this.fmt(m, n) : this.fmt(m, n) + '\u00B710^{' + String(e).replace('-', '\u2212') + '}'; }
+  // opmaak: ^{14}C en m_{e} worden een echt boven- en onderschrift
+  seg(t) { const uit = []; for (const m of String(t).matchAll(/(?:\^\{([^}]*)\})?([^_^]*)(?:_\{([^}]*)\})?/g)) if (m[0]) uit.push({ p: m[1] || '', t: m[2] || '', s: m[3] || '' }); return uit; }
+  tekst(ctx, t, x, y, o = {}) {
+    const px0 = o.px || 15, fam = o.mono ? this.MONO : this.SANS, w = o.w || 600; ctx.font = w + ' ' + px0 + 'px ' + fam;
+    const F = ctx.font, px = parseFloat(/([\d.]+)px/.exec(F)[1]), K = F.replace(/[\d.]+px/, (px * 0.72).toFixed(1) + 'px'), st = this.seg(t), maat = (f, q) => { if (!q) return 0; ctx.font = f; return ctx.measureText(q).width; };
+    let b = 0; for (const q of st) b += maat(K, q.p) + maat(F, q.t) + maat(K, q.s);
+    const al = o.al || 'c'; let cx = al === 'c' ? x - b / 2 : al === 'r' ? x - b : x;
+    // op een klein scherm vergroot applet-core de letters: hou de tekst dan binnen het blad
+    cx = Math.max(6, Math.min(this.W - 6 - b, cx));
+    if (o.bg) { ctx.fillStyle = o.bg === true ? 'rgba(251,248,241,0.9)' : o.bg; ctx.fillRect(cx - 5, y - px * 0.72, b + 10, px * 1.44); }
+    ctx.fillStyle = o.k || this.INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (const q of st) { if (q.p) { ctx.font = K; ctx.fillText(q.p, cx, y - px * 0.36); cx += ctx.measureText(q.p).width; } if (q.t) { ctx.font = F; ctx.fillText(q.t, cx, y + 1); cx += ctx.measureText(q.t).width; } if (q.s) { ctx.font = K; ctx.fillText(q.s, cx, y + px * 0.3); cx += ctx.measureText(q.s).width; } }
+    return b;
+  }
+  pijl(ctx, x0, y0, x1, y1, k, w) {
+    const L = Math.hypot(x1 - x0, y1 - y0); if (L < 2) return; const ux = (x1 - x0) / L, uy = (y1 - y0) / L, h = Math.min(5 + w * 2.4, L * 0.6);
+    ctx.strokeStyle = k; ctx.fillStyle = k; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * h * 0.7, y1 - uy * h * 0.7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * h - uy * h * 0.45, y1 - uy * h + ux * h * 0.45); ctx.lineTo(x1 - ux * h + uy * h * 0.45, y1 - uy * h - ux * h * 0.45); ctx.closePath(); ctx.fill();
+  }
+  lijn(ctx, p, k, w, d) { ctx.strokeStyle = k; ctx.lineWidth = w; ctx.setLineDash(d || []); ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.setLineDash([]); }
+
+  // bouwstenen voor het zijpaneel
+  knop(t, aan, f, inkt) { const k = inkt ? 'var(--ink)' : 'var(--accent)'; return { n: this.seg(t), p: aan ? 'true' : 'false', f, s: 'font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px;border-radius:4px;cursor:pointer;border:1px solid ' + (aan ? k : 'var(--rule)') + ';background:' + (aan ? k : '#fff') + ';color:' + (aan ? '#fff' : 'var(--muted)') }; }
+  item(o) { return { sec: [], knoppen: [], sliders: [], rijen: [], help: [], ...o }; }
+  keuze(knoppen, kol = 2) { return this.item({ knoppen: [{ s: 'display:grid;grid-template-columns:repeat(' + kol + ',1fr);gap:8px', k: knoppen }] }); }
+  schuif(n, v, val, min, max, step, f) { return this.item({ sliders: [{ n: this.seg(n), a: n.replace(/[_^{}]/g, ''), v: this.seg(v), i: val, min, max, step, f: (e) => f(+e.target.value) }] }); }
+  waarden(r) { return this.item({ rijen: r.map(q => ({ n: this.seg(q[0]), v: this.seg(q[1]), k: q[2] || 'var(--ink)' })) }); }
+  uitleg(t) { return this.item({ help: [{ q: this.seg(t) }] }); }
+  sectie(t) { return this.item({ sec: [{ t }] }); }
+  laag(t, k) { return this.knop(t, this.state[k], () => this.setState({ [k]: !this.state[k] })); }
+  leg(k, t, aan = true, h = '4px') { return { k, t: this.seg(t + (aan ? '' : ' (uit)')), o: aan ? 1 : 0.35, h }; }
+  actie(n, f, hoofd) { return { n, f, c: hoofd ? 'btn-accent' : 'btn-secondary' }; }
+}
+</script>
+</body>
+</html>

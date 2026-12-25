@@ -24,6 +24,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;height:100%}
   button{font-family:inherit}
+  sub{font-size:.76em;line-height:0;vertical-align:baseline;position:relative;top:.28em}
 
   @media (max-width:760px){
     /* mobile-stack */
@@ -50,7 +51,7 @@
         <canvas ref="{{ stageRef }}" tabindex="0" role="img" aria-label="Twee evenwijdige stroomvoerende draden loodrecht op het blad, met een punt P. Verplaats P met de muis of de pijltjestoetsen." style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px"></canvas>
       </div>
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 14px;display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--muted)">
-        <sc-for list="{{ legenda }}" as="l" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:{{ l.h }};background:{{ l.k }};display:inline-block;border-radius:2px;opacity:{{ l.o }}"></span>{{ l.t }}</div></sc-for>
+        <sc-for list="{{ legenda }}" as="l" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:{{ l.h }};background:{{ l.k }};display:inline-block;border-radius:2px;opacity:{{ l.o }}"></span><span><sc-for list="{{ l.t }}" as="q" hint-placeholder-count="1">{{ q.t }}<sub class="ond">{{ q.s }}</sub></sc-for></span></div></sc-for>
         <div>&#8857; stroom uit het blad</div><div>&#8855; stroom in het blad</div>
       </div>
     </div>
@@ -59,22 +60,22 @@
       <div class="action-row"><button class="btn-accent" onClick="{{ onMidden }}" style="font-family:inherit;font-size:14px">P in het midden</button><button class="btn-secondary" onClick="{{ onReset }}" style="font-family:inherit;font-size:14px">Reset</button></div>
       <div class="panel-card">
         <sc-for list="{{ draden }}" as="d" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:7px;margin-bottom:6px">
-          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:500">{{ d.n }}</span><span style="font-family:var(--font-mono);font-size:14px">{{ d.v }}</span></div>
-          <input type="range" aria-label="{{ d.n }}" min="0" max="10" step="0.5" value="{{ d.i }}" onInput="{{ d.f }}" style="width:100%">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ d.zin }}" as="b" hint-placeholder-count="2"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}">{{ b.n }}</button></sc-for></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:500"><sc-for list="{{ d.n }}" as="q" hint-placeholder-count="1">{{ q.t }}<sub class="ond">{{ q.s }}</sub></sc-for></span><span style="font-family:var(--font-mono);font-size:14px">{{ d.v }}</span></div>
+          <input type="range" aria-label="{{ d.a }}" min="0" max="10" step="0.5" value="{{ d.i }}" onInput="{{ d.f }}" style="width:100%">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ d.zin }}" as="b" hint-placeholder-count="2"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}"><span><sc-for list="{{ b.n }}" as="q" hint-placeholder-count="1">{{ q.t }}<sub class="ond">{{ q.s }}</sub></sc-for></span></button></sc-for></div>
         </div></sc-for>
         <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:500">Afstand d tussen de draden</span><span style="font-family:var(--font-mono);font-size:14px">{{ dStr }}</span></div>
         <input type="range" aria-label="Afstand d tussen de draden" min="2" max="16" step="0.5" value="{{ d }}" onInput="{{ onD }}" style="width:100%">
       </div>
       <div class="panel-card">
         <div class="sec-title">Weergave</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ lagen }}" as="b" hint-placeholder-count="5"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}">{{ b.n }}</button></sc-for></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ lagen }}" as="b" hint-placeholder-count="5"><button aria-pressed="{{ b.p }}" onClick="{{ b.f }}" style="{{ b.s }}"><span><sc-for list="{{ b.n }}" as="q" hint-placeholder-count="1">{{ q.t }}<sub class="ond">{{ q.s }}</sub></sc-for></span></button></sc-for></div>
       </div>
       <div class="panel-card">
         <div class="card-head">Meting in punt P</div>
-        <sc-for list="{{ rijen }}" as="r" hint-placeholder-count="6"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:13px;color:var(--muted)">{{ r.n }}</span><span style="font-family:var(--font-mono);font-size:14px;font-weight:500;color:{{ r.k }}">{{ r.v }}</span></div></sc-for>
+        <sc-for list="{{ rijen }}" as="r" hint-placeholder-count="6"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:13px;color:var(--muted)"><sc-for list="{{ r.n }}" as="q" hint-placeholder-count="1">{{ q.t }}<sub class="ond">{{ q.s }}</sub></sc-for></span><span style="font-family:var(--font-mono);font-size:14px;font-weight:500;color:{{ r.k }}">{{ r.v }}</span></div></sc-for>
       </div>
-      <div class="help">{{ help }}</div>
+      <div class="help"><span><sc-for list="{{ help }}" as="q" hint-placeholder-count="1">{{ q.t }}<sub class="ond">{{ q.s }}</sub></sc-for></span></div>
     </div>
   </div>
 </div>
@@ -146,7 +147,9 @@ class Component extends DCLogic {
     ctx.strokeStyle = k; ctx.fillStyle = k; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * h * 0.7, y1 - uy * h * 0.7); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * h - uy * h * 0.45, y1 - uy * h + ux * h * 0.45); ctx.lineTo(x1 - ux * h + uy * h * 0.45, y1 - uy * h - ux * h * 0.45); ctx.closePath(); ctx.fill();
   }
-  label(ctx, t, x, y, k, font) { ctx.font = font || '600 15px ' + this.MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(t).width; x = Math.max(w / 2 + 6, Math.min(this.W - w / 2 - 6, x)); y = Math.max(14, Math.min(this.H - 14, y)); ctx.fillStyle = 'rgba(251,248,241,0.88)'; ctx.fillRect(x - w / 2 - 4, y - 11, w + 8, 22); ctx.fillStyle = k || this.INK; ctx.fillText(t, x, y + 1); }
+  // splits tekst in stukken met een echt onderschrift; het lettertype heeft zelf geen tekens voor onderschriften
+  seg(t) { return (t.match(/[^\u2080-\u2082]+[\u2080-\u2082]?/g) || []).map(p => { const c = p.charCodeAt(p.length - 1) - 0x2080, on = c >= 0 && c <= 2; return { t: on ? p.slice(0, -1) : p, s: on ? String(c) : '' }; }); }
+  label(ctx, t, x, y, k, font) { ctx.font = font || '600 15px ' + this.MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const F = ctx.font, px = parseFloat(/([\d.]+)px/.exec(F)[1]), Fs = F.replace(/[\d.]+px/, (px * 0.74).toFixed(1) + 'px'), st = this.seg(t), maat = (f, q) => { ctx.font = f; return q ? ctx.measureText(q).width : 0; }; let w = 0; for (const q of st) w += maat(F, q.t) + maat(Fs, q.s) + (q.s ? 1 : 0); x = Math.max(w / 2 + 6, Math.min(this.W - w / 2 - 6, x)); y = Math.max(14, Math.min(this.H - 14, y)); ctx.fillStyle = 'rgba(251,248,241,0.88)'; ctx.fillRect(x - w / 2 - 4, y - 11, w + 8, 22); ctx.fillStyle = k || this.INK; ctx.textAlign = 'left'; let cx = x - w / 2; for (const q of st) { const a = maat(F, q.t); ctx.fillText(q.t, cx, y + 1); cx += a; if (q.s) { const b = maat(Fs, q.s); ctx.fillText(q.s, cx + 1, y + 1 + px * 0.28); cx += b + 1; } } }
   draw() {
     const c = this.stageRef.current; if (!c) return; const ctx = c.getContext('2d'), z = this.dpr || 1, st = this.state, K = this.K;
     const X = (x) => this.W / 2 + x * K, Y = (y) => this.Y0 - y * K, P = [X(st.px), Y(st.py)], D = [[X(-st.d / 2), Y(0), st.I1, st.z1, this.K1, 'I\u2081'], [X(st.d / 2), Y(0), st.I2, st.z2, this.K2, 'I\u2082']];
@@ -188,9 +191,9 @@ class Component extends DCLogic {
 
   renderVals() {
     const st = this.state, v = this.veld(st.px, st.py), n = (a) => Math.hypot(a[0], a[1]), uT = (b) => this.fmt(b, b < 100 ? 1 : 0) + ' \u00B5T';
-    const knop = (t, on, f) => ({ n: t, p: on ? 'true' : 'false', f, s: 'font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px;border-radius:4px;cursor:pointer;border:1px solid ' + (on ? 'var(--accent)' : 'var(--rule)') + ';background:' + (on ? 'var(--accent)' : '#fff') + ';color:' + (on ? '#fff' : 'var(--muted)') });
-    const laag = (t, k) => knop(t, st[k], () => this.setState({ [k]: !st[k] })), leg = (k, t, on, h) => ({ k, t: t + (on ? '' : ' (uit)'), o: on ? 1 : 0.35, h: h || '4px' });
-    const draad = (i) => ({ n: 'Stroomsterkte I' + '\u2081\u2082'[i - 1], v: this.fmt(st['I' + i], 1) + ' A', i: st['I' + i], f: (e) => this.setState({ ['I' + i]: +e.target.value }), zin: [knop('\u2299 uit het blad', st['z' + i] > 0, () => this.setState({ ['z' + i]: 1 })), knop('\u2297 in het blad', st['z' + i] < 0, () => this.setState({ ['z' + i]: -1 }))] });
+    const knop = (t, on, f) => ({ n: this.seg(t), p: on ? 'true' : 'false', f, s: 'font-family:inherit;font-size:13px;font-weight:500;min-height:38px;padding:0 6px;border-radius:4px;cursor:pointer;border:1px solid ' + (on ? 'var(--accent)' : 'var(--rule)') + ';background:' + (on ? 'var(--accent)' : '#fff') + ';color:' + (on ? '#fff' : 'var(--muted)') });
+    const laag = (t, k) => knop(t, st[k], () => this.setState({ [k]: !st[k] })), leg = (k, t, on, h) => ({ k, t: this.seg(t + (on ? '' : ' (uit)')), o: on ? 1 : 0.35, h: h || '4px' });
+    const draad = (i) => ({ n: this.seg('Stroomsterkte I' + '\u2081\u2082'[i - 1]), a: 'Stroomsterkte I' + i, v: this.fmt(st['I' + i], 1) + ' A', i: st['I' + i], f: (e) => this.setState({ ['I' + i]: +e.target.value }), zin: [knop('\u2299 uit het blad', st['z' + i] > 0, () => this.setState({ ['z' + i]: 1 })), knop('\u2297 in het blad', st['z' + i] < 0, () => this.setState({ ['z' + i]: -1 }))] });
     const B = n(v.r), hoek = (Math.atan2(v.r[1], v.r[0]) * 180 / Math.PI + 360) % 360, x0 = this.nulpunt(), zelfde = st.z1 === st.z2, ink = 'var(--ink)';
     const nulTxt = x0 === null ? 'geen' : this.fmt(Math.abs(x0 + st.d / 2), 1) + ' cm van draad 1';
     const rijen = [{ n: 'Afstand r\u2081 tot draad 1', v: this.fmt(Math.hypot(st.px + st.d / 2, st.py), 2) + ' cm', k: ink }, { n: 'Afstand r\u2082 tot draad 2', v: this.fmt(Math.hypot(st.px - st.d / 2, st.py), 2) + ' cm', k: ink }, { n: 'B\u2081 = \u03BC\u2080\u00B7I\u2081 / (2\u03C0\u00B7r\u2081)', v: uT(n(v.a)), k: this.K1 }, { n: 'B\u2082 = \u03BC\u2080\u00B7I\u2082 / (2\u03C0\u00B7r\u2082)', v: uT(n(v.b)), k: this.K2 }, { n: 'Resulterende inductie B', v: uT(B), k: '#b0352c' }, { n: 'Richting van B', v: B < 0.05 ? '\u2013' : this.fmt(hoek, 0) + '\u00B0', k: ink }];
@@ -198,7 +201,7 @@ class Component extends DCLogic {
     const help = !st.I1 || !st.I2 ? 'Met één stroomvoerende draad zijn de veldlijnen concentrische cirkels rond die draad.'
       : (zelfde ? 'Stromen in dezelfde zin: tussen de draden zijn B\u2081 en B\u2082 tegengesteld, dus daar ligt een punt waar B nul is. Op grote afstand lijkt het veld op dat van één draad.' : 'Stromen in tegengestelde zin: tussen de draden hebben B\u2081 en B\u2082 dezelfde zin en versterken ze elkaar. ' + (x0 === null ? 'Bij gelijke stromen is B nergens nul.' : 'Het nulpunt ligt buiten de draden, aan de kant van de zwakste stroom.')) + ' De zin van elk veld volgt uit de eerste rechterhandregel. De vectoren tel je op met de parallellogramregel.';
     return {
-      stageRef: this.stageRef, draden: [draad(1), draad(2)], d: st.d, dStr: this.fmt(st.d, 1) + ' cm', rijen, help,
+      stageRef: this.stageRef, draden: [draad(1), draad(2)], d: st.d, dStr: this.fmt(st.d, 1) + ' cm', rijen: rijen.map(q => ({ ...q, n: this.seg(q.n) })), help: this.seg(help),
       onD: (e) => { const d = +e.target.value; this.setState({ d }, () => this.zet(this.state.px, this.state.py)); },
       onMidden: () => this.zet(0, 0), onReset: () => this.setState({ ...this.START }),
       lagen: [laag('B\u2081 en B\u2082', 'comp'), laag('Resultante B', 'res'), laag('Cirkels door P', 'cirkels'), laag('Veldlijnen', 'lijnen'), laag('Nulpunt', 'nul')],

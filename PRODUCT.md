@@ -29,7 +29,7 @@ Zelfgemaakt door de eigen leraar, op maat van het Vlaamse leerplan van het 5de e
 
 ## Capabilities and Constraints
 
-- Een overzichtspagina (`index.html`) met onderwerpen, zoeken en een kaart per applet; 72 applets als losse `*.dc.html`-pagina's.
+- Een overzichtspagina (`index.html`) met onderwerpen, zoeken en een kaart per applet; 76 applets als losse `*.dc.html`-pagina's.
 - Applets draaien op een eigen runtime (`support.js`, niet handmatig bewerken), met gedeelde helpers in `applet-core.js` en een gedeelde stijl in `applet.css`.
 - Typische functies: parameters via schuifregelaars, start/reset van animaties, meten (chronometer, meetpunten, tabellen), grafieken, videoanalyse met eigen video, geluid opnemen via de microfoon, Python uitvoeren in de browser.
 - **Moet werken via `file://`**: geen afhankelijkheid van een server, build-stap of back-end.
@@ -46,7 +46,7 @@ Zelfgemaakt door de eigen leraar, op maat van het Vlaamse leerplan van het 5de e
 
 ## Evidence on Hand
 
-- 72 werkende applets, Python-notebookopgaven voor het 5de en 6de jaar (`notebooks/*.ipynb`), het practicumsjabloon en het voorbeeldrekenblad.
+- 76 werkende applets, Python-notebookopgaven voor het 5de en 6de jaar (`notebooks/*.ipynb`), het practicumsjabloon en het voorbeeldrekenblad.
 - Geen getuigenissen, gebruikscijfers of evaluaties van leerlingen of collega's; die mogen niet verzonnen worden.
 
 ## Product Principles
