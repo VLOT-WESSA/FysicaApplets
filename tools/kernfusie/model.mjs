@@ -19,7 +19,7 @@ export function sigmav(T) {
 }
 
 // Opsluitingstijd: groeit met het veld, daalt met het vermogen (zoals IPB98).
-export const tauE = (B, Pin) => 2.7 * Math.pow(B / 5.3, 1.5) * Math.pow(Math.max(Pin, 5) / 155, -0.69);
+export const tauE = (B, Pin) => 2.76 * Math.pow(B / 5.3, 1.5) * Math.pow(Math.max(Pin, 5) / 155, -0.69);
 
 // n in 1e20 m^-3, T in keV, B in T, Pheat in MW
 export function rates({ n, T, B, Pheat }) {

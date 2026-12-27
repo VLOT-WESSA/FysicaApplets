@@ -43,7 +43,7 @@ const side = `
       </div>
       <div class="panel-card">
         <div class="row"><span>Hoeksnelheid ω = 2π·f</span><b id="rW">–</b></div>
-        <div class="row"><span>Maximale flux N·B·A</span><b id="rPhi">–</b></div>
+        <div class="row"><span>Maximale flux B·A</span><b id="rPhi">–</b></div>
         <div class="row"><span>Topspanning U<sub>max</sub> = N·B·A·ω</span><b id="rUmax">–</b></div>
         <div class="row"><span>Spanning nu</span><b id="rU">–</b></div>
         <div class="eq">Φ = B·A·cos(ωt) &nbsp;·&nbsp; U = N·B·A·ω·sin(ωt)</div>

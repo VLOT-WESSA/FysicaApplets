@@ -248,7 +248,7 @@ const PARTS = [
   { id: "spoel", name: "Spoel", text: "Een spoel met veel windingen dun koperdraad, vast in de behuizing. De veranderende flux wekt er een inductiespanning in op.", fact: "U = −N · ΔΦ / Δt" },
   { id: "draden", name: "Draden", text: "Eén draad gaat van de aansluiting van de dynamo naar de lamp; de stroom komt terug via het metalen frame (hier de zwarte draad vanaf de vork). De gele streepjes keren telkens van zin: wisselstroom.", fact: "" },
   { id: "lamp", name: "Koplamp", text: "Een gloeilampje van 6 V en 3 W. Hoe groter de spanning, hoe meer vermogen en hoe feller het brandt. De zelfinductie van de spoel begrenst de stroom bij hoge snelheid, zodat het lampje niet doorbrandt.", fact: "P = U · I = U² / R" },
-  { id: "velg", name: "Velg", text: "Het rolletje van de dynamo wrijft tegen de zijkant van de draaiende velg en wordt zo meegenomen. Het rolt zonder te slippen: de omtreksnelheid van het rolletje is gelijk aan die van de velg.", fact: "v = ω · r, dus ω_rol = ω_wiel · R_velg / r_rol" },
+  { id: "velg", name: "Velg", text: "Het rolletje van de dynamo wrijft tegen de zijwand van de draaiende band en wordt zo meegenomen. Het rolt zonder te slippen: de omtreksnelheid van het rolletje is gelijk aan die van het wiel op die plaats.", fact: "v = ω · r, dus ω_rol = ω_wiel · R_velg / r_rol" },
 ];
 
 const page = pageHtml({

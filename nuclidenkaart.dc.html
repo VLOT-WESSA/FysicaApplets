@@ -375,10 +375,25 @@ class Component extends DCLogic {
     this._h = { wheel };
   }
 
+  // halveringstijd uit de databank ("1.248E+9 Y", "GT 0.79E+21 Y", "5.57 eV") leesbaar maken
+  hlTekst(o) {
+    if (o.mode === 'stabiel') return 'stabiel';
+    const m = /^(?:(GT|GE|LT|LE|AP) )?([\d.]+)(?:E([+-]?\d+))? (\S+)$/.exec(o.hl || '');
+    if (!m) return 'onbekend';
+    const EV = { eV: 1, keV: 1e3, MeV: 1e6 }, EENH = { Y: 'jaar', m: 'min', us: '\u00B5s' };
+    let teken = { GT: '> ', GE: '\u2265 ', LT: '< ', LE: '\u2264 ', AP: '\u2248 ' }[m[1]] || '', x = parseFloat(m[2]), cijfers = m[2], e = +(m[3] || 0), eenh = EENH[m[4]] || m[4];
+    if (EV[m[4]]) { // energiebreedte \u0393: t\u00BD = ln 2 \u00B7 \u0127 / \u0393
+      x = Math.LN2 * 6.582e-16 / (x * Math.pow(10, e) * EV[m[4]]); e = Math.floor(Math.log10(x)); cijfers = (x / Math.pow(10, e)).toFixed(1); eenh = 's';
+      teken = { '< ': '> ', '\u2264 ': '\u2265 ', '> ': '< ', '\u2265 ': '\u2264 ' }[teken] || '\u2248 ';
+    }
+    const sup = (n) => String(n).replace(/[-\d]/g, c => c === '-' ? '\u207B' : '\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079'[+c]);
+    return teken + cijfers.replace('.', ',') + (e ? '\u00B710' + sup(e) : '') + ' ' + eenh;
+  }
+
   showTip(o, cx, cy, cardW) {
     const tip = this.tipRef.current; if (!tip) return;
     const m = this.MODES[o.mode];
-    const hl = o.mode === 'stabiel' ? 'stabiel' : (o.hl || 'onbekend');
+    const hl = this.hlTekst(o);
     tip.innerHTML =
       '<div style="font-weight:700;font-size:14px;margin-bottom:3px">' + this.SYM[o.Z] + '-' + o.A + '</div>' +
       '<div style="font-family:IBM Plex Mono,monospace;font-size:11px;color:#cfc7b8">Z=' + o.Z + ' \u00B7 N=' + o.N + '</div>' +
@@ -429,7 +444,7 @@ class Component extends DCLogic {
         selHas: true, selSym: this.SYM[sel.Z], selName: this.SYM[sel.Z] + '-' + sel.A,
         selZ: sel.Z, selN: sel.N, selA: sel.A,
         selModeLabel: m.full, selModeColor: m.color, selTextColor: this.textColor(sel.mode),
-        selHl: sel.mode === 'stabiel' ? 'stabiel' : (sel.hl || 'onbekend'),
+        selHl: this.hlTekst(sel),
         selNote: note,
       };
     }

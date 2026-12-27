@@ -79,14 +79,14 @@
         </div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:9px">Verder inbrengen &rarr; meer neutronen weggevangen &rarr; k zakt</div>
         <input type="range" min="0" max="100" step="1" value="{{ rodVal }}" onInput="{{ onRod }}" aria-label="Regelstaven" aria-valuetext="{{ rodStr }}" data-valuetext="eigen" style="width:100%;accent-color:var(--accent)">
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px;font-family:'IBM Plex Mono',monospace"><span>0% (uit)</span><span>100% (in)</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px;font-family:'IBM Plex Mono',monospace"><span>0 % (uit)</span><span>100 % (in)</span></div>
       </div>
 
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:13px 16px;box-shadow:var(--shadow)">
         <div style="font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:8px">Splijtstof</div>
         <select value="{{ fuel }}" onChange="{{ onFuel }}" aria-label="Splijtstof" style="width:100%;font-family:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid #d9d3c6;border-radius:4px;padding:9px 10px;cursor:pointer">
-          <option value="natuur">Natuurlijk uranium (0,7% U-235)</option>
-          <option value="laag">Laagverrijkt uranium (3,5% U-235)</option>
+          <option value="natuur">Natuurlijk uranium (0,7 % U-235)</option>
+          <option value="laag">Laagverrijkt uranium (3,5 % U-235)</option>
           <option value="mox">MOX (uranium + plutonium)</option>
         </select>
         <div style="font-size:12px;color:var(--muted);margin-top:7px;line-height:1.4">Meer splijtbare kernen &rarr; een thermisch neutron veroorzaakt vaker splijting dan invang.</div>
@@ -215,10 +215,11 @@ class Component extends DCLogic {
   // moderator: afremmen per botsing en invang (licht water remt best af maar vangt het meest in)
   modQ  = { licht: 1.30, grafiet: 1.00, zwaar: 1.15 };
   modLoss = { licht: 5.0, grafiet: 1.0, zwaar: 0.3 };
+  LOSS_NAT_LICHT = 9.0; // natuurlijk uranium in licht water: te weinig U-235 om de invang goed te maken, dus nooit kritisch
 
   fuelX = []; ctrlX = []; blocks = []; gasCh = [];
 
-  state = { running: false, rod: 0.6, showNeutrons: false, showLabels: false, showExtra: false, fuel: 'laag', moderator: 'grafiet' };
+  state = { running: false, rod: 0.6, showNeutrons: false, showLabels: false, showExtra: false, stopt: false, fuel: 'laag', moderator: 'grafiet' };
 
   N = 5e16; T = 250; Tf = 250; fisRate = 0; power = 0; pdec = 0; elec = 0; steam = 0; kMeas = 1;
   rodPos = 0.6; scramming = false;
@@ -308,7 +309,7 @@ class Component extends DCLogic {
     const fq = this.fuelQ[this.state.fuel] || 1;
     const cq = this.fuelCap[this.state.fuel] || 1;
     const mq = (this.modQ[this.state.moderator] || 1) * tf;
-    const loss = this.modLoss[this.state.moderator] || 1;
+    const loss = this.state.fuel === 'natuur' && this.state.moderator === 'licht' ? this.LOSS_NAT_LICHT : (this.modLoss[this.state.moderator] || 1);
     const pRefl = this.P_REFL * tf;
     const keep = [];
     let fast = 0, th = 0;
@@ -471,7 +472,7 @@ class Component extends DCLogic {
     const dt = Math.min(0.05, (ts - this.last) / 1000); this.last = ts;
     this.pulse += dt;
     if (this.state.running) this.step(dt);
-    else { this.moveRods(dt); this.physics(dt); }
+    else this.moveRods(dt);
     const spin = this.power > 1 ? 1 : 0;
     this.fanAngle += this.GAS * 6 * dt * spin;
     this.genAngle += dt * 3.2 * Math.min(2, this.elec / 200) ;
@@ -869,10 +870,13 @@ class Component extends DCLogic {
   }
 
   toggleRun = () => {
-    if (!this.state.running) { this.births = 0; this.deaths = 0; this.fissions = 0; this.bins = []; this.binT = 0; }
-    this.setState(s => ({ running: !s.running }), () => this.mark('run'));
+    const s = this.state;
+    if (!s.running) { this.births = 0; this.deaths = 0; this.fissions = 0; this.bins = []; this.binT = 0; }
+    // stoppen = regelstaven volledig inbrengen; de simulatie loopt door, zodat de vervalwarmte zichtbaar blijft
+    if (s.running && !s.stopt) { this.rodStart = s.rod; this.setState({ stopt: true, rod: 1 }, () => this.mark('stop')); }
+    else this.setState({ running: true, stopt: false, rod: s.stopt ? (this.rodStart ?? 0.6) : s.rod }, () => this.mark('run'));
   };
-  scram = () => { this.scramming = true; this.setState({ rod: 1, running: true }, () => this.mark('scram')); };
+  scram = () => { this.scramming = true; if (!this.state.stopt) this.rodStart = this.state.rod; this.setState({ rod: 1, running: true, stopt: true }, () => this.mark('scram')); };
   reset = () => {
     this.N = 5e16; this.T = 250; this.Tf = 250; this.fisRate = 0; this.power = 0; this.pdec = 0; this.elec = 0; this.steam = 0;
     this.scramming = false;
@@ -884,9 +888,9 @@ class Component extends DCLogic {
     const p = this.props || {};
     const rod = typeof p.beginRegelstaven === 'number' ? p.beginRegelstaven / 100 : 0.6;
     this.rodPos = rod;
-    this.setState({ running: false, rod });
+    this.setState({ running: false, stopt: false, rod });
   };
-  onRod = (e) => { this.scramming = false; this.setState({ rod: parseFloat(e.target.value) / 100 }, () => this.mark('staven')); };
+  onRod = (e) => { this.scramming = false; this.setState({ stopt: false, rod: parseFloat(e.target.value) / 100 }, () => this.mark('staven')); };
 
   fmt(n) {
     if (n >= 1e4) {
@@ -907,6 +911,7 @@ class Component extends DCLogic {
     if (!on) { status = 'Reactor uitgeschakeld'; dot = '#b8b1a2'; }
     else if (this.T > this.T_CLAD) { status = 'Kritieke temperatuur \u2014 schade'; dot = '#8f1f12'; }
     else if (this.T > this.T_WARN) { status = 'Waarschuwing: oververhit'; dot = '#b8311f'; }
+    else if (st.stopt) { status = this.rodPos < 0.995 ? 'Regelstaven gaan in \u2014 reactor stopt' : 'Gestopt \u2014 alleen nog vervalwarmte'; dot = '#3f6aa3'; }
     else if (k > 1.008) { status = 'Superkritisch \u2014 vermogen loopt op'; dot = '#c9a23f'; }
     else if (k < 0.992) { status = 'Subkritisch \u2014 dooft uit'; dot = '#3f6aa3'; }
     else { status = 'Kritisch \u2014 stabiel'; dot = '#5fae7a'; }
@@ -953,8 +958,8 @@ class Component extends DCLogic {
 
     return {
       stageRef: this.stageRef, chartRef: this.chartRef,
-      runLabel: on ? '\u25A0 Reactor stoppen' : '\u25B6 Reactor starten',
-      runBg: on ? '#fff' : 'var(--ink)', runFg: on ? 'var(--ink)' : '#fff', runBorder: on ? 'var(--rule)' : 'var(--ink)',
+      runLabel: on && !st.stopt ? '\u25A0 Reactor stoppen' : '\u25B6 Reactor starten',
+      runBg: on && !st.stopt ? '#fff' : 'var(--ink)', runFg: on && !st.stopt ? 'var(--ink)' : '#fff', runBorder: on && !st.stopt ? 'var(--rule)' : 'var(--ink)',
       onToggleRun: this.toggleRun, onScram: this.scram, onReset: this.reset,
       rodVal: Math.round(st.rod * 100), onRod: this.onRod,
       rodStr: Math.abs(this.rodPos - st.rod) > 0.005

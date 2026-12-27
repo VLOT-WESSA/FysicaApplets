@@ -61,7 +61,7 @@
     offP -= dt * 40 * iP; offS += dt * 40 * iS;
     for (const id of ["p1", "p2"]) { flows[id].style.opacity = Math.min(1, Math.abs(iP)).toFixed(2); flows[id].style.strokeDashoffset = (id === "p1" ? offP : -offP).toFixed(1); }
     for (const id of ["s1", "s2"]) { flows[id].style.opacity = Math.min(1, Math.abs(iS)).toFixed(2); flows[id].style.strokeDashoffset = (id === "s1" ? offS : -offS).toFixed(1); }
-    const bright = s.broken ? 0 : s.dc ? pulse * 0.3 : amp * Math.min(1.3, v.P / 3);
+    const bright = s.broken ? 0 : s.dc ? Math.abs(pulse) * 0.3 : amp * Math.min(1.3, v.P / 3);
     glow.setAttribute("opacity", Math.min(1, bright).toFixed(2));
     glow.setAttribute("r", (20 + 26 * Math.min(1.3, bright)).toFixed(1));
     filament.style.stroke = s.broken ? "#9aa1a9" : bright > 0.1 ? "#d98a10" : "#6b5a3a";
@@ -84,7 +84,8 @@
   new IntersectionObserver((en) => { visible = en[en.length - 1].isIntersecting; if (visible) run(); }).observe($("stage"));
   document.addEventListener("visibilitychange", () => { visible = !document.hidden; if (visible) run(); });
   buttons("n1", "N1"); buttons("n2", "N2");
-  $("run").addEventListener("click", () => { s.on = !s.on; if (s.on && s.dc) pulse = 1; sync(); run(); });
+  $("run").addEventListener("click", () => { s.on = !s.on; if (s.dc) pulse = s.on ? 1 : -1; // uitschakelen: de flux verdwijnt en wekt een omgekeerde puls op
+    sync(); run(); });
   $("dc").addEventListener("click", () => { s.dc = !s.dc; if (s.on) pulse = 1; sync(); });
   $("u1").addEventListener("input", (e) => { s.U1 = +e.target.value; sync(); });
   $("reset").addEventListener("click", () => { Object.assign(s, { on: false, dc: false, U1: 12, N1: 400, N2: 200, broken: false }); $("u1").value = 12; sync(); parts.select(null); });

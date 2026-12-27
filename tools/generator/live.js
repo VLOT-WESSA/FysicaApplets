@@ -65,10 +65,10 @@
     flows.right.style.opacity = op; flows.left.style.opacity = op;
     flows.right.style.strokeDashoffset = (dirOut * flowOff).toFixed(1);
     flows.left.style.strokeDashoffset = (-dirOut * flowOff).toFixed(1);
-    needle.setAttribute("transform", `rotate(${(live ? rel * 58 : 0).toFixed(1)} 27 29)`);
+    needle.setAttribute("transform", `rotate(${(live ? rel * 58 : 0).toFixed(1)} 21 23)`);
     graph("gPhi", "phi", m.flux); graph("gU", "out", m.Umax);
     setText("rW", fmt(m.w, 2) + " rad/s");
-    setText("rPhi", fmt(m.flux * 1000, 1) + " mWb");
+    setText("rPhi", fmt(m.flux * 1000 / s.N, 2) + " mWb");
     setText("rUmax", volt(m.Umax));
     setText("rU", live ? volt(m.out) : "–");
     const deg = (((alfa * 180 / Math.PI) % 180) + 180) % 180;

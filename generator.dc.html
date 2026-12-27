@@ -278,7 +278,7 @@
       </div>
       <div class="panel-card">
         <div class="row"><span>Hoeksnelheid ω = 2π·f</span><b id="rW">–</b></div>
-        <div class="row"><span>Maximale flux N·B·A</span><b id="rPhi">–</b></div>
+        <div class="row"><span>Maximale flux B·A</span><b id="rPhi">–</b></div>
         <div class="row"><span>Topspanning U<sub>max</sub> = N·B·A·ω</span><b id="rUmax">–</b></div>
         <div class="row"><span>Spanning nu</span><b id="rU">–</b></div>
         <div class="eq">Φ = B·A·cos(ωt) &nbsp;·&nbsp; U = N·B·A·ω·sin(ωt)</div>
@@ -1366,10 +1366,10 @@ function coilPath(D, th) {
     flows.right.style.opacity = op; flows.left.style.opacity = op;
     flows.right.style.strokeDashoffset = (dirOut * flowOff).toFixed(1);
     flows.left.style.strokeDashoffset = (-dirOut * flowOff).toFixed(1);
-    needle.setAttribute("transform", `rotate(${(live ? rel * 58 : 0).toFixed(1)} 27 29)`);
+    needle.setAttribute("transform", `rotate(${(live ? rel * 58 : 0).toFixed(1)} 21 23)`);
     graph("gPhi", "phi", m.flux); graph("gU", "out", m.Umax);
     setText("rW", fmt(m.w, 2) + " rad/s");
-    setText("rPhi", fmt(m.flux * 1000, 1) + " mWb");
+    setText("rPhi", fmt(m.flux * 1000 / s.N, 2) + " mWb");
     setText("rUmax", volt(m.Umax));
     setText("rU", live ? volt(m.out) : "–");
     const deg = (((alfa * 180 / Math.PI) % 180) + 180) % 180;
