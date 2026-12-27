@@ -169,6 +169,7 @@ class Component extends DCLogic {
     if (pts.length < 2) return null;
     const n = pts.length, sx = pts.reduce((a, p) => a + p.U, 0), sy = pts.reduce((a, p) => a + p.I, 0);
     const sxx = pts.reduce((a, p) => a + p.U * p.U, 0), sxy = pts.reduce((a, p) => a + p.U * p.I, 0);
+    if (n * sxx - sx * sx < 1e-9) return null; // alle punten bij dezelfde spanning
     const a = (n * sxy - sx * sy) / (n * sxx - sx * sx), b = (sy - a * sx) / n;
     return { a, b, U0: -b / a };
   }

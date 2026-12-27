@@ -186,8 +186,8 @@ class Component extends DCLogic {
   drawRC(ctx) {
     const st = this.state; const I = this.rcI();
     ctx.strokeStyle = '#5d574d'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
-    const xl = 50, xm = 175, xr = 330, yt = 80, yb = 330, xs = 260;
-    // draden: bron - S1 - knooppunt - R - C - terug; S2 tussen knooppunt en onderdraad
+    const xl = 50, xm = 240, xr = 330, yt = 80, yb = 330, xs = 170;
+    // draden: bron - S1 - knooppunt - R - C - terug; S2 tussen knooppunt en onderdraad, zodat C via R ontlaadt
     ctx.beginPath(); ctx.moveTo(xl, 180); ctx.lineTo(xl, yt); ctx.lineTo(95, yt);
     ctx.moveTo(135, yt); ctx.lineTo(xm - 30, yt); ctx.moveTo(xm + 30, yt); ctx.lineTo(xr, yt); ctx.lineTo(xr, 198);
     ctx.moveTo(xr, 212); ctx.lineTo(xr, 265); ctx.moveTo(xr, 295); ctx.lineTo(xr, yb); ctx.lineTo(xl, yb); ctx.lineTo(xl, 230);
@@ -346,8 +346,10 @@ class Component extends DCLogic {
     // counts: free charges ~ sigma, field lines ~ E
     const K = 290;
     const cap = Math.floor(hp / 11);
-    const nQ = Math.min(cap, Math.round(E / 1000 * er * hp / K));
-    const nE = Math.min(cap, Math.round(E / 1000 * hp / K));
+    // past het aantal niet op de plaat, dan krimpen lading en veldlijnen samen: hun verhouding blijft εᵣ
+    const krimp = Math.min(1, cap / Math.max(1e-9, E / 1000 * er * hp / K));
+    const nQ = Math.round(E / 1000 * er * hp / K * krimp);
+    const nE = Math.round(E / 1000 * hp / K * krimp);
     const ys = (n, i) => yTop + my + hp * (i + 0.5) / n;
     const fringe = er > 1 ? 0 : 1;
 

@@ -174,7 +174,7 @@ class Component extends DCLogic {
   phiTarget() {
     if (!this.isOn()) return 0;
     const phiMax = Math.asin(Math.min(0.98, this.maxBarX / this.Lsw));
-    const phi = Math.min(Math.atan(0.06 * this.state.amps), phiMax);
+    const phi = Math.atan(this.state.amps / 10 * Math.tan(phiMax)); // tan φ = F/F_z, dus evenredig met I
     return phi * this.forceSign();
   }
 

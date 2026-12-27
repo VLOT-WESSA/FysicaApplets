@@ -340,8 +340,8 @@ class Component extends DCLogic {
     // polarity labels
     ctx.font = "700 14px 'Atkinson Hyperlegible', sans-serif"; ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#b8472f'; ctx.fillText(plusLeft ? '+' : '\u2212', cxc - gap, yRail - 24);
-    ctx.fillStyle = '#2f55a4'; ctx.fillText(plusLeft ? '\u2212' : '+', cxc + gap, yRail - 24);
+    ctx.fillStyle = plusLeft ? '#b8472f' : '#2f55a4'; ctx.fillText(plusLeft ? '+' : '\u2212', cxc - gap, yRail - 24);
+    ctx.fillStyle = plusLeft ? '#2f55a4' : '#b8472f'; ctx.fillText(plusLeft ? '\u2212' : '+', cxc + gap, yRail - 24);
     // voltage label
     ctx.fillStyle = '#3a352c'; ctx.font = "600 13px 'IBM Plex Mono', monospace"; ctx.textBaseline = 'top';
     ctx.fillText('U = ' + this.state.voltage.toFixed(1) + ' V', cxc, yRail + 16);
@@ -456,7 +456,7 @@ class Component extends DCLogic {
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fillStyle = '#fffffe'; ctx.fill();
     ctx.clip();
-    const nmToPx = R / 700;
+    const nmToPx = R / 800;
     const rpx = (this.selR * 1e9) * nmToPx;
     ctx.beginPath(); ctx.arc(cx, cy, rpx, 0, 6.2832); ctx.fillStyle = this.props.dropColor ?? '#c67b19'; ctx.fill();
     ctx.strokeStyle = '#2d2b27'; ctx.fillStyle = '#2d2b27';
@@ -464,7 +464,7 @@ class Component extends DCLogic {
     ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
     ctx.font = "600 13px 'Atkinson Hyperlegible', sans-serif"; ctx.textAlign = 'center';
-    for (let nm = 50; nm <= 680; nm += 25) {
+    for (let nm = 50; nm <= 780; nm += 25) {
       const off = nm * nmToPx;
       const major = nm % 100 === 0, mid = nm % 50 === 0;
       const t = major ? 13 : mid ? 9 : 5;
@@ -473,7 +473,7 @@ class Component extends DCLogic {
       ctx.beginPath(); ctx.moveTo(cx - off, cy - t); ctx.lineTo(cx - off, cy + t); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - t, cy + off); ctx.lineTo(cx + t, cy + off); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - t, cy - off); ctx.lineTo(cx + t, cy - off); ctx.stroke();
-      if (major && nm <= 600) {
+      if (major && nm <= 700) {
         ctx.fillText(String(nm), cx + off, cy + 26);
         ctx.fillText(String(nm), cx - off, cy + 26);
       }

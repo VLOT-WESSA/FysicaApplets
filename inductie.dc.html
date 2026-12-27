@@ -68,7 +68,7 @@
           <div class="row"><span class="lbl">Aantal windingen N</span><span class="val">{{ NStr }}</span></div>
           <div class="sl"><input type="range" min="50" max="2000" step="50" value="{{ N }}" onInput="{{ onN }}"></div>
           <div class="row"><span class="lbl">Valhoogte boven de spoel</span><span class="val">{{ hStr }}</span></div>
-          <div class="sl"><input type="range" min="0.05" max="0.30" step="0.01" value="{{ h0 }}" onInput="{{ onH }}"></div>
+          <div class="sl"><input type="range" min="0.05" max="0.24" step="0.01" value="{{ h0 }}" onInput="{{ onH }}"></div>
           <div class="row"><span class="lbl">Magneten op elkaar</span><span class="val">{{ nmStr }}</span></div>
           <div class="sl"><input type="range" min="1" max="2" step="1" value="{{ nm }}" onInput="{{ onNm }}"></div>
           <div style="font-size:12px;color:var(--muted);margin-top:2px">Aangesloten op de spoel</div>
@@ -120,7 +120,7 @@
           <div class="row"><span>U<sub>s</sub> / U<sub>p</sub></span><span>{{ uRatioStr }}</span></div>
           <div class="row"><span>Secundaire stroom I<sub>s</sub></span><span>{{ IsStr }}</span></div>
           <div class="row"><span>Primaire stroom I<sub>p</sub></span><span>{{ IpStr }}</span></div>
-          <div class="row"><span>Vermogen P<sub>p</sub> &asymp; P<sub>s</sub></span><span>{{ PStr }}</span></div>
+          <div class="row"><span>{{ PLbl }}</span><span>{{ PStr }}</span></div>
         </div>
         <div class="note">
           <div class="mono">U<sub>s</sub> / U<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> = I<sub>p</sub> / I<sub>s</sub></div>
@@ -138,15 +138,15 @@ class Component extends DCLogic {
   MU0 = 4 * Math.PI * 1e-7;
   state = {
     tab: 'mag',
-    N: 1000, h0: 0.30, nm: 1, meter: 'led', slow: true, showLenz: false, showField: false,
+    N: 1000, h0: 0.24, nm: 1, meter: 'led', slow: true, showLenz: false, showField: false,
     gN: 100, gB: 0.4, gA: 100, gf: 0.5, coll: 'ring', gRun: true,
     Np: 600, Ns: 300, Up: 4, Rl: 100, dc: false, yoke: true, on: true
   };
   // magneet: z = positie van het midden t.o.v. het midden van de spoel (m, omhoog positief)
-  z = 0.30; vz = 0; mode = 'idle'; flip = false; dragging = false; hist = []; tSim = 0; peak = 0; ledR = 0; ledY = 0; emf = 0;
+  z = 0.24; vz = 0; mode = 'idle'; flip = false; dragging = false; hist = []; tSim = 0; peak = 0; ledR = 0; ledY = 0; emf = 0;
   gTh = 0; gHist = []; gT = 0;
   trT = 0; trHist = []; dcT = 999; dcSign = 0;
-  k = 1100; coilY = 330; coilR = 0.016; coilL = 0.04; magL = 0.02;
+  k = 1050; coilY = 335; coilR = 0.016; coilL = 0.04; magL = 0.02;
 
   componentDidMount() {
     this.setupCanvas();
@@ -174,7 +174,7 @@ class Component extends DCLogic {
   zToY(z) { return this.coilY - z * this.k; }
   yToZ(y) { return (this.coilY - y) / this.k; }
   zMin() { return this.yToZ(545) + this.magL / 2; }
-  zMax() { return this.yToZ(18) - this.magL / 2; }
+  zMax() { return this.yToZ(18) - this.magL * this.state.nm / 2; }
   onDown = (e) => {
     if (this.state.tab !== 'mag') return;
     const p = this.toPx(e); const my = this.zToY(this.z); const half = this.magL * this.state.nm * this.k / 2 + 8;
@@ -454,7 +454,7 @@ class Component extends DCLogic {
       onSwitch: () => { const on = !st.on; this.setState({ on }); this.dcT = 0; this.dcSign = on ? 1 : -1; },
       switchLabel: st.on ? 'Bron uitschakelen' : 'Bron inschakelen',
       ratioStr: this.fmt(st.Ns / st.Np, 2), UsStr: this.fmt(Us, 2) + ' V', uRatioStr: st.on && !st.dc ? this.fmt(Us / st.Up, 2) : '—',
-      IsStr: I(Is), IpStr: I(Ip), PStr: this.fmt(Us * Is, 2) + ' W',
+      IsStr: I(Is), IpStr: st.yoke ? I(Ip) : 'groter door lekflux', PLbl: st.yoke ? 'Vermogen P\u209A \u2248 P\u209B' : 'Vermogen P\u209B', PStr: this.fmt(Us * Is, 2) + ' W',
     };
   }
 }

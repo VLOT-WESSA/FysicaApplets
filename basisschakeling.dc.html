@@ -174,7 +174,7 @@ class Component extends DCLogic {
     if (st.mode === 'rSerie') { Rt = R1 + R2 + R3; const i = on * U / Rt; I = { tot: i, R1: i, R2: i, R3: i }; V = { R1: i * R1, R2: i * R2, R3: i * R3 }; }
     else if (st.mode === 'rPar') { Rt = 1 / (1 / R1 + 1 / R2 + 1 / R3); I = { R1: on * U / R1, R2: on * U / R2, R3: on * U / R3 }; I.tot = I.R1 + I.R2 + I.R3; V = { R1: on * U, R2: on * U, R3: on * U }; }
     else { const R23 = 1 / (1 / R2 + 1 / R3); Rt = R1 + R23; const i = on * U / Rt; const u23 = i * R23; I = { tot: i, R1: i, R2: u23 / R2, R3: u23 / R3 }; V = { R1: i * R1, R2: u23, R3: u23 }; }
-    V.bron = on * U;
+    V.bron = U; // de voltmeter staat rechtstreeks over de bron, ook met open schakelaar
     return { Rt, I, V, P: on * U * I.tot };
   }
   resistor(ctx, x, y, vertical, label, hiA, hiV, txt, left) {
@@ -270,7 +270,7 @@ class Component extends DCLogic {
     const len = Math.hypot(x2 - x1, y2 - y1);
     const n = Math.max(1, Math.round(len / 30));
     for (let i = 0; i < n; i++) {
-      let t = ((i / n) + this.phase * (0.25 + cur * 1.1)) % 1;
+      let t = ((i / n) + this.phase * cur * 190 / len) % 1; // zelfde stroom = zelfde snelheid, in elk draadstuk
       if (t < 0) t += 1;
       const ex = x1 + (x2 - x1) * t, ey = y1 + (y2 - y1) * t;
       ctx.beginPath(); ctx.arc(ex, ey, 3.4, 0, 6.2832);

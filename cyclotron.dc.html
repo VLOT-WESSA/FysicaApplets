@@ -146,9 +146,10 @@ class Component extends DCLogic {
       const u = Math.cos(2 * Math.PI * this.fosc() * this.t);
       const dE = p.q * this.state.U * 1e3 * u * dir;
       const Emin = 0.02 * p.q * this.state.U * 1e3;
-      this.Ek = Math.max(Emin, this.Ek + dE);
-      const sp = Math.sqrt(2 * this.Ek / p.m), cur = Math.hypot(this.vel.x, this.vel.y);
-      this.vel.x *= sp / cur; this.vel.y *= sp / cur;
+      // het elektrische veld in de spleet staat langs x: alleen v_x verandert
+      const vx2 = this.vel.x * this.vel.x + 2 * dE / p.m, vy2 = this.vel.y * this.vel.y;
+      this.vel.x = dir * Math.sqrt(Math.max(vx2, 2 * Emin / p.m - vy2, 0));
+      this.Ek = 0.5 * p.m * (this.vel.x * this.vel.x + vy2);
       this.n++;
       this.kicks.push({ t: this.t, u: u * dir, gain: dE > 0 });
       this.ekHist.push({ t: this.t, e: this.Ek });
@@ -156,7 +157,9 @@ class Component extends DCLogic {
     const rr = Math.hypot(this.pos.x, this.pos.y);
     const ang = Math.atan2(this.pos.y, this.pos.x) * 180 / Math.PI;
     const rOrb = p.m * Math.hypot(this.vel.x, this.vel.y) / (p.q * B);
-    if (rOrb > this.R * 0.86 && rr > this.R * 0.84 && ang > 38 && ang < 62) {
+    // de afbuigplaat vangt de laatste baan op: een omwenteling later zou het deeltje de wand raken
+    const volgende = rOrb * Math.sqrt(1 + 2 * p.q * this.state.U * 1e3 / this.Ek);
+    if (volgende > this.R * 0.97 && rr > this.R * 0.8 && ang > 38 && ang < 62) {
       // afbuigplaat: bundel wordt iets naar buiten gebogen en verlaat het veld rechtdoor
       this.exited = true;
       const a = -0.22, c = Math.cos(a), s = Math.sin(a);

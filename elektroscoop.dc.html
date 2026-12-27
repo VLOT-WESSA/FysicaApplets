@@ -83,10 +83,12 @@ class Component extends DCLogic {
   s() { return this.STAAF[this.state.staaf][1] || this.state.geheim; }
   f(d) { return Math.max(0, (1 / (1 + (d / 90) * (d / 90)) - 0.0826) / 0.9174); }
   // verdeling van de lading: reepjes L en plaat P (eenheid: een getekend teken)
-  mod(st = this.state) { const c = st.d === 0 && !st.aard, inv = (c ? 2.7 : 6) * this.s() * this.f(st.d), L = st.aard ? 0 : st.q / 2 + inv, P = st.aard ? -inv : st.q / 2 - inv; return { L, P, tot: L + P, hoek: 55 * Math.tanh(Math.abs(L) / 3.2) }; }
+  inv(st = this.state) { return (st.d === 0 ? 2.7 : 5) * this.s() * this.f(st.d); }
+  // geaard: de reepjes zijn neutraal (L = 0), dus blijft er -2·inv op de plaat
+  mod(st = this.state) { const inv = this.inv(st), L = st.aard ? 0 : st.q / 2 + inv, P = st.aard ? -2 * inv : st.q / 2 - inv; return { L, P, tot: L + P, hoek: 55 * Math.tanh(Math.abs(L) / 3.2) }; }
   zetD(d) { d = Math.max(0, Math.min(300, d)); const st = this.state, o = { d }; if (d < 4) { o.d = 0; if (!st.aard) o.q = 7 * this.s(); } this.doel = null; this.setState(o); }
   naar(d) { this.doel = d; }
-  aarden() { const st = this.state; if (!st.aard) this.setState({ aard: true, q: -6 * this.s() * this.f(st.d) }); else this.setState({ aard: false, q: -6 * this.s() * this.f(st.d) }); }
+  aarden() { const st = this.state; if (!st.aard) this.setState({ aard: true, q: -2 * this.inv() }); else this.setState({ aard: false, q: -2 * this.inv() }); }
   begin() { this.h = this.mod().hoek; this.setState({ geheim: Math.random() < 0.5 ? -1 : 1 }); }
   stap(dt) {
     if (this.doel != null) { const d = this.state.d, v = 260 * dt, n = Math.abs(this.doel - d) <= v ? this.doel : d + Math.sign(this.doel - d) * v, klaar = n === this.doel; const doel = this.doel; this.zetD(n); this.doel = klaar ? null : doel; }
@@ -133,7 +135,7 @@ class Component extends DCLogic {
     if (st.aard) return 'De elektroscoop is geaard. Is er geen geladen staaf in de buurt, dan is hij neutraal.';
     if (st.d === 0) return 'Bij contact gaat er lading over tussen de staaf en de plaat. De elektroscoop krijgt hetzelfde teken als de staaf.';
     if (n && Math.abs(st.q) < 0.3) return 'Influentie: de ' + a + ' staaf ' + (s > 0 ? 'trekt elektronen naar de plaat' : 'duwt elektronen naar de reepjes') + '. Beide reepjes krijgen hetzelfde teken als de staaf en stoten elkaar af. In totaal blijft de elektroscoop neutraal.';
-    if (n) return Math.sign(st.q) === s ? 'De elektroscoop had al hetzelfde teken als de staaf. De reepjes gaan nog verder open.' : 'De elektroscoop had het tegengestelde teken. ' + (Math.sign(m.L) === s ? 'De reepjes gingen eerst dicht en staan nu weer open, met het teken van de staaf.' : 'De reepjes gaan dichter bij elkaar staan.');
+    if (n) return Math.sign(st.q) === s ? 'De elektroscoop had al hetzelfde teken als de staaf. De reepjes gaan nog verder open.' : Math.abs(m.L) < 0.3 ? 'De lading op de plaat wordt vastgehouden door de staaf. De reepjes blijven neutraal en dicht. Haal nu de staaf weg: de lading verdeelt zich en de reepjes gaan open.' : 'De elektroscoop had het tegengestelde teken. ' + (Math.sign(m.L) === s ? 'De reepjes gingen eerst dicht en staan nu weer open, met het teken van de staaf.' : 'De reepjes gaan dichter bij elkaar staan.');
     if (Math.abs(st.q) >= 0.3) return 'De elektroscoop is ' + (st.q > 0 ? 'positief: hij heeft te weinig elektronen' : 'negatief: hij heeft te veel elektronen') + '. De lading verdeelt zich over de plaat en de reepjes. Raak de plaat aan zonder staaf om te ontladen.';
     return 'De elektroscoop is neutraal: evenveel positieve als negatieve lading. Breng de staaf dichterbij, of sleep ze tot tegen de plaat.';
   }

@@ -154,7 +154,7 @@ class Component extends DCLogic {
     if (!this.lastTs) this.lastTs = ts;
     let dt = (ts - this.lastTs) / 1000; if (dt > 0.05) dt = 0.05;
     this.lastTs = ts;
-    this.phase += dt * (0.4 + this.current() * 7);
+    this.phase += dt * this.current() * 14; // snelheid evenredig met I
     this.draw();
     this.raf = requestAnimationFrame(this.loop);
   };
@@ -172,7 +172,7 @@ class Component extends DCLogic {
     const len = Math.hypot(x2 - x1, y2 - y1);
     const n = Math.max(1, Math.round(len / 30));
     for (let i = 0; i < n; i++) {
-      let t = ((i / n) + this.phase * 0.09 * (this.dir || 1)) % 1; if (t < 0) t += 1;
+      let t = ((i / n) + this.phase * 18 / len * (this.dir || 1)) % 1; if (t < 0) t += 1;
       const ex = x1 + (x2 - x1) * t, ey = y1 + (y2 - y1) * t;
       ctx.beginPath(); ctx.arc(ex, ey, 3.3, 0, 6.2832);
       ctx.fillStyle = '#3890c6'; ctx.fill();
@@ -311,7 +311,7 @@ class Component extends DCLogic {
       uSize: this.fSize(this.norm(voltage, this.U)),
       rSize: this.fSize(this.norm(resistance, this.R)),
       iSize: this.fSize(Math.min(1, I / 0.6)),
-      calcStr: 'I = ' + voltage.toFixed(1).replace('.', ',') + ' V / ' + Math.round(resistance) + ' \u03A9',
+      calcStr: !this.state.closed ? 'schakelaar open: I = 0' : 'I = ' + voltage.toFixed(1).replace('.', ',') + ' V / ' + Math.round(resistance) + ' \u03A9',
       onU: (e) => this.set('voltage', e),
       onR: (e) => this.set('resistance', e),
       toggleSwitch: () => this.setState({ closed: !this.state.closed }),
