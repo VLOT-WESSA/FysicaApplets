@@ -311,7 +311,7 @@ class Component extends DCLogic {
     if (st.showLenz && cur) {
       // e > 0: moment spoel omhoog -> bovenkant N, stroom vooraan naar rechts
       for (const yy of [cy - L / 4, cy + L / 4]) {
-        const dir = cur; ctx.fillStyle = '#c8443a';
+        const dir = cur; ctx.fillStyle = '#e0a020';
         const ax = cx + dir * 4, ay = yy + 6.5;
         ctx.beginPath(); ctx.moveTo(ax + dir * 9, ay); ctx.lineTo(ax - dir * 3, ay - 6); ctx.lineTo(ax - dir * 3, ay + 6); ctx.closePath(); ctx.fill();
       }
@@ -355,7 +355,7 @@ class Component extends DCLogic {
     }
     // graphs
     const tw = st.slow ? 0.6 : 3;
-    this.graph(ctx, 560, 20, 345, 245, 'Flux N·Φ (mWb)', this.hist, 'p', '#3a6fb8', v => this.fmt(v * 1000, 2), tw, this.tSim);
+    this.graph(ctx, 560, 20, 345, 245, 'Flux N·Φ (mWb)', this.hist, 'p', '#1f7f86', v => this.fmt(v * 1000, 2), tw, this.tSim);
     this.graph(ctx, 560, 285, 345, 255, 'Inductiespanning U', this.hist, 'e', '#c8443a', v => this.uStr(v), tw, this.tSim);
     ctx.fillStyle = '#4f5b69'; ctx.font = "500 12.5px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillText(st.slow ? 'Slow motion (×0,12)' : 'Echte tijd', 14, 12);

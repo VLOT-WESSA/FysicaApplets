@@ -193,17 +193,17 @@ class Component extends DCLogic {
     if (hiA) { if (vertical) this.meterSym(ctx, x, y + 52, 'A'); else this.meterSym(ctx, x + 52, y, 'A'); }
     ctx.textBaseline = 'alphabetic';
   }
-  meterSym(ctx, x, y, l) { ctx.fillStyle = '#fff'; ctx.strokeStyle = l === 'A' ? '#c0392b' : '#7a5ab8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.fillStyle = ctx.strokeStyle; ctx.font = "700 13px 'Atkinson Hyperlegible', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(l, x, y + 0.5); }
+  meterSym(ctx, x, y, l) { ctx.fillStyle = '#fff'; ctx.strokeStyle = l === 'A' ? '#8a6100' : '#7a5ab8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.fillStyle = ctx.strokeStyle; ctx.font = "700 13px 'Atkinson Hyperlegible', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(l, x, y + 0.5); }
   drawR(ctx) {
     const st = this.state, W = this.W, H = this.H, m = this.rModel();
     const xL = Math.max(150, W * 0.20), xR = W - Math.max(110, W * 0.14);
     const yT = H * 0.25, yB = H * 0.78, ymid = (yT + yB) / 2, gap = 9;
     const xSw = xL + (xR - xL) * 0.13, swGap = 18;
     const lbl = (k) => k + ' = ' + this.fmtR(st[k]);
-    const meas = (k) => st.showAll ? [this.fmtR(st[k]), this.fmtI3(m.I[k]), m.V[k].toFixed(2) + ' V'] : [this.fmtR(st[k])];
+    const meas = (k) => st.showAll ? [this.fmtR(st[k]), this.fmtI3(m.I[k]), m.V[k].toFixed(2).replace('.', ',') + ' V'] : [this.fmtR(st[k])];
     this.drawWire(ctx, xL, yT, xSw - swGap, yT);
     this.drawWire(ctx, xL, yT, xL, ymid - gap); this.drawWire(ctx, xL, ymid + gap, xL, yB);
-    this.battery(ctx, xL, ymid, st.voltage.toFixed(1));
+    this.battery(ctx, xL, ymid, st.voltage.toFixed(1).replace('.', ','));
     this.switchSym(ctx, xSw, yT, st.closed);
     if (st.volt === 'bron') { ctx.strokeStyle = '#7a5ab8'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(xL, yT + 20); ctx.lineTo(xL - 70, yT + 20); ctx.lineTo(xL - 70, yB - 20); ctx.lineTo(xL, yB - 20); ctx.stroke(); ctx.setLineDash([]); this.meterSym(ctx, xL - 70, ymid + 40, 'V'); }
     const ammTot = st.amm === 'tot';
@@ -286,7 +286,7 @@ class Component extends DCLogic {
     if (!this.state.showArrow || !on) return;
     const a = Math.atan2(dy, dx);
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    ctx.fillStyle = '#b5771b';
+    ctx.fillStyle = '#e0a020';
     ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-7, -8); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#9d793f'; ctx.font = '700 13px IBM Plex Mono, monospace'; ctx.textAlign = 'center';
     ctx.save(); ctx.rotate(-a); ctx.fillText('I', 0, -14); ctx.restore();
@@ -373,7 +373,7 @@ class Component extends DCLogic {
     this.electrons(ctx, x1, y0, x0, y0, I);
     this.electrons(ctx, x0, y0, x0, ymid - gap, I);
     // components
-    this.battery(ctx, x0, ymid, this.state.voltage.toFixed(1));
+    this.battery(ctx, x0, ymid, this.state.voltage.toFixed(1).replace('.', ','));
     this.switchSym(ctx, xSw, y0, this.state.closed);
     if (md.twoB) {
       this.lamp(ctx, x0 + (x1 - x0) * 0.55, y0, this.glow(md.Pa), 'L1');
@@ -416,7 +416,7 @@ class Component extends DCLogic {
     this.electrons(ctx, xA, yT, xL, yT, md.Itot);
     this.electrons(ctx, xL, yT, xL, ymid - gap, md.Itot);
     // components
-    this.battery(ctx, xL, ymid, this.state.voltage.toFixed(1));
+    this.battery(ctx, xL, ymid, this.state.voltage.toFixed(1).replace('.', ','));
     this.switchSym(ctx, xSw, yT, this.state.closed);
     this.lamp(ctx, xA, ymid, this.glow(md.Pa), 'L1', 'left');
     this.lamp(ctx, xB, ymid, this.glow(md.Pb), 'L2', 'right');
@@ -431,13 +431,13 @@ class Component extends DCLogic {
   }
 
   fmtI(I) {
-    if (I >= 1) return I.toFixed(2) + ' A';
+    if (I >= 1) return I.toFixed(2).replace('.', ',') + ' A';
     if (I >= 0.001) return (I * 1000).toFixed(0) + ' mA';
     return '0 mA';
   }
-  fmtI3(I) { return I >= 0.1 ? I.toFixed(3) + ' A' : (I * 1000).toFixed(2) + ' mA'; }
-  fmtR(R) { return R >= 1000 ? (R / 1000).toFixed(2) + ' k\u03A9' : Math.round(R) + ' \u03A9'; }
-  fmtP(P) { return P >= 1 ? P.toFixed(2) + ' W' : (P * 1000).toFixed(0) + ' mW'; }
+  fmtI3(I) { return I >= 0.1 ? I.toFixed(3).replace('.', ',') + ' A' : (I * 1000).toFixed(2).replace('.', ',') + ' mA'; }
+  fmtR(R) { return R >= 1000 ? (R / 1000).toFixed(2).replace('.', ',') + ' k\u03A9' : Math.round(R) + ' \u03A9'; }
+  fmtP(P) { return P >= 1 ? P.toFixed(2).replace('.', ',') + ' W' : (P * 1000).toFixed(0) + ' mW'; }
 
   renderVals() {
     const md = this.isR() ? (() => { const m = this.rModel(); return { Itot: m.I.tot, Rtot: m.Rt, Pa: m.P, Pb: 0 }; })() : this.model();
@@ -477,13 +477,13 @@ class Component extends DCLogic {
     return {
       stageRef: this.stageRef,
       voltage: this.state.voltage, resistance: this.state.resistance,
-      uStr: this.state.voltage.toFixed(1), rStr: Math.round(this.state.resistance).toString(),
+      uStr: this.state.voltage.toFixed(1).replace('.', ','), rStr: Math.round(this.state.resistance).toString(),
       iStr: this.fmtI(md.Itot), rTotStr: this.fmtR(md.Rtot), pStr: this.fmtP(md.Pa + md.Pb),
       onU: (e) => this.setState({ voltage: Number(e.target.value) }),
       onR: (e) => this.setState({ resistance: Number(e.target.value) }),
       modeItems, rModeItems, rPickers, ammOpts, voltOpts,
       isRMode: this.isR(), isLampMode: !this.isR(),
-      ammStr: this.fmtI3(rm.I[st.amm] || 0), voltStr: (rm.V[st.volt] || 0).toFixed(2) + ' V',
+      ammStr: this.fmtI3(rm.I[st.amm] || 0), voltStr: (rm.V[st.volt] || 0).toFixed(2).replace('.', ',') + ' V',
       toggleAll: () => this.setState({ showAll: !st.showAll }), allLabel: st.showAll ? 'Alle meetwaarden verbergen' : 'Alle meetwaarden tonen',
       allStyle: 'min-height:32px;font-size:12.5px;border-radius:4px;cursor:pointer;border:1px solid var(--rule);background:#fff;color:var(--ink)',
       toggleSwitch: () => this.setState({ closed: !this.state.closed }),

@@ -292,9 +292,9 @@ class Component extends DCLogic {
     if (across > 0.001) {
       const T = this.state.width / across;
       const drift = down * T;
-      timeStr = T.toFixed(1) + ' s';
+      timeStr = T.toFixed(1).replace('.', ',') + ' s';
       const ad = Math.abs(drift);
-      driftStr = ad.toFixed(1) + ' m ' + (ad < 0.5 ? '' : (drift > 0 ? 'afw.' : 'opw.'));
+      driftStr = ad.toFixed(1).replace('.', ',') + ' m ' + (ad < 0.5 ? '' : (drift > 0 ? 'afw.' : 'opw.'));
       if (ad < 1) { verdict = 'steekt recht over'; verdBg = 'rgba(31,158,143,0.2)'; verdFg = '#219c8d'; }
       else if (drift > 0) { verdict = 'drijft stroomafwaarts'; verdBg = 'rgba(74,141,245,0.16)'; verdFg = '#598ada'; }
       else { verdict = 'drijft stroomopwaarts'; verdBg = 'rgba(200,116,29,0.16)'; verdFg = '#bd752e'; }
@@ -304,11 +304,11 @@ class Component extends DCLogic {
     return {
       stageRef: this.stageRef,
       vb: this.state.vb, ang: this.state.ang, vr: this.state.vr, width: this.state.width,
-      vbStr: this.state.vb.toFixed(1) + ' m/s',
+      vbStr: this.state.vb.toFixed(1).replace('.', ',') + ' m/s',
       angStr: (this.state.ang > 0 ? '+' : '') + this.state.ang + '\u00B0',
-      vrStr: this.state.vr.toFixed(1) + ' m/s',
+      vrStr: this.state.vr.toFixed(1).replace('.', ',') + ' m/s',
       widthStr: this.state.width + ' m',
-      vResStr: vRes.toFixed(2) + ' m/s',
+      vResStr: vRes.toFixed(2).replace('.', ',') + ' m/s',
       timeStr, driftStr, verdict, verdBg, verdFg,
       playLbl: this.state.arrived ? 'Opnieuw' : (this.state.running ? 'Pauze' : 'Start'),
       onVb: (e) => { this.resetBoat(); this.setState({ vb: Number(e.target.value), running: false, arrived: false }); },

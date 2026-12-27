@@ -87,13 +87,13 @@
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:13px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px">
         <span style="font-size:12px;font-weight:600;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted)">Weergave (uit bij start)</span>
         <button onClick="{{ toggleCurrent }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;border:1px solid {{ curBorder }};background:{{ curBg }};color:var(--ink)">
-          <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#e0503a"></span>Stroomzin <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ curState }}</span>
+          <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#e0a020"></span>Stroomzin <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ curState }}</span>
         </button>
         <button onClick="{{ toggleField }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;border:1px solid {{ fieldBorder }};background:{{ fieldBg }};color:var(--ink)">
-          <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#3a6fb8"></span>Magneetveld <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ fieldState }}</span>
+          <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#1f7f86"></span>Magneetveld <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ fieldState }}</span>
         </button>
         <button onClick="{{ toggleForce }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;border:1px solid {{ forceBorder }};background:{{ forceBg }};color:var(--ink)">
-          <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#7a4fc0;border:1px solid #c9c2b4"></span>Lorentzkracht <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ forceState }}</span>
+          <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#a3302a;border:1px solid #c9c2b4"></span>Lorentzkracht <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ forceState }}</span>
         </button>
       </div>
 
@@ -102,17 +102,17 @@
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:9px">
           <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:4px;background:#f6f3ec">
             <span style="font-size:12.5px;font-weight:600;width:78px;color:var(--ink)">Duim</span>
-            <span style="width:10px;height:10px;border-radius:3px;background:#7a4fc0;flex:none"></span>
+            <span style="width:10px;height:10px;border-radius:3px;background:#a3302a;flex:none"></span>
             <span style="font-size:12.5px;color:#4a443a">Kracht F</span>
           </div>
           <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:4px;background:#f6f3ec">
             <span style="font-size:12.5px;font-weight:600;width:78px;color:var(--ink)">Wijsvinger</span>
-            <span style="width:10px;height:10px;border-radius:3px;background:#e0503a;flex:none"></span>
+            <span style="width:10px;height:10px;border-radius:3px;background:#e0a020;flex:none"></span>
             <span style="font-size:12.5px;color:#4a443a">Stroom I</span>
           </div>
           <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:4px;background:#f6f3ec">
             <span style="font-size:12.5px;font-weight:600;width:78px;color:var(--ink)">Middelvinger</span>
-            <span style="width:10px;height:10px;border-radius:3px;background:#3a6fb8;flex:none"></span>
+            <span style="width:10px;height:10px;border-radius:3px;background:#1f7f86;flex:none"></span>
             <span style="font-size:12.5px;color:#4a443a">Veld B</span>
           </div>
         </div>
@@ -273,7 +273,7 @@ class Component extends DCLogic {
     const susB = { x: bp.x, y: bp.y, z: -sh };
 
     const copper = '#ca7919';
-    const red = '#e0503a';
+    const red = '#e0a020';
     const d = this.state.curDir;
     const showC = this.state.showCurrent && on;
     const leadCurrent = (Z) => {
@@ -296,8 +296,8 @@ class Component extends DCLogic {
       else if (dens === 'veel') { xs = [-96, -64, -32, 0, 32, 64, 92]; zs = [-26, 0, 26]; }
       const top = this.poleY, bot = -this.poleY;
       for (const xx of xs) for (const zz of zs) {
-        if (this.state.fieldDir === 1) this.arrowMid3(ctx, { x: xx, y: top, z: zz }, { x: xx, y: bot, z: zz }, '#3a6fb8', 2.2, 11);
-        else this.arrowMid3(ctx, { x: xx, y: bot, z: zz }, { x: xx, y: top, z: zz }, '#3a6fb8', 2.2, 11);
+        if (this.state.fieldDir === 1) this.arrowMid3(ctx, { x: xx, y: top, z: zz }, { x: xx, y: bot, z: zz }, '#1f7f86', 2.2, 11);
+        else this.arrowMid3(ctx, { x: xx, y: bot, z: zz }, { x: xx, y: top, z: zz }, '#1f7f86', 2.2, 11);
       }
       ctx.restore();
     }
@@ -316,7 +316,7 @@ class Component extends DCLogic {
       const s = this.forceSign();
       const L = 24 + 2.4 * this.state.amps;
       const bm = { x: bp.x, y: bp.y, z: 0 };
-      const fcol = '#7a4fc0';
+      const fcol = '#a3302a';
       this.arrow3(ctx, bm, { x: bm.x + L * s, y: bm.y, z: 0 }, fcol, 4.5, 12);
     }
 
@@ -342,7 +342,7 @@ class Component extends DCLogic {
       front: this.shade(base, -0.04), back: this.shade(base, -0.34), top: this.shade(base, 0.12),
       bottom: this.shade(base, -0.26), right: this.shade(base, -0.14), left: this.shade(base, -0.28),
     });
-    const red = '#b8432f', green = '#2f9a63';
+    const red = '#c8534a', green = '#4a74c8';
     const nCol = this.state.fieldDir === 1 ? red : green;
     const sCol = this.state.fieldDir === 1 ? green : red;
     const X0 = this.magX0, XB = this.magBackX1, XT = this.magTip, py = this.poleY, at = this.armT;
@@ -354,8 +354,8 @@ class Component extends DCLogic {
     faces.sort((a, b) => a.depth - b.depth);
     for (const f of faces) { this.fillPoly3(ctx, f.pts, f.c); this.poly3(ctx, f.pts, true, 'rgba(244,241,236,0.22)', 1); }
 
-    const topLab = this.state.fieldDir === 1 ? 'N' : 'S';
-    const botLab = this.state.fieldDir === 1 ? 'S' : 'N';
+    const topLab = this.state.fieldDir === 1 ? 'N' : 'Z';
+    const botLab = this.state.fieldDir === 1 ? 'Z' : 'N';
     const Nl = this.proj({ x: -84, y: py + at / 2, z: pz + 0.6 });
     const Sl = this.proj({ x: -84, y: -py - at / 2, z: pz + 0.6 });
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -380,8 +380,8 @@ class Component extends DCLogic {
     const backPiv = this.proj({ x: 0, y: this.pivotY, z: -sh });
     const frontPiv = this.proj({ x: 0, y: this.pivotY, z: sh });
     const live = on;
-    const posCol = live ? '#e0503a' : '#6e6457';
-    const negCol = live ? '#e0503a' : '#818690';
+    const posCol = live ? '#e0a020' : '#6e6457';
+    const negCol = live ? '#e0a020' : '#818690';
 
     const cxc = 32, mY = 92, gap = 9;
     const plusUp = d === 1;
@@ -407,7 +407,7 @@ class Component extends DCLogic {
 
     if (live) {
       const my = (railHi + backPiv.y) / 2;
-      ctx.fillStyle = '#e0503a'; ctx.beginPath();
+      ctx.fillStyle = '#e0a020'; ctx.beginPath();
       if (plusUp) { ctx.moveTo(backPiv.x - 4, my - 4); ctx.lineTo(backPiv.x + 4, my - 4); ctx.lineTo(backPiv.x, my + 4); }
       else { ctx.moveTo(backPiv.x - 4, my + 4); ctx.lineTo(backPiv.x + 4, my + 4); ctx.lineTo(backPiv.x, my - 4); }
       ctx.closePath(); ctx.fill();
@@ -418,18 +418,18 @@ class Component extends DCLogic {
     ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cxc - 16, plusY); ctx.lineTo(cxc + 16, plusY); ctx.stroke();  // long (+)
     ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(cxc - 8, minusY); ctx.lineTo(cxc + 8, minusY); ctx.stroke();  // short (-)
     ctx.font = '700 15px "Atkinson Hyperlegible",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = on ? '#e0503a' : '#706453'; ctx.fillText('+', cxc + 22, plusY);
+    ctx.fillStyle = on ? '#e0a020' : '#706453'; ctx.fillText('+', cxc + 22, plusY);
     ctx.fillStyle = '#555d65'; ctx.fillText('\u2212', cxc + 22, minusY);
     ctx.fillStyle = '#555045'; ctx.font = '600 12.5px "IBM Plex Mono",monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillText(this.state.amps.toFixed(1) + ' A', cxc, mY + gap + 13);
+    ctx.fillText(this.state.amps.toFixed(1).replace('.', ',') + ' A', cxc, mY + gap + 13);
     ctx.textBaseline = 'alphabetic';
   }
 
   drawLegend(ctx, on, light) {
     const items = [];
-    if (this.state.showCurrent && on) items.push(['#e0503a', 'stroom']);
-    if (this.state.showField) items.push(['#3a6fb8', 'veld']);
-    if (this.state.showForce && on) items.push(['#7a4fc0', 'kracht']);
+    if (this.state.showCurrent && on) items.push(['#e0a020', 'stroom']);
+    if (this.state.showField) items.push(['#1f7f86', 'veld']);
+    if (this.state.showForce && on) items.push(['#a3302a', 'kracht']);
     if (!items.length) return;
     let x = this.W - 14; const y = 18;
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -472,11 +472,11 @@ class Component extends DCLogic {
       onReverse: this.reverse,
       onRotate: this.rotate,
       amps: st.amps,
-      ampStr: 'I = ' + st.amps.toFixed(1) + ' A',
+      ampStr: 'I = ' + st.amps.toFixed(1).replace('.', ',') + ' A',
       onAmps: this.setAmps,
       statusDot: on ? '#5fae7a' : (st.powered ? '#c9a23f' : '#b8b1a2'),
       statusLabel: on ? 'Draad zwaait uit' : (st.powered ? 'Aan \u2014 0 A' : 'Geen stroom'),
-      iStr: (st.powered ? st.amps : 0).toFixed(1) + ' A',
+      iStr: (st.powered ? st.amps : 0).toFixed(1).replace('.', ',') + ' A',
       curDirStr: st.curDir === 1 ? 'naar voor' : 'naar achter',
       fieldDirStr: st.fieldDir === 1 ? 'omlaag (N\u2192S)' : 'omhoog (S\u2192N)',
       forceStr: !on ? 'geen' : (s > 0 ? 'naar rechts' : 'naar links'),

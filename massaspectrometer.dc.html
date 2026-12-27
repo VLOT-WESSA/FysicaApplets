@@ -76,7 +76,7 @@
 class Component extends DCLogic {
   START = { tab: 'baan', d: 0, v: 2, B: 0.5, vv: false, vF: false, vr: false, ras: false, oud: false, el: 0, U: 2000, Bm: 0.2, meet: 20, mk: false, mkk: false };
   state = { ...this.START };
-  KB = '#28823c'; KV = '#1f6fa8'; KF = '#c8443a'; KR = '#8a4b12'; KD = '#1d2a3a';
+  KB = '#1f7f86'; KV = '#1f6fa8'; KF = '#a3302a'; KI = '#c8443a'; KR = '#8a4b12'; KD = '#1d2a3a';
   U0 = 1.66054e-27; E0 = 1.602177e-19;
   // naam, kleur, lading in e, massa in kg, snelheidsfactor (m/s per eenheid), veldfactor (T per eenheid)
   DLT = [['proton', '#c8443a', 1, 1.672622e-27], ['\u03B1-deeltje', '#b3541e', 2, 6.644657e-27], ['elektron', '#1f6fa8', -1, 9.109384e-31], ['neutron', '#7b8794', 0, 1.674927e-27]];
@@ -123,14 +123,14 @@ class Component extends DCLogic {
   rcm(r) { return r >= 1 ? this.fmt(r, 2) + ' m' : this.fmt(r * 100, r < 0.1 ? 2 : 1) + ' cm'; }
   tekenMS(ctx) {
     const st = this.state, E = this.ELEM[st.el], X = 470, y0 = this.dy(0), pc = 9.4, dy = (d) => this.dy(d);
-    ctx.fillStyle = 'rgba(40,130,60,.06)'; ctx.fillRect(X, 14, 396, 502); this.veld(ctx, X + 34, 44, 860, 500, 54, -st.Bm, 0.5); this.tekst(ctx, 'B in het blad', 850, 34, { px: 17, k: this.KB, al: 'r', bg: true });
+    ctx.fillStyle = 'rgba(31,127,134,.06)'; ctx.fillRect(X, 14, 396, 502); this.veld(ctx, X + 34, 44, 860, 500, 54, -st.Bm, 0.5); this.tekst(ctx, 'B in het blad', 850, 34, { px: 17, k: this.KB, al: 'r', bg: true });
     // banen per isotoop
     const I = E[2]; if (this.bundel || this.tref.length) I.forEach((q, i) => { const R = this.straal(q[1]) * pc, cy = y0 - R; if (R * 2 > 1400) return; ctx.save(); ctx.beginPath(); ctx.rect(X, 14, 396, 502); ctx.clip(); ctx.strokeStyle = 'rgba(200,68,58,' + (q[2] < 2 ? 0.45 : 0.9) + ')'; ctx.lineWidth = q[2] < 2 ? 1.4 : 2.4; ctx.beginPath(); ctx.arc(X, cy, R, Math.PI / 2, -Math.PI / 2, true); ctx.stroke(); if (this.bundel) for (let j = 0; j < 4; j++) { const h = Math.PI / 2 - Math.PI * ((this.fase + j / 4) % 1); ctx.fillStyle = this.KF; ctx.beginPath(); ctx.arc(X + R * Math.cos(h), cy + R * Math.sin(h), 5, 0, 7); ctx.fill(); } ctx.restore(); });
     // ionenbron en versnelling
     this.lijn(ctx, [[X, 14], [X, y0 - 6]], this.INK, 5); this.lijn(ctx, [[X, y0 + 6], [X, 546]], this.INK, 5);
     ctx.fillStyle = '#e8dfca'; ctx.strokeStyle = this.INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(24, 488, 84, 56, 5); ctx.fill(); ctx.stroke(); this.tekst(ctx, this.klein() ? 'bron' : 'ionenbron', 66, 516, { px: 15 });
     for (const x of [150, 400]) { this.lijn(ctx, [[x, 486], [x, y0 - 6]], this.INK, 4); this.lijn(ctx, [[x, y0 + 6], [x, 546]], this.INK, 4); } this.tekst(ctx, '+', 135, 496, { px: 18 }); this.tekst(ctx, '\u2212', 415, 496, { px: 18 }); this.tekst(ctx, 'U = ' + st.U + ' V', 275, 538, { px: 16, mono: 1 });
-    if (this.bundel) { this.lijn(ctx, [[108, y0], [X, y0]], this.KF, 2.4); for (let j = 0; j < 4; j++) { ctx.fillStyle = this.KF; ctx.beginPath(); ctx.arc(110 + 360 * Math.pow((this.fase + j / 4) % 1, 2), y0, 5, 0, 7); ctx.fill(); } }
+    if (this.bundel) { this.lijn(ctx, [[108, y0], [X, y0]], this.KI, 2.4); for (let j = 0; j < 4; j++) { ctx.fillStyle = this.KI; ctx.beginPath(); ctx.arc(110 + 360 * Math.pow((this.fase + j / 4) % 1, 2), y0, 5, 0, 7); ctx.fill(); } }
     // detector met schaal in cm en telstaven naar links
     for (let d = 0; d <= 52; d += 1) { const t = d % 10 === 0 ? 14 : d % 5 === 0 ? 10 : 5; if (dy(d) > 14) this.lijn(ctx, [[X - 3, dy(d)], [X - 3 - t, dy(d)]], this.INK, d % 10 ? 1 : 1.8); if (d % 10 === 0 && d) this.tekst(ctx, String(d), X - 22, dy(d), { px: 14, mono: 1, w: 500, al: 'r' }); }
     this.tekst(ctx, 'detector (cm)', 20, 22, { px: 15, al: 'l' });
@@ -159,7 +159,7 @@ class Component extends DCLogic {
         { kop: [], items: [this.schuif('Versnelspanning U', st.U + ' V', st.U, 500, 5000, 100, (U) => this.wis({ U })), this.schuif('Magnetische inductie B', this.fmt(st.Bm, 2) + ' T', st.Bm, 0.05, 0.5, 0.01, (Bm) => this.wis({ Bm }))] },
         { kop: [{ t: 'Meten' }], items: [this.keuze([this.laag('Meetlat', 'mk'), this.laag('Bereken massa', 'mkk')])].concat(st.mk ? [this.schuif('Afstand 2r', this.fmt(st.meet, 1) + ' cm', st.meet, 0, 52, 0.1, (meet) => this.setState({ meet }))] : []).concat([this.waarden(rij)]) },
         { kop: [], items: [this.uitleg('De spanning geeft elk ion dezelfde kinetische energie: |Q|\u00B7U = m\u00B7v^{2}/2. In het veld beschrijft het een halve cirkel met straal r = m\u00B7v/(|Q|\u00B7B). Zwaardere isotopen komen verder terecht. Lees 2r af aan de detector en bereken de massa. De hoogte van een piek toont hoe vaak de isotoop voorkomt.' + (st.el === 4 ? ' Dit ion mist twee elektronen.' : ''))] }];
-      legenda = [this.leg(this.KB, 'magnetisch veld B'), this.leg(this.KF, 'baan van de ionen'), this.leg(this.KD, 'getelde ionen'), this.leg(this.KR, 'meetlat', st.mk)];
+      legenda = [this.leg(this.KB, 'magnetisch veld B'), this.leg(this.KI, 'baan van de ionen'), this.leg(this.KD, 'getelde ionen'), this.leg(this.KR, 'meetlat', st.mk)];
       acties = [this.actie(this.bundel ? 'Stop bundel' : 'Start bundel', () => { this.bundel = !this.bundel; this.setState({}); }, true), this.actie('Reset', () => { this.tref = []; this.bundel = false; this.setState({ ...this.START, tab: 'ms' }); })];
     }
     return { stageRef: this.stageRef, kaarten, legenda, acties, tabs: [this.knop('Cirkelbaan', b, () => this.setState({ tab: 'baan' }), true), this.knop('Massaspectrometer', !b, () => { this.vuurt = false; this.setState({ tab: 'ms' }); }, true)] };

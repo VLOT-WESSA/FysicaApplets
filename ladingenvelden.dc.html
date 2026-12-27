@@ -535,7 +535,7 @@ class Component extends DCLogic {
         const r_cm = (Math.hypot(a.x - b.x, a.y - b.y) * this.MPP * 100);
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
         ctx.font = "600 13px 'IBM Plex Mono', monospace";
-        const txt = 'r = ' + r_cm.toFixed(1) + ' cm';
+        const txt = 'r = ' + r_cm.toFixed(1).replace('.', ',') + ' cm';
         const tw = ctx.measureText(txt).width;
         ctx.fillStyle = 'rgba(255,253,249,0.9)'; ctx.fillRect(mx - tw / 2 - 5, my - 22, tw + 10, 17);
         ctx.fillStyle = '#4f5b69'; ctx.textAlign = 'center'; ctx.fillText(txt, mx, my - 9);
@@ -575,10 +575,10 @@ class Component extends DCLogic {
   }
 
   fmtForce(F) {
-    if (F >= 1e-3) return (F * 1e3).toFixed(2) + ' mN';
-    if (F >= 1e-6) return (F * 1e6).toFixed(2) + ' \u00B5N';
-    if (F >= 1e-9) return (F * 1e9).toFixed(2) + ' nN';
-    return (F * 1e12).toFixed(2) + ' pN';
+    if (F >= 1e-3) return (F * 1e3).toFixed(2).replace('.', ',') + ' mN';
+    if (F >= 1e-6) return (F * 1e6).toFixed(2).replace('.', ',') + ' \u00B5N';
+    if (F >= 1e-9) return (F * 1e9).toFixed(2).replace('.', ',') + ' nN';
+    return (F * 1e12).toFixed(2).replace('.', ',') + ' pN';
   }
 
   renderVals() {
@@ -592,7 +592,7 @@ class Component extends DCLogic {
       const F = this.K * Math.abs(a.q * b.q) * 1e-18 / (r_m * r_m);
       q1Str = (a.q > 0 ? '+' : '\u2212') + Math.abs(a.q).toFixed(0);
       q2Str = (b.q > 0 ? '+' : '\u2212') + Math.abs(b.q).toFixed(0);
-      rStr = (r_m * 100).toFixed(1);
+      rStr = (r_m * 100).toFixed(1).replace('.', ',');
       fStr = this.fmtForce(F);
       dirStr = (a.q * b.q > 0) ? 'afstotend \u2014 gelijke ladingen' : 'aantrekkend \u2014 ongelijke ladingen';
     }

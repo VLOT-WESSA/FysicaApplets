@@ -344,7 +344,7 @@ class Component extends DCLogic {
     ctx.fillStyle = plusLeft ? '#2f55a4' : '#b8472f'; ctx.fillText(plusLeft ? '\u2212' : '+', cxc + gap, yRail - 24);
     // voltage label
     ctx.fillStyle = '#3a352c'; ctx.font = "600 13px 'IBM Plex Mono', monospace"; ctx.textBaseline = 'top';
-    ctx.fillText('U = ' + this.state.voltage.toFixed(1) + ' V', cxc, yRail + 16);
+    ctx.fillText('U = ' + this.state.voltage.toFixed(1).replace('.', ',') + ' V', cxc, yRail + 16);
     ctx.textBaseline = 'alphabetic';
   }
 
@@ -536,7 +536,7 @@ class Component extends DCLogic {
     return {
       stageRef: this.stageRef,
       isMain, isScope, banner,
-      voltage: this.state.voltage, vStr: this.state.voltage.toFixed(1),
+      voltage: this.state.voltage, vStr: this.state.voltage.toFixed(1).replace('.', ','),
       onV: (e) => this.setState({ voltage: Number(e.target.value) }),
       onCanvasClick: this.onCanvasClick, onCanvasMove: this.onCanvasMove,
       spray: this.spray, clearDrops: this.clearDrops, openScope: this.openScope,
@@ -555,7 +555,7 @@ class Component extends DCLogic {
       balLabel: this.drops.length === 0 ? 'Nog geen druppels' : (fc > 0 ? (fc + (fc === 1 ? ' druppel zweeft' : ' druppels zweven')) : 'Geen druppel in evenwicht'),
       posBg: this.state.topPlus ? '#b8472f' : 'var(--card)', posFg: this.state.topPlus ? '#fff' : '#6f685c', posBorder: this.state.topPlus ? '#b8472f' : '#e7e1d5',
       negBg: !this.state.topPlus ? '#2f55a4' : 'var(--card)', negFg: !this.state.topPlus ? '#fff' : '#6f685c', negBorder: !this.state.topPlus ? '#2f55a4' : '#e7e1d5',
-      selVStr: U.toFixed(1),
+      selVStr: U.toFixed(1).replace('.', ','),
       rShown: step >= 1 ? rNm + '' : '?', rColor: step >= 1 ? '#2f7d4f' : '#b8472f',
       calcRows,
       showQuant: step >= 7, nMult: nMeas,

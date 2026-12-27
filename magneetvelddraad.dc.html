@@ -112,10 +112,10 @@
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:13px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px">
         <span style="font-size:12px;font-weight:600;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted)">Weergave (uit bij start)</span>
         <button onClick="{{ toggleCurrent }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;border:1px solid {{ curBorder }};background:{{ curBg }};color:var(--ink)">
-          <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#e0503a"></span>Stroomzin <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ curState }}</span>
+          <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#e0a020"></span>Stroomzin <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ curState }}</span>
         </button>
         <button onClick="{{ toggleField }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;border:1px solid {{ fieldBorder }};background:{{ fieldBg }};color:var(--ink)">
-          <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#6f9bd8"></span>Veldlijnen <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ fieldState }}</span>
+          <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#1f7f86"></span>Veldlijnen <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ fieldState }}</span>
         </button>
         <button onClick="{{ toggleElec }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;border:1px solid {{ elecBorder }};background:{{ elecBg }};color:var(--ink)">
           <span style="width:11px;height:11px;border-radius:3px;flex:none;background:#3fa86a"></span>Elektronen <span style="margin-left:auto;font-size:12px;color:var(--muted)">{{ elecState }}</span>
@@ -130,12 +130,12 @@
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:9px">
           <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:4px;background:#f6f3ec">
             <span style="font-size:12.5px;font-weight:600;width:64px;color:var(--ink)">Duim</span>
-            <span style="width:10px;height:10px;border-radius:3px;background:#e0503a;flex:none"></span>
+            <span style="width:10px;height:10px;border-radius:3px;background:#e0a020;flex:none"></span>
             <span style="font-size:12.5px;color:#4a443a">met de stroom mee</span>
           </div>
           <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:4px;background:#f6f3ec">
             <span style="font-size:12.5px;font-weight:600;width:64px;color:var(--ink)">Vingers</span>
-            <span style="width:10px;height:10px;border-radius:3px;background:#6f9bd8;flex:none"></span>
+            <span style="width:10px;height:10px;border-radius:3px;background:#1f7f86;flex:none"></span>
             <span style="font-size:12.5px;color:#4a443a">krullen mee met het veld</span>
           </div>
         </div>
@@ -225,7 +225,7 @@ class Component extends DCLogic {
         ctx.strokeStyle = 'rgba(100,146,210,0.85)'; ctx.lineWidth = 1.7; ctx.beginPath();
         let q = P(0, L.y0); ctx.moveTo(q.X, q.Y); for (const [x, y] of L.pts) { q = P(x, y); ctx.lineTo(q.X, q.Y); } ctx.stroke();
         const m = L.pts[Math.min(L.pts.length - 1, 40)]; const m2 = L.pts[Math.min(L.pts.length - 1, 41)];
-        if (m && m2 && L.dir === 1) { const a = P(...m), b = P(...m2); const an = Math.atan2(b.Y - a.Y, b.X - a.X); ctx.fillStyle = '#5a85c4'; ctx.beginPath(); ctx.moveTo(b.X + 6 * Math.cos(an), b.Y + 6 * Math.sin(an)); ctx.lineTo(b.X - 6 * Math.cos(an - 0.5), b.Y - 6 * Math.sin(an - 0.5)); ctx.lineTo(b.X - 6 * Math.cos(an + 0.5), b.Y - 6 * Math.sin(an + 0.5)); ctx.closePath(); ctx.fill(); }
+        if (m && m2 && L.dir === 1) { const a = P(...m), b = P(...m2); const an = Math.atan2(b.Y - a.Y, b.X - a.X); ctx.fillStyle = '#1f7f86'; ctx.beginPath(); ctx.moveTo(b.X + 6 * Math.cos(an), b.Y + 6 * Math.sin(an)); ctx.lineTo(b.X - 6 * Math.cos(an - 0.5), b.Y - 6 * Math.sin(an - 0.5)); ctx.lineTo(b.X - 6 * Math.cos(an + 0.5), b.Y - 6 * Math.sin(an + 0.5)); ctx.closePath(); ctx.fill(); }
       }
     }
     // windingen in doorsnede: boven uit het scherm (punt) of erin (kruis)
@@ -248,7 +248,7 @@ class Component extends DCLogic {
       const c = P(this.comp2.x, this.comp2.y); const b = this.Bat(this.comp2.x, this.comp2.y); const L = Math.hypot(b.x, b.y) || 1; const ux = b.x / L, uy = -b.y / L;
       ctx.fillStyle = 'rgba(235,232,227,0.9)'; ctx.strokeStyle = '#a4b0be'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.X, c.Y, 22, 0, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#cf4636'; ctx.beginPath(); ctx.moveTo(c.X + ux * 18, c.Y + uy * 18); ctx.lineTo(c.X - uy * 5, c.Y + ux * 5); ctx.lineTo(c.X + uy * 5, c.Y - ux * 5); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#3fa86a'; ctx.beginPath(); ctx.moveTo(c.X - ux * 18, c.Y - uy * 18); ctx.lineTo(c.X - uy * 5, c.Y + ux * 5); ctx.lineTo(c.X + uy * 5, c.Y - ux * 5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#4a74c8'; ctx.beginPath(); ctx.moveTo(c.X - ux * 18, c.Y - uy * 18); ctx.lineTo(c.X - uy * 5, c.Y + ux * 5); ctx.lineTo(c.X + uy * 5, c.Y - ux * 5); ctx.closePath(); ctx.fill();
     }
     ctx.fillStyle = '#4f5b69'; ctx.font = "500 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillText('Doorsnede door de as — ⊙ stroom naar je toe, ⊗ van je weg', 12, 10);
@@ -401,9 +401,9 @@ class Component extends DCLogic {
     if (st.showCurrent) {
       const d = st.curDir;
       const xo = 0;
-      this.arrow3(ctx, { x: xo, y: -54 * d, z: 0 }, { x: xo, y: 54 * d, z: 0 }, '#e0503a', 4.5, 13);
+      this.arrow3(ctx, { x: xo, y: -54 * d, z: 0 }, { x: xo, y: 54 * d, z: 0 }, '#e0a020', 4.5, 13);
       const lp = this.proj({ x: 0, y: 0, z: 0 });
-      ctx.fillStyle = '#e0503a'; ctx.font = '700 15px "Atkinson Hyperlegible",sans-serif';
+      ctx.fillStyle = '#e0a020'; ctx.font = '700 15px "Atkinson Hyperlegible",sans-serif';
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('I', lp.x + 12, lp.y);
     }
 
@@ -434,7 +434,7 @@ class Component extends DCLogic {
         const x = R * Math.cos(th), z = R * Math.sin(th);
         const t = this.fieldDir(x, z);
         const s = 7;
-        this.arrow3(ctx, { x: x - t.x * s, y, z: z - t.z * s }, { x: x + t.x * s, y, z: z + t.z * s }, '#658dbf', 1.6, 8);
+        this.arrow3(ctx, { x: x - t.x * s, y, z: z - t.z * s }, { x: x + t.x * s, y, z: z + t.z * s }, '#1f7f86', 1.6, 8);
       }
     }
   }
@@ -444,7 +444,7 @@ class Component extends DCLogic {
     const topY = this.wireHalf + 20, botY = -this.wireHalf - 20;
     const topP = this.proj({ x: 0, y: topY, z: 0 });
     const botP = this.proj({ x: 0, y: botY, z: 0 });
-    const plus = (P) => { ctx.fillStyle = '#e0503a'; ctx.font = '700 20px "Atkinson Hyperlegible",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('+', P.x, P.y); };
+    const plus = (P) => { ctx.fillStyle = '#e0a020'; ctx.font = '700 20px "Atkinson Hyperlegible",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('+', P.x, P.y); };
     const minus = (P) => { ctx.fillStyle = '#555d65'; ctx.font = '700 22px "Atkinson Hyperlegible",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u2212', P.x, P.y); };
     ctx.fillStyle = '#a6a49e';
     [topP, botP].forEach(P => { ctx.beginPath(); ctx.arc(P.x, P.y, 4, 0, Math.PI * 2); ctx.fill(); });
@@ -469,7 +469,7 @@ class Component extends DCLogic {
     const Wp = this.proj({ x: cx + pdir.x * Wd, y: hy, z: cz + pdir.z * Wd });
     const Wm = this.proj({ x: cx - pdir.x * Wd, y: hy, z: cz - pdir.z * Wd });
     ctx.fillStyle = '#cf4636'; ctx.beginPath(); ctx.moveTo(N1.x, N1.y); ctx.lineTo(Wp.x, Wp.y); ctx.lineTo(Wm.x, Wm.y); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#3fa86a'; ctx.beginPath(); ctx.moveTo(S1.x, S1.y); ctx.lineTo(Wp.x, Wp.y); ctx.lineTo(Wm.x, Wm.y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#4a74c8'; ctx.beginPath(); ctx.moveTo(S1.x, S1.y); ctx.lineTo(Wp.x, Wp.y); ctx.lineTo(Wm.x, Wm.y); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#e6e3df'; ctx.beginPath(); ctx.arc(C.x, C.y, 3.2, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(40,38,34,0.6)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = light ? '#9a3022' : '#b0746a'; ctx.font = '700 12.5px "Atkinson Hyperlegible",sans-serif';
@@ -480,8 +480,8 @@ class Component extends DCLogic {
   drawLegend(ctx, light) {
     const st = this.state;
     const items = [];
-    if (st.showCurrent) items.push(['#e0503a', 'stroom']);
-    if (st.showField) items.push(['#6492d2', 'veld']);
+    if (st.showCurrent) items.push(['#e0a020', 'stroom']);
+    if (st.showField) items.push(['#1f7f86', 'veld']);
     if (st.showElec) items.push(['#3fa86a', 'elektronen']);
     if (!items.length) {
       if (st.showCompass) { ctx.textAlign = 'left'; ctx.fillStyle = light ? '#7f858c' : '#656e78'; ctx.font = '500 13px "Atkinson Hyperlegible",sans-serif'; ctx.fillText('\u2295 sleep het kompas', 14, this.H - 14); }
@@ -580,7 +580,7 @@ class Component extends DCLogic {
       onReverse: this.reverse,
       onReset: this.reset,
       amps: st.amps,
-      ampStr: 'I = ' + st.amps.toFixed(1) + ' A',
+      ampStr: 'I = ' + st.amps.toFixed(1).replace('.', ',') + ' A',
       onAmps: this.setAmps,
       statusLabel: st.curDir === 1 ? 'Stroom omhoog' : 'Stroom omlaag',
       curDirStr: st.curDir === 1 ? 'omhoog' : 'omlaag',

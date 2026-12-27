@@ -207,7 +207,7 @@ class Component extends DCLogic {
     if (st.showEn) {
       const Ek = 0.5 * st.m * v * v, Ep = st.m * this.g * y, E = st.m * this.g * st.h;
       const ex = 720, ey = 470, eh = 330, sc = eh / Math.max(E, 1e-6);
-      [['Eₖ', Ek, '#d9822b'], ['Eₚ', Ep, '#3a6fb8'], ['Eₜₒₜ', Ek + Ep, '#2a2723']].forEach(([n, val, col], i) => {
+      [['Eₖᵢₙ', Ek, '#d9822b'], ['Eₚₒₜ', Ep, '#3a6fb8'], ['Eₜₒₜ', Ek + Ep, '#2a2723']].forEach(([n, val, col], i) => {
         ctx.fillStyle = col; ctx.fillRect(ex + i * 56, ey - val * sc, 40, val * sc);
         ctx.fillStyle = '#3a4757'; ctx.font = "600 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(n, ex + 20 + i * 56, ey + 6);
         ctx.font = "500 12.5px 'IBM Plex Mono',monospace"; ctx.fillText(this.fmt(val, 1) + ' J', ex + 20 + i * 56, ey + 24);

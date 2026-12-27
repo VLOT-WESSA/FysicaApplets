@@ -227,7 +227,7 @@ class Component extends DCLogic {
     proc.onaudioprocess = (ev) => {
       const inp = ev.inputBuffer.getChannelData(0); let m = 0;
       for (let i = 0; i < inp.length; i++) { if (k < nodig) buf[k++] = inp[i]; m = Math.max(m, Math.abs(inp[i])); }
-      this.setState({ niveau: m, status: 'Bezig met opnemen… ' + (k / sr).toFixed(1) + ' / ' + this.state.duur + ' s   niveau ' + this.balk(m) });
+      this.setState({ niveau: m, status: 'Bezig met opnemen… ' + (k / sr).toFixed(1).replace('.', ',') + ' / ' + this.state.duur + ' s   niveau ' + this.balk(m) });
       if (k >= nodig) { this.stopOpname(); this.sr = sr; this.nieuwSignaal(buf, 'Opname klaar (' + this.state.duur + ' s).'); }
     };
     src.connect(proc); proc.connect(stil); stil.connect(this.ac.destination);
@@ -249,7 +249,7 @@ class Component extends DCLogic {
       const ab = await ac.decodeAudioData(await f.arrayBuffer()); ac.close();
       const n = Math.min(ab.length, Math.round(30 * ab.sampleRate));
       this.sr = ab.sampleRate;
-      this.nieuwSignaal(ab.getChannelData(0).slice(0, n), f.name + ': ' + (n / this.sr).toFixed(1) + ' s' + (ab.length > n ? ' (eerste 30 s)' : '') + '.');
+      this.nieuwSignaal(ab.getChannelData(0).slice(0, n), f.name + ': ' + (n / this.sr).toFixed(1).replace('.', ',') + ' s' + (ab.length > n ? ' (eerste 30 s)' : '') + '.');
     } catch (err) { this.setState({ status: 'Dit bestand kan niet gelezen worden.' }); }
     e.target.value = '';
   }
@@ -488,7 +488,7 @@ class Component extends DCLogic {
     ctx.strokeStyle = '#eee7da'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P.x, P.y + P.h / 2); ctx.lineTo(P.x + P.w, P.y + P.h / 2); ctx.stroke();
     this.golflijn(ctx, P, a, b);
     this.tijdas(ctx, P, t0, t1);
-    this.titel(ctx, P.x, P.y - 10, 'Golfvorm (ingezoomd in het fragment) — klik voor cursor A en B', [P.x + P.w, 'zichtbaar: ' + ((b - a) / this.sr * 1000).toFixed(1) + ' ms']);
+    this.titel(ctx, P.x, P.y - 10, 'Golfvorm (ingezoomd in het fragment) — klik voor cursor A en B', [P.x + P.w, 'zichtbaar: ' + ((b - a) / this.sr * 1000).toFixed(1).replace('.', ',') + ' ms']);
     const cur = (t, kleur, lbl) => {
       if (t === null || t < t0 || t > t1) return;
       const x = P.x + (t - t0) / (t1 - t0) * P.w;
@@ -530,10 +530,10 @@ class Component extends DCLogic {
       const x = this.fNaarX(this.piek.f);
       ctx.strokeStyle = '#c4553a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, P.y); ctx.lineTo(x, P.y + P.h); ctx.stroke();
       ctx.fillStyle = '#c4553a'; ctx.font = "600 13px 'IBM Plex Mono', monospace"; const r = x > P.x + P.w - 100;
-      ctx.textAlign = r ? 'right' : 'left'; ctx.fillText(this.piek.f.toFixed(1) + ' Hz', x + (r ? -5 : 5), P.y + 15);
+      ctx.textAlign = r ? 'right' : 'left'; ctx.fillText(this.piek.f.toFixed(1).replace('.', ',') + ' Hz', x + (r ? -5 : 5), P.y + 15);
     }
     ctx.restore();
-    this.titel(ctx, P.x, P.y - 10, 'Spectrum van het fragment', [P.x + P.w, 'resolutie ≈ ' + sp.res.toFixed(1) + ' Hz']);
+    this.titel(ctx, P.x, P.y - 10, 'Spectrum van het fragment', [P.x + P.w, 'resolutie ≈ ' + sp.res.toFixed(1).replace('.', ',') + ' Hz']);
   }
 
   // ---------- export ----------
@@ -548,9 +548,9 @@ class Component extends DCLogic {
     this.downloadBlob(new Blob([buf], { type: 'audio/wav' }), 'opname.wav');
   }
   kopieer() {
-    let t = 'Fragment\t' + (this.selA / this.sr).toFixed(3) + ' s tot ' + (this.selB / this.sr).toFixed(3) + ' s\n';
-    if (this.curA !== null && this.curB !== null) { const dt = Math.abs(this.curB - this.curA); t += 'Delta t (' + this.state.nPer + ' periodes)\t' + (dt * 1000).toFixed(2) + ' ms\nT\t' + (dt / this.state.nPer * 1000).toFixed(3) + ' ms\nf = 1/T\t' + (this.state.nPer / dt).toFixed(1) + ' Hz\n'; }
-    if (this.harm.length) { t += '\nn\tf (Hz)\tf/f0\tdB\n' + this.harm.filter(h => h.db >= -60).map(h => h.n + '\t' + h.f.toFixed(1) + '\t' + h.r.toFixed(3) + '\t' + h.db.toFixed(0)).join('\n'); }
+    let t = 'Fragment\t' + (this.selA / this.sr).toFixed(3).replace('.', ',') + ' s tot ' + (this.selB / this.sr).toFixed(3).replace('.', ',') + ' s\n';
+    if (this.curA !== null && this.curB !== null) { const dt = Math.abs(this.curB - this.curA); t += 'Delta t (' + this.state.nPer + ' periodes)\t' + (dt * 1000).toFixed(2).replace('.', ',') + ' ms\nT\t' + (dt / this.state.nPer * 1000).toFixed(3).replace('.', ',') + ' ms\nf = 1/T\t' + (this.state.nPer / dt).toFixed(1).replace('.', ',') + ' Hz\n'; }
+    if (this.harm.length) { t += '\nn\tf (Hz)\tf/f0\tdB\n' + this.harm.filter(h => h.db >= -60).map(h => h.n + '\t' + h.f.toFixed(1).replace('.', ',') + '\t' + h.r.toFixed(3).replace('.', ',') + '\t' + h.db.toFixed(0)).join('\n'); }
     t = t.replace(/\./g, ',');
     const ok = () => { this.setState({ kopieerLbl: 'Gekopieerd!' }); setTimeout(() => this.setState({ kopieerLbl: 'Tabel kopiëren' }), 1500); };
     try { navigator.clipboard.writeText(t).then(ok, () => {}); } catch (e) {}

@@ -340,7 +340,7 @@ class Component extends DCLogic {
     const Ek = 0.5 * st.m * Math.pow(st.L * this.om, 2);
     ctx.fillStyle = '#1d2a3a'; ctx.font = "600 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
     ctx.fillText('Energie', x, y - 8);
-    const bars = [['E_p', Ep, '#7a5ab8'], ['E_k', Ek, '#c8443a'], ['E_p + E_k', Ep + Ek, '#5f6b79']];
+    const bars = [['E_pot', Ep, '#7a5ab8'], ['E_kin', Ek, '#c8443a'], ['E_tot', Ep + Ek, '#5f6b79']];
     const bw = 58, gap = (w - 3 * bw) / 4;
     ctx.strokeStyle = '#e7e1d5'; ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.stroke();
     bars.forEach(([n, v, col], i) => {
@@ -353,9 +353,9 @@ class Component extends DCLogic {
     });
   }
 
-  // "E_p + E_k" met echte, verlaagde subscripts: Atkinson heeft geen tekens voor ₚ en ₖ
+  // "E_pot" met echte, verlaagde subscripts: Atkinson heeft geen tekens voor ₚ en ₖ
   subLabel(ctx, txt, cx, top) {
-    const parts = txt.split(/(_[a-z])/).filter(Boolean);
+    const parts = txt.split(/(_[a-z]+)/).filter(Boolean);
     const big = "600 13px 'Atkinson Hyperlegible',sans-serif", small = "600 10px 'Atkinson Hyperlegible',sans-serif";
     const w = parts.reduce((a, t) => { ctx.font = t[0] === '_' ? small : big; return a + ctx.measureText(t[0] === '_' ? t.slice(1) : t).width; }, 0);
     let x = cx - w / 2; ctx.textAlign = 'left'; ctx.textBaseline = 'top';

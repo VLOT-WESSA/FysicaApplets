@@ -54,7 +54,7 @@
       <!-- FORMULA -->
       <div style="flex:none;background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:10px 22px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;gap:18px;height:108px">
         <div style="display:flex;align-items:center;gap:10px;line-height:1">
-          <span style="font-weight:700;color:#c0392b;font-size:{{ iSize }}">I</span>
+          <span style="font-weight:700;color:#8a6100;font-size:{{ iSize }}">I</span>
           <span style="font-size:30px;color:var(--muted);font-weight:400">=</span>
         </div>
         <div style="display:flex;flex-direction:column;align-items:center;line-height:1">
@@ -64,7 +64,7 @@
         </div>
         <div style="margin-left:14px;font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--muted);line-height:1.7">
           <div>{{ calcStr }}</div>
-          <div style="font-size:22px;font-weight:600;color:#c0392b">I = {{ iStr }}</div>
+          <div style="font-size:22px;font-weight:600;color:#8a6100">I = {{ iStr }}</div>
         </div>
       </div>
       <!-- CANVAS -->
@@ -183,7 +183,7 @@ class Component extends DCLogic {
     if (!this.state.showArrow || !on) return;
     const a = Math.atan2(dy, dx);
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    ctx.fillStyle = '#b5771b';
+    ctx.fillStyle = '#e0a020';
     ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-7, -8); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#9d793f'; ctx.font = '700 13px IBM Plex Mono, monospace'; ctx.textAlign = 'center';
     ctx.save(); ctx.rotate(-a); ctx.fillText('I', 0, -14); ctx.restore();

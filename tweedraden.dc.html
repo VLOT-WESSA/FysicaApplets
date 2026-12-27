@@ -87,7 +87,7 @@ class Component extends DCLogic {
   state = { ...this.START };
   stageRef = React.createRef();
   W = 880; H = 560; K = 38; Y0 = 310;    // 38 px per cm
-  K1 = '#8a2fa0'; K2 = '#1f6fa8'; KR = '#c8443a'; KL = '#a98bb8'; INK = '#1d2a3a';
+  K1 = '#8a2fa0'; K2 = '#b3541e'; KR = '#1f7f86'; KL = '#7fb3b7'; INK = '#1d2a3a';
   SANS = "'Atkinson Hyperlegible', sans-serif"; MONO = "'IBM Plex Mono', monospace";
 
   componentDidMount() {
@@ -157,7 +157,7 @@ class Component extends DCLogic {
     ctx.setTransform(z, 0, 0, z, 0, 0); ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, this.W, this.H);
     if (st.lijnen) {
       const L = this.lijnen(); ctx.strokeStyle = this.KL; ctx.lineWidth = 1.6; ctx.stroke(L.pad);
-      for (const q of L.kop) { const v = this.veld((q[0] - this.W / 2) / K, (this.Y0 - q[1]) / K).r, n = Math.hypot(v[0], v[1]); if (n < 0.5) continue; const ux = v[0] / n, uy = -v[1] / n, s = 5.5; ctx.fillStyle = '#84609a'; ctx.beginPath(); ctx.moveTo(q[0] + ux * s, q[1] + uy * s); ctx.lineTo(q[0] - ux * s - uy * s * 0.75, q[1] - uy * s + ux * s * 0.75); ctx.lineTo(q[0] - ux * s + uy * s * 0.75, q[1] - uy * s - ux * s * 0.75); ctx.closePath(); ctx.fill(); }
+      for (const q of L.kop) { const v = this.veld((q[0] - this.W / 2) / K, (this.Y0 - q[1]) / K).r, n = Math.hypot(v[0], v[1]); if (n < 0.5) continue; const ux = v[0] / n, uy = -v[1] / n, s = 5.5; ctx.fillStyle = '#4f959a'; ctx.beginPath(); ctx.moveTo(q[0] + ux * s, q[1] + uy * s); ctx.lineTo(q[0] - ux * s - uy * s * 0.75, q[1] - uy * s + ux * s * 0.75); ctx.lineTo(q[0] - ux * s + uy * s * 0.75, q[1] - uy * s - ux * s * 0.75); ctx.closePath(); ctx.fill(); }
     }
     // afstanden
     const v = this.veld(st.px, st.py);

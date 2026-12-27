@@ -418,7 +418,7 @@ class Component extends DCLogic {
   renderVals() {
     const P = this.physics();
     const fmt = (x) => x.toFixed(0) + ' N';
-    const kmh = (v) => (v * 3.6).toFixed(1) + ' km/h';
+    const kmh = (v) => (v * 3.6).toFixed(1).replace('.', ',') + ' km/h';
     const flat = this.theta === 0;
     let status, fwStr;
     const tiny = 0.005 * P.Fz;
@@ -450,8 +450,8 @@ class Component extends DCLogic {
       neglect: this.neglect, hasFriction: !this.neglect,
       theta: this.theta, vkmh: this.vkmh, r: this.r, mass: this.mass, mu: this.mu,
       thetaStr: Math.round(this.theta) + '°',
-      vStr: this.vkmh.toFixed(1) + ' km/h  (' + (this.vkmh / 3.6).toFixed(1) + ' m/s)',
-      rStr: this.r + ' m', massStr: this.mass + ' kg', muStr: this.mu.toFixed(2),
+      vStr: this.vkmh.toFixed(1).replace('.', ',') + ' km/h  (' + (this.vkmh / 3.6).toFixed(1).replace('.', ',') + ' m/s)',
+      rStr: this.r + ' m', massStr: this.mass + ' kg', muStr: this.mu.toFixed(2).replace('.', ','),
       onTheta: (e) => { this.theta = parseFloat(e.target.value); upd(); },
       onV: (e) => { this.vkmh = parseFloat(e.target.value); upd(); },
       onR: (e) => { this.r = parseFloat(e.target.value); upd(); },
@@ -465,7 +465,7 @@ class Component extends DCLogic {
       fcStr: fmt(P.Fc), fzStr: fmt(P.Fz), fnStr: fmt(P.N),
       fnxStr: fmt(P.N * Math.sin(P.th)), fnyStr: fmt(P.N * Math.cos(P.th)),
       fwStr: fwStr, fwMaxStr: fmt(P.fmax),
-      alphaStr: (P.alpha * 180 / Math.PI).toFixed(1) + '°',
+      alphaStr: (P.alpha * 180 / Math.PI).toFixed(1).replace('.', ',') + '°',
       v0Str: flat ? 'geen (enkel v = 0)' : kmh(P.v0),
       vRangeStr: kmh(P.vmin) + ' – ' + vmaxStr,
     };
