@@ -117,7 +117,7 @@
           <span style="color:var(--muted)">Max. kin. energie</span><span style="font-family:'IBM Plex Mono',monospace">{{ keStr }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0">
-          <span style="color:var(--muted)">Stopspanning</span><span style="font-family:'IBM Plex Mono',monospace">{{ vstopStr }}</span>
+          <span style="color:var(--muted)">Stopspanning</span><span style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace">{{ vstopStr }}</span><button onClick="{{ onToonStop }}" aria-label="{{ toonStopAria }}" style="font-family:inherit;font-size:12px;border:1px solid var(--rule);background:#fff;border-radius:4px;padding:3px 10px;cursor:pointer;color:var(--ink)">{{ toonStopLbl }}</button></span>
         </div>
       </div>
 
@@ -146,7 +146,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760},&quot;electronColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#6fb0ff&quot;,&quot;options&quot;:[&quot;#6fb0ff&quot;,&quot;#7fe0c0&quot;,&quot;#ffd24a&quot;],&quot;tsType&quot;:&quot;string&quot;},&quot;tubeStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;tsType&quot;:&quot;string&quot;}}">
 class Component extends DCLogic {
-  state = { materialIndex: 0, wavelength: 800, intensity: 0, voltage: 0, graph: 'cv', showGraph: false };
+  state = { materialIndex: 0, wavelength: 800, intensity: 0, voltage: 0, graph: 'cv', showGraph: false, toonStop: false };
   tubeRef = React.createRef();
   graphRef = React.createRef();
   meetRef = React.createRef();
@@ -509,15 +509,17 @@ class Component extends DCLogic {
       workFnStr: m.W.toFixed(2).replace('.', ',') + ' eV',
       eStr: E.toFixed(2).replace('.', ',') + ' eV',
       keStr: KE > 0 ? KE.toFixed(2).replace('.', ',') + ' eV' : '0 (geen emissie)',
-      vstopStr: KE > 0 ? '\u2212' + KE.toFixed(2).replace('.', ',') + ' V' : '\u2014',
+      onToonStop: () => this.setState({ toonStop: !this.state.toonStop }),
+      toonStopLbl: this.state.toonStop ? 'Verberg' : 'Toon', toonStopAria: (this.state.toonStop ? 'Verberg' : 'Toon') + ' stopspanning',
+      vstopStr: !this.state.toonStop ? '?' : KE > 0 ? '\u2212' + KE.toFixed(2).replace('.', ',') + ' V' : '\u2014',
       currentStr: I.toFixed(3).replace('.', ',') + ' (relatief)',
       showGraph: this.state.showGraph,
       toggleLabel: this.state.showGraph ? 'verberg' : 'toon',
       cvBg: cv.bg, cvFg: cv.fg, ciBg: ci.bg, ciFg: ci.fg, efBg: ef.bg, efFg: ef.fg,
       tubeRef: this.tubeRef, meetRef: this.meetRef,
       graphRef: this.graphRef,
-      onMaterial: (e) => this.setState({ materialIndex: Number(e.target.value) }),
-      onWavelength: (e) => this.setState({ wavelength: Number(e.target.value) }),
+      onMaterial: (e) => this.setState({ toonStop: false, materialIndex: Number(e.target.value) }),
+      onWavelength: (e) => this.setState({ toonStop: false, wavelength: Number(e.target.value) }),
       onIntensity: (e) => this.setState({ intensity: Number(e.target.value) }),
       onVoltage: (e) => this.setState({ voltage: Number(e.target.value) }),
       onGraphCv: () => this.setState({ graph: 'cv' }),
