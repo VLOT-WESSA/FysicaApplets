@@ -218,8 +218,8 @@ class Component extends DCLogic {
     const nA = this.norm(area, this.AREA);
     const nR = this.norm(rho, this.RHO);
 
-    const wireW = this.W * (0.18 + 0.60 * nL);
-    const wireH = this.H * (0.08 + 0.20 * Math.sqrt(area / this.AREA.max)); // diameter ~ wortel uit A
+    const wireW = this.W * (0.14 + 0.62 * nL);
+    const wireH = this.H * (0.03 + 0.11 * Math.sqrt(area / this.AREA.max)); // diameter ~ wortel uit A
     const cx = this.W / 2, cy = this.H / 2;
     const x = cx - wireW / 2, y = cy - wireH / 2;
 
@@ -236,17 +236,17 @@ class Component extends DCLogic {
     // wire body
     const grad = ctx.createLinearGradient(0, y, 0, y + wireH);
     grad.addColorStop(0, mat.k[0]); grad.addColorStop(0.5, mat.k[1]); grad.addColorStop(1, mat.k[2]);
-    this.rr(ctx, x, y, wireW, wireH, 14); ctx.fillStyle = grad; ctx.fill();
-    this.rr(ctx, x, y, wireW, wireH, 14);
+    this.rr(ctx, x, y, wireW, wireH, 6); ctx.fillStyle = grad; ctx.fill();
+    this.rr(ctx, x, y, wireW, wireH, 6);
     ctx.strokeStyle = 'rgba(210,208,203,0.55)'; ctx.lineWidth = 2; ctx.stroke();
 
     ctx.save();
-    this.rr(ctx, x, y, wireW, wireH, 14); ctx.clip();
+    this.rr(ctx, x, y, wireW, wireH, 6); ctx.clip();
     // electrons drift right -> left (electron-flow direction; conventional current is opposite)
     if (showElectrons) {
       for (const e of this.elecs) {
         const ex = x + wireW - ((this.phase * (0.05 + 0.12 / this.state.area) / (0.4 + 1.6 * nL) + e.off) % 1) * wireW;
-        const ey = y + 8 + e.v * (wireH - 16);
+        const ey = y + 5 + e.v * Math.max(0, wireH - 10);
         ctx.beginPath(); ctx.arc(ex, ey, 3.4, 0, 6.2832);
         ctx.fillStyle = 'rgba(56,144,198,0.95)'; ctx.fill();
         ctx.beginPath(); ctx.arc(ex, ey, 6.5, 0, 6.2832);

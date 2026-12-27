@@ -127,11 +127,12 @@
             </sc-for>
           </div>
         </div>
-        <div class="out">
+        <details class="out">
+          <summary style="font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)">Uitbreiding: Fouriercoëfficiënten</summary>
           <sc-for list="{{ fouRows }}" as="r" hint-placeholder-count="5">
             <div class="row"><span>{{ r.n }}</span><span>{{ r.v }}</span></div>
           </sc-for>
-        </div>
+        </details>
         <div class="note">
           Volgens de stelling van <b>Fourier</b> is elk periodiek signaal een som van sinussen met frequenties f&#8320;, 2f&#8320;, 3f&#8320;, &hellip; (de harmonischen). Hoe meer termen, hoe beter de som het doelsignaal benadert; aan de sprongen blijft een kleine overshoot (Gibbs-verschijnsel). Het spectrum rechts toont de amplitude van elke harmonische en bepaalt de <b>klankkleur</b>: beluister het verschil.
         </div>
@@ -275,7 +276,7 @@ class Component extends DCLogic {
     // spectrum
     const sx = 625, sw = 285, sy = 20, sh = 520;
     ctx.fillStyle = '#faf8f3'; ctx.fillRect(sx, sy, sw, sh); ctx.strokeStyle = '#e7e1d5'; ctx.strokeRect(sx, sy, sw, sh);
-    ctx.fillStyle = '#1d2a3a'; ctx.font = "600 13.5px 'Atkinson Hyperlegible',sans-serif"; ctx.fillText('Spectrum |bₙ|', sx + 8, sy + 6);
+    ctx.fillStyle = '#1d2a3a'; ctx.font = "600 13.5px 'Atkinson Hyperlegible',sans-serif"; ctx.fillText('Spectrum: amplitude per harmonische', sx + 8, sy + 6);
     const nb = 16, bw = (sw - 30) / nb, base = sy + sh - 30, top = sy + 40;
     const bmax = Math.abs(this.coef(1)) || 1;
     for (let n = 1; n <= nb; n++) {

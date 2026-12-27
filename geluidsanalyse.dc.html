@@ -461,7 +461,7 @@ class Component extends DCLogic {
     ctx.font = "500 12.5px 'IBM Plex Mono', monospace"; ctx.fillStyle = '#4f5b69'; ctx.textAlign = 'center';
     for (let t = Math.ceil(t0 / stap - 1e-9) * stap; t <= t1 + 1e-9; t += stap) {
       const x = P.x + (t - t0) / L * P.w;
-      ctx.fillText(ms ? (t * 1000).toFixed(stap < 0.001 ? 2 : stap < 0.01 ? 1 : 0) : t.toFixed(stap < 1 ? 1 : 0), x, P.y + P.h + 14);
+      ctx.fillText(ms ? (t * 1000).toFixed(stap < 0.001 ? 2 : stap < 0.01 ? 1 : 0).replace('.', ',') : t.toFixed(stap < 1 ? 1 : 0).replace('.', ','), x, P.y + P.h + 14);
     }
     ctx.textAlign = 'right'; ctx.fillText(ms ? 't (ms)' : 't (s)', P.x + P.w, P.y + P.h + 28);
   }
@@ -533,7 +533,7 @@ class Component extends DCLogic {
       ctx.textAlign = r ? 'right' : 'left'; ctx.fillText(this.piek.f.toFixed(1).replace('.', ',') + ' Hz', x + (r ? -5 : 5), P.y + 15);
     }
     ctx.restore();
-    this.titel(ctx, P.x, P.y - 10, 'Spectrum van het fragment', [P.x + P.w, 'resolutie ≈ ' + sp.res.toFixed(1).replace('.', ',') + ' Hz']);
+    this.titel(ctx, P.x, P.y - 10, 'Spectrum van het fragment (0 dB = sterkste piek)', [P.x + P.w, 'resolutie ≈ ' + sp.res.toFixed(1).replace('.', ',') + ' Hz']);
   }
 
   // ---------- export ----------

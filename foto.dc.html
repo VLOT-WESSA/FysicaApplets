@@ -63,8 +63,8 @@
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:14px 16px;box-shadow:var(--shadow)">
         <div style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted);font-weight:600;margin-bottom:12px">Lichtbron <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:500">&middot; uit bij start</span></div>
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
-          <span style="font-size:14px;font-weight:500">Intensiteit</span>
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--ink)">{{ intensity }}%</span>
+          <span style="font-size:14px;font-weight:500">Intensiteit (aantal fotonen)</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--ink)">{{ intensity }} %</span>
         </div>
         <input type="range" min="0" max="100" step="1" value="{{ intensity }}" onChange="{{ onIntensity }}" style="width:100%;accent-color:var(--accent);margin-bottom:16px">
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
@@ -484,7 +484,7 @@ class Component extends DCLogic {
     const region = wl < 380 ? 'UV' : (wl > 700 ? 'IR' : 'zichtbaar');
     const active = '#1f9e8f', inactive = '#282622';
     const g = this.state.graph;
-    const tag = (k) => ({ bg: g === k ? active : inactive, fg: g === k ? '#fff' : '#6f685c' });
+    const tag = (k) => ({ bg: g === k ? active : inactive, fg: g === k ? '#fff' : '#d8d2c6' });
     const cv = tag('cv'), ci = tag('ci'), ef = tag('ef');
     return {
       materialIndex: this.state.materialIndex,

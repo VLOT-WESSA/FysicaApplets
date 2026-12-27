@@ -209,7 +209,7 @@ class Component extends DCLogic {
       return { col: g.col, el: B.view(B.impNode(g.imp, n, names, pos), h), size: k + (k === 1 ? ' cel' : ' cellen') }; });
     const m1 = vals.map((v, i) => v === 1 ? i : -1).filter(i => i >= 0), md = dcs;
     const m0 = vals.map((v, i) => v === 0 ? i : -1).filter(i => i >= 0);
-    const mintermStr = (pos ? '\u03a0M(' + m0.join(', ') + ')' : '\u03a3m(' + m1.join(', ') + ')') + (md.length ? '  +  d(' + md.join(', ') + ')' : '');
+    const mintermStr = (pos ? '\u03a0M(' + m0.join(', ') + ')' : '\u03a3m(' + m1.join(', ') + ')') + (md.length ? (pos ? '  \u00b7  D(' : '  +  d(') + md.join(', ') + ')' : '');
     return {
       nBtns: [2, 3, 4, 5].map(k => this.btn(String(k), n === k, this.setN(k))),
       modeBtns: [['sop', 'Somvorm (1\u2019en)'], ['pos', 'Productvorm (0\u2019en)']].map(([k, l]) => this.btn(l, mode === k, () => this.setState({ mode: k }))),

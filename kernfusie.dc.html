@@ -270,11 +270,13 @@
 
       <div class="panel-card">
         <div class="status"><i id="dot"></i><span id="status">Plasma uit</span></div>
+        <div class="ctl"><div class="row"><span>Verwarmingsvermogen P<sub>verw</sub></span><b id="vPh">50 MW</b></div><input type="range" id="pheat" min="10" max="100" step="5" value="50" aria-label="Verwarmingsvermogen in megawatt"></div>
         <div class="row"><span>Temperatuur</span><b id="rT">–</b></div>
         <div class="row"><span>Fusievermogen</span><b id="rP" style="color:#a3471d">–</b></div>
         <div class="row"><span>Versterking Q = P<sub>fusie</sub> / P<sub>verw</sub></span><b id="rQ">–</b></div>
         <div class="row"><span>Reacties per seconde</span><b id="rR">–</b></div>
         <div class="row"><span>Energieopsluitingstijd &tau;<sub>E</sub></span><b id="rTau">–</b></div>
+        <div class="help">&tau;<sub>E</sub>: hoe lang het plasma zijn warmte vasthoudt. Hoe groter, hoe minder je moet bijverwarmen.</div>
       </div>
 
       <div class="panel-card" id="partsCard">
@@ -581,11 +583,13 @@ function step(s, dt) {
     if (s.on) { s.T = Math.max(s.T, 0.3); $("warn").removeAttribute("data-on"); }
     syncRun(); run();
   });
+  const toonPh = () => setText("vPh", s.Pheat + " MW");
+  $("pheat").addEventListener("input", (e) => { s.Pheat = +e.target.value; toonPh(); });
   $("reset").addEventListener("click", () => {
     Object.assign(s, { on: false, T: 0.05, nEff: 0, ...DEF, disrupt: 0, glow: 0, needle: 0 });
     for (const list of [ions, alphas, neutrons, flashes, hits]) list.forEach((p) => p.node.remove());
     ions = []; alphas = []; neutrons = []; flashes = []; hits = [];
-    $("warn").removeAttribute("data-on");
+    $("warn").removeAttribute("data-on"); $("pheat").value = s.Pheat; toonPh();
     select(null); syncRun(); run();
   });
 

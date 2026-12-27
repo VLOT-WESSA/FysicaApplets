@@ -278,7 +278,7 @@ class Component extends DCLogic {
       ctx.strokeStyle = '#3a6fb8'; ctx.lineWidth = 2.2; ctx.beginPath();
       this.hist.forEach((p, i) => { const X = gx + gw - (this.t - p.t) / 6 * gw, Y = ym + p.x * sc; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = '#1d2a3a'; ctx.font = "600 13.5px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('Uitwijking u(t)  (omlaag = getekend omlaag)', gx + 8, gy + 6);
+      ctx.fillStyle = '#1d2a3a'; ctx.font = "600 13.5px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('Uitwijking y(t)  (omlaag = getekend omlaag)', gx + 8, gy + 6);
       ctx.fillStyle = '#4f5b69'; ctx.font = "500 13px 'IBM Plex Mono',monospace"; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('6 s venster, lijntjes per seconde', gx + gw - 6, gy + gh - 4);
     }
     if (st.tab === 'forced') {
@@ -337,7 +337,7 @@ class Component extends DCLogic {
       onB: e => { this.tb = this.t; this.setState({ b: +e.target.value }); },
       onFd: e => this.setState({ fd: +e.target.value }),
       onToRes: () => this.setState({ fd: Math.round(f0 * 50) / 50 }),
-      toggles: (forced ? [['showGraph', 'u(t)-grafiek'], ['showF', 'Kracht'], ['showEn', 'Energie']] : st.tab === 'graf' ? [['showF', 'Kracht']] : [['showF', 'Kracht'], ['showEn', 'Energie']]).map(([k, n]) => ({ name: n, style: chip(st[k]), onClick: () => this.setState({ [k]: !st[k] }) })),
+      toggles: (forced ? [['showGraph', 'y(t)-grafiek'], ['showF', 'Kracht'], ['showEn', 'Energie']] : st.tab === 'graf' ? [['showF', 'Kracht']] : [['showF', 'Kracht'], ['showEn', 'Energie']]).map(([k, n]) => ({ name: n, style: chip(st[k]), onClick: () => this.setState({ [k]: !st[k] }) })),
       rows,
       noteText: st.tab === 'graf'
         ? 'y is positief naar boven. De drie fasoren draaien samen in tegenwijzerzin: v ijlt 90° voor op y, a is in tegenfase met y. Hun verticale projectie geeft de waarde op dit ogenblik (elk op een eigen schaal). In de E(y)-grafiek beweegt het punt tussen de keerpunten: daar is alle energie potentieel, in y = 0 is ze volledig kinetisch.'

@@ -263,7 +263,7 @@ class Component extends DCLogic {
       n0: this.state.n0, zijden: this.state.zijden,
       z6Bg: z6.bg, z6Fg: z6.fg, z12Bg: z12.bg, z12Fg: z12.fg, z20Bg: z20.bg, z20Fg: z20.fg,
       rows: (this.history || []).map(r => ({ t: r.t, n: r.n, d: r.t === 0 ? '' : r.d })),
-      autoLbl: this.state.auto ? 'Stop' : 'Gooi tot het einde',
+      autoLbl: this.state.auto ? 'Stop' : 'Gooi tot minder dan 3',
       kopieerLbl: this.state.kopieerLbl,
       onN0: e => { const v = Number(e.target.value); this.setState({ n0: v }); this.reset(v, this.state.zijden); },
       onZ6: () => kiesZ(6), onZ12: () => kiesZ(12), onZ20: () => kiesZ(20),

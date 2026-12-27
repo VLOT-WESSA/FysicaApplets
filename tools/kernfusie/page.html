@@ -163,11 +163,13 @@
 
       <div class="panel-card">
         <div class="status"><i id="dot"></i><span id="status">Plasma uit</span></div>
+        <div class="ctl"><div class="row"><span>Verwarmingsvermogen P<sub>verw</sub></span><b id="vPh">50 MW</b></div><input type="range" id="pheat" min="10" max="100" step="5" value="50" aria-label="Verwarmingsvermogen in megawatt"></div>
         <div class="row"><span>Temperatuur</span><b id="rT">–</b></div>
         <div class="row"><span>Fusievermogen</span><b id="rP" style="color:#a3471d">–</b></div>
         <div class="row"><span>Versterking Q = P<sub>fusie</sub> / P<sub>verw</sub></span><b id="rQ">–</b></div>
         <div class="row"><span>Reacties per seconde</span><b id="rR">–</b></div>
         <div class="row"><span>Energieopsluitingstijd &tau;<sub>E</sub></span><b id="rTau">–</b></div>
+        <div class="help">&tau;<sub>E</sub>: hoe lang het plasma zijn warmte vasthoudt. Hoe groter, hoe minder je moet bijverwarmen.</div>
       </div>
 
       <div class="panel-card" id="partsCard">

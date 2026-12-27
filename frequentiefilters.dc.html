@@ -61,7 +61,7 @@
       <sc-if value="{{ isFilter }}" hint-placeholder-val="{{ true }}">
       <div class="q4" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div class="panel-card" style="padding:10px 12px;gap:6px">
-          <div class="ptitle"><span class="card-head">Beeld f(x, y)</span><span class="lbl">spatiaal domein</span></div>
+          <div class="ptitle"><span class="card-head">Beeld f(x, y)</span><span class="lbl">x = rij, y = kolom</span></div>
           <div class="imgbox"><canvas ref="{{ cF }}" width="512" height="512" aria-label="Originele afbeelding f"></canvas></div>
           <canvas ref="{{ hF }}" style="width:100%;height:48px;display:block" aria-label="Histogram van f"></canvas>
         </div>
@@ -461,7 +461,7 @@ class Component extends DCLogic {
     const fl = ['D(u, v) = √(u^2 + v^2)', 'G(u, v) = F(u, v) · H(u, v)'];
     if (s.typ === 'laag') fl.push(lpF);
     if (s.typ === 'hoog') { fl.push(lpF); fl.push('H_{HD} = 1 − H_{LD}'); }
-    if (s.typ === 'band' || s.typ === 'bandstop') fl.push(s.vorm === 'ideaal' ? (s.typ === 'band' ? 'H = 1 als |D − D_0| ≤ W/2, anders 0' : 'H = 0 als |D − D_0| ≤ W/2, anders 1') : (s.typ === 'band' ? 'H_{band} = 1 − H_{bandstop}' : 'band rond D_0 met breedte W'));
+    if (s.typ === 'band' || s.typ === 'bandstop') fl.push(s.vorm === 'ideaal' ? (s.typ === 'band' ? 'H = 1 als |D − D_0| ≤ W/2, anders 0' : 'H = 0 als |D − D_0| ≤ W/2, anders 1') : (s.typ === 'band' ? 'H_{band} = 1 − H_{bandstop}' : s.vorm === 'gauss' ? 'H = 1 − exp(−((D² − D_0²) / (D·W))²)' : 'H = 1 / (1 + (D·W / (D² − D_0²))²ⁿ)'));
     const name = { geen: 'Geen filter', laag: 'Laagdoorlaatfilter', hoog: 'Hoogdoorlaatfilter', band: 'Banddoorlaatfilter', bandstop: 'Bandstopfilter' }[s.typ];
     return [name, tips[s.typ], fl];
   }

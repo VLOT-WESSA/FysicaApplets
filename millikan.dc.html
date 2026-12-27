@@ -524,9 +524,9 @@ class Component extends DCLogic {
     const stepLabels = ['Meet de straal', 'Bereken E-veld', 'Bereken volume', 'Bereken massa', 'Bereken F\u2098', 'Bereken F\u2091', 'Bereken lading q', 'Klaar \u2713'];
 
     let banner;
-    if (isScope) banner = 'Lees de straal af op de schaal (rand van de oranje druppel), bereken dan stap voor stap de lading.';
+    if (isScope) banner = 'Lees de straal af op de schaal (rand van de oranje druppel), bereken dan stap voor stap de lading. (Millikan zelf bepaalde de straal uit de valsnelheid.)';
     else if (this._noDrop) banner = 'Geen zwevende druppel gevonden \u2014 pas de spanning aan tot een druppel stil hangt, en bekijk hem dan.';
-    else if (this.drops.length === 0) banner = 'Klik op de spuitbal (of \u201cVerstuif druppels\u201d) om oliedruppels in de kamer te spuiten, en verhoog dan de spanning.';
+    else if (this.drops.length === 0) banner = 'Klik op de spuitbal (of \u201cVerstuif druppels\u201d) om negatief geladen oliedruppels in de kamer te spuiten, en verhoog dan de spanning.';
     else if (fc > 0) banner = fc + (fc === 1 ? ' druppel zweeft' : ' druppels zweven') + ' \u2014 bekijk er een door de microscoop.';
     else banner = 'Regel de spanning tot een druppel blijft zweven (de elektrische kracht heft de zwaartekracht op).';
 

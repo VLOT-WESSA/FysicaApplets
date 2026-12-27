@@ -42,6 +42,9 @@
     if (overG.innerHTML !== o) overG.innerHTML = o;
   }
 
+  // vaste schalen: pas als het signaal er niet meer op past, springt de as naar de volgende
+  const schaal = (v, lijst) => lijst.find((g) => v <= g) || lijst[lijst.length - 1];
+  const SU = [0.03, 0.15, 0.6, 3, 15, 75, 300], SP = [0.4e-3, 2e-3, 10e-3, 20e-3];
   function graph(id, key, max) {
     const W = 300, H = 110, win = 4;
     let d = "";
@@ -56,7 +59,7 @@
     const dt = last ? Math.min((now - last) / 1000, 1 / 20) : 1 / 60;
     last = now;
     let m = model();
-    if (s.run) { alfa += m.w * dt; tNow += dt; m = model(); hist.push({ t: tNow, phi: m.phi, out: m.out }); while (hist.length && hist[0].t < tNow - 4) hist.shift(); }
+    if (s.run) { alfa += m.w * dt; tNow += dt; m = model(); hist.push({ t: tNow, phi: m.phi / s.N, out: m.out }); while (hist.length && hist[0].t < tNow - 4) hist.shift(); }
     const rel = m.Umax > 0 ? m.out / m.Umax : 0, live = s.run && s.f > 0;
     flowOff += dt * (6 + 30 * Math.abs(rel));
     draw(m);
@@ -65,8 +68,10 @@
     flows.right.style.opacity = op; flows.left.style.opacity = op;
     flows.right.style.strokeDashoffset = (dirOut * flowOff).toFixed(1);
     flows.left.style.strokeDashoffset = (-dirOut * flowOff).toFixed(1);
-    needle.setAttribute("transform", `rotate(${(live ? rel * 58 : 0).toFixed(1)} 21 23)`);
-    graph("gPhi", "phi", m.flux); graph("gU", "out", m.Umax);
+    const mU = schaal(m.Umax, SU), mP = schaal(m.flux / s.N, SP);
+    needle.setAttribute("transform", `rotate(${(live ? m.out / mU * 58 : 0).toFixed(1)} 21 23)`);
+    graph("gPhi", "phi", mP); graph("gU", "out", mU);
+    setText("gPhiMax", "± " + fmt(mP * 1000, mP < 1e-3 ? 1 : 0) + " mWb"); setText("gUMax", "± " + volt(mU));
     setText("rW", fmt(m.w, 2) + " rad/s");
     setText("rPhi", fmt(m.flux * 1000 / s.N, 2) + " mWb");
     setText("rUmax", volt(m.Umax));

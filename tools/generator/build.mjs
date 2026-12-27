@@ -21,8 +21,7 @@ const scope = (id, col, titleId, title) => `
           <g stroke="#e9e2d2" stroke-width="1">${Array.from({ length: 5 }, (_, i) => `<path d="M${15 + i * 67.5} 8V102"/>`).join("")}<path d="M15 11H285M15 99H285"/></g>
           <path d="M15 55H285" stroke="#cfc6b3" stroke-width="1"/>
           <path id="${id}" d="" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
-          <text x="18" y="20" font-family="IBM Plex Mono" font-size="11" fill="#4f5b69">+max</text>
-          <text x="18" y="97" font-family="IBM Plex Mono" font-size="11" fill="#4f5b69">−max</text>
+          <text x="18" y="20" font-family="IBM Plex Mono" font-size="11" fill="#4f5b69" id="${id}Max">+max</text>
           <text x="282" y="97" font-family="IBM Plex Mono" font-size="11" fill="#4f5b69" text-anchor="end">laatste 4 s</text>
         </svg>`;
 
@@ -50,7 +49,7 @@ const side = `
       </div>
       <div class="panel-card">
         <div class="card-head">Flux en spanning</div>
-        ${scope("gPhi", "#1f7f86", "gPhiTitle", "Flux N·Φ door de spoel")}
+        ${scope("gPhi", "#1f7f86", "gPhiTitle", "Flux Φ door één winding")}
         ${scope("gU", "#c9822c", "gUtitle", "Inductiespanning U (wisselspanning)")}
         <div class="help">De spanning is nul waar de flux maximaal is, en maximaal waar de flux door nul gaat: daar verandert de flux het snelst.</div>
       </div>

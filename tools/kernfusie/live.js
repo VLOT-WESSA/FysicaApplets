@@ -232,11 +232,13 @@
     if (s.on) { s.T = Math.max(s.T, 0.3); $("warn").removeAttribute("data-on"); }
     syncRun(); run();
   });
+  const toonPh = () => setText("vPh", s.Pheat + " MW");
+  $("pheat").addEventListener("input", (e) => { s.Pheat = +e.target.value; toonPh(); });
   $("reset").addEventListener("click", () => {
     Object.assign(s, { on: false, T: 0.05, nEff: 0, ...DEF, disrupt: 0, glow: 0, needle: 0 });
     for (const list of [ions, alphas, neutrons, flashes, hits]) list.forEach((p) => p.node.remove());
     ions = []; alphas = []; neutrons = []; flashes = []; hits = [];
-    $("warn").removeAttribute("data-on");
+    $("warn").removeAttribute("data-on"); $("pheat").value = s.Pheat; toonPh();
     select(null); syncRun(); run();
   });
 

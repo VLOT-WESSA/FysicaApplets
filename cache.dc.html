@@ -176,7 +176,7 @@ class Component extends DCLogic {
       patronen: Object.keys(PATROON).map(k => kn(PATROON[k].naam, st.p === k, () => this.kies(k), k)), patroonTekst: st.p ? PATROON[st.p].t : 'Je eigen reeks van ' + st.adr.length + ' adressen.',
       eigen: st.eigen, onEigen: e => { const t = e.target.value, a = (t.match(/\d+/g) || []).map(Number).filter(x => x < 64).slice(0, 64); if (a.length) this.setState({ eigen: t, adr: a, p: null, n: 0 }); else this.setState({ eigen: t }); },
       onStap: () => this.setState({ n: Math.min(n + 1, sim.length) }), onAlles: () => this.setState({ n: sim.length }), onReset: () => this.setState({ n: 0 }),
-      modi: [['direct', 'Vaste lijn (direct-mapped)'], ['vrij', 'Vrije keuze (oudste eruit)']].map(([k, l]) => kn(l, st.modus === k, () => this.setState({ modus: k }), k)),
+      modi: [['direct', 'Vaste lijn (direct-mapped)'], ['vrij', 'Vrije keuze (langst niet gebruikt eruit)']].map(([k, l]) => kn(l, st.modus === k, () => this.setState({ modus: k }), k)),
       modusTekst: st.modus === 'direct' ? 'Elk blok hoort bij precies één lijn: bloknummer modulo 4. De kleuren tonen welke blokken een lijn delen.' : 'Een blok mag op elke lijn. Is de cache vol, dan verdwijnt het blok dat het langst niet gebruikt is.',
       tc: st.tc, tm: st.tm, onTc: e => this.setState({ tc: +e.target.value }), onTm: e => this.setState({ tm: +e.target.value }),
       hits: hits + ' van ' + n, hr: n ? this.nl(hr * 100, 1) + ' %' : '-',

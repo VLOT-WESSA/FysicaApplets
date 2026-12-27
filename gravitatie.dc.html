@@ -66,11 +66,12 @@
         <button onClick="{{ onPlay }}" style="flex:1;min-height:40px;font-size:14px;font-weight:600;border:none;border-radius:4px;cursor:pointer;background:var(--accent);color:#fff">{{ playLabel }}</button>
         <button onClick="{{ onReset }}" style="flex:1;min-height:40px;font-size:14px;font-weight:500;border:1px solid var(--rule);border-radius:4px;cursor:pointer;background:#fff;color:var(--ink)">Reset</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:none">
-        <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="4">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none">
+        <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
           <button onClick="{{ tb.onClick }}" style="{{ tb.style }}">{{ tb.name }}</button>
         </sc-for>
       </div>
+      <button onClick="{{ onUitbr }}" style="{{ uitbrStyle }}">{{ uitbrLbl }}</button>
 
       <sc-if value="{{ isSat }}" hint-placeholder-val="{{ true }}">
         <div class="card">
@@ -109,7 +110,7 @@
         <div class="note">
           <div class="mono">F<sub>g</sub> = G&middot;M&middot;m / r&sup2; = m&middot;v&sup2; / r</div>
           <div class="mono">v = &radic;(G&middot;M / r) &nbsp;&nbsp; T = 2&pi;&middot;&radic;(r&sup3; / (G&middot;M))</div>
-          <div style="margin-top:4px">De gravitatiekracht levert de centripetale kracht. Een <b>geostationaire</b> satelliet draait in het evenaarsvlak met dezelfde periode als de aarde (23 h 56 min) en hangt zo altijd boven hetzelfde punt. Zet <i>Meedraaien met aarde</i> aan om dat te zien. Voor h &rarr; 0 vind je de eerste kosmische snelheid v<sub>1</sub> &asymp; 7,9 km/s.</div>
+          <div style="margin-top:4px">De gravitatiekracht levert de centripetale kracht. Een <b>geostationaire</b> satelliet draait in het evenaarsvlak met dezelfde periode als de aarde (23 h 56 min) en hangt zo altijd boven hetzelfde punt. Zet <i>Meedraaien met aarde</i> aan om dat te zien. Voor h &rarr; 0 vind je de eerste kosmische snelheid v<sub>1</sub> &asymp; 7,9 km/s. De krachtpijl toont enkel de richting: lees de grootte van F<sub>g</sub> af.</div>
         </div>
       </sc-if>
 
@@ -170,13 +171,13 @@
           <div class="row" style="margin-top:4px"><span class="lbl">Massaverhouding &mu; = m<sub>2</sub>/(m<sub>1</sub>+m<sub>2</sub>)</span></div>
           <div class="row"><span></span><span class="val">{{ muStr }}</span></div>
           <div class="sl"><input type="range" min="0" max="1" step="0.001" value="{{ mus }}" onInput="{{ onMu }}"></div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px">Testdeeltje loslaten bij</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Testdeeltje loslaten bij (kies eerst een punt)</div>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">
             <sc-for list="{{ lagPoints }}" as="p" hint-placeholder-count="5">
               <button onClick="{{ p.onClick }}" style="{{ p.style }}">{{ p.name }}</button>
             </sc-for>
           </div>
-          <div class="row" style="margin-top:4px"><span class="lbl">Kleine verstoring</span><span class="val">{{ dStr }}</span></div>
+          <div class="row" style="margin-top:4px"><span class="lbl">Kleine verstoring (d = afstand tussen beide)</span><span class="val">{{ dStr }}</span></div>
           <div class="sl"><input type="range" min="0" max="0.05" step="0.001" value="{{ dl }}" onInput="{{ onDl }}"></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
             <sc-for list="{{ lagToggles }}" as="tg" hint-placeholder-count="2">
@@ -550,7 +551,7 @@ class Component extends DCLogic {
     ctx.strokeStyle = '#3a6fb8'; ctx.lineWidth = 2.2; ctx.beginPath();
     for (let i = 0; i <= 120; i++) { const r = 1 + (rMax - 1) * i / 120; const x = gx(r), y = gy(-1 / r); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
     ctx.fillStyle = '#3a6fb8'; ctx.font = "600 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('Eₚₒₜ = −GMm/r', gx(2.6), gy(-1 / 2.6) + 14);
+    ctx.fillText('Eₚₒₜ per kg = −GM/r', gx(2.6), gy(-1 / 2.6) + 14);
     // E_tot
     const eCol = E >= 0 ? '#2f8a4e' : '#c8443a';
     const Ec = Math.max(eLo, Math.min(eHi, E));
@@ -819,7 +820,9 @@ class Component extends DCLogic {
 
     return {
       stageRef: this.stageRef,
-      tabs: [['sat', 'Satelliet'], ['kep', 'Kepler'], ['lag', 'Lagrange'], ['esc', 'Ontsnapping']].map(([k, n]) => ({ name: n, style: tabStyle(st.tab === k), onClick: () => { this.setState({ tab: k }); this.t = 0; this.trail = []; if (k === 'esc') this.escLaunch(); this.running = false; /* elke modus start gepauzeerd */ } })),
+      tabs: [['sat', 'Satelliet'], ['kep', 'Kepler'], ['esc', 'Ontsnapping']].map(([k, n]) => ({ name: n, style: tabStyle(st.tab === k), onClick: () => { this.setState({ tab: k }); this.t = 0; this.trail = []; if (k === 'esc') this.escLaunch(); this.running = false; /* elke modus start gepauzeerd */ } })),
+      onUitbr: () => { this.setState({ tab: st.tab === 'lag' ? 'sat' : 'lag' }); this.t = 0; this.trail = []; this.running = false; },
+      uitbrLbl: st.tab === 'lag' ? 'Uitbreiding sluiten' : 'Uitbreiding: Lagrangepunten', uitbrStyle: tabStyle(st.tab === 'lag') + ';flex:none',
       isSat: st.tab === 'sat', isKep: st.tab === 'kep', isLag: st.tab === 'lag', isEsc: st.tab === 'esc',
       // ontsnapping
       escBodies: Object.keys(this.bodies).map(n => ({ name: n, style: chip(st.escBody === n), onClick: () => relaunch({ escBody: n }) })),

@@ -129,13 +129,23 @@ const side = `
           <text x="290" y="150" font-family="IBM Plex Mono" font-size="9.5" fill="#4f5b69" text-anchor="end">hoge f</text>
         </svg>
         <div class="help" id="gradHelp">Zonder gradiënt hebben alle spins dezelfde larmorfrequentie: je meet één piek en weet niet waar het signaal vandaan komt.</div>
+      </div>
+      <details class="panel-card">
+        <summary style="cursor:pointer;font-weight:600">Uitbreiding: signaal en beeldreconstructie</summary>
+        <div class="row" style="margin-top:8px"><span>Signaal in de RF-spoel na een puls</span></div>
+        <svg viewBox="0 0 300 110" style="width:100%;height:auto;display:block;background:#fbf8f1;border:1px solid var(--rule);border-radius:4px">
+          <text x="12" y="13" font-family="IBM Plex Mono" font-size="10.5" fill="#c9822c">signaal (dooft uit met T₂)</text>
+          <path d="M12 40H290M12 96H290" stroke="#cfc6b3"/><path id="fidEnv" d="" fill="none" stroke="#9aa1a9" stroke-dasharray="3 3"/><path id="fidTrace" d="" fill="none" stroke="#c9822c" stroke-width="1.6"/>
+          <text x="12" y="74" font-family="IBM Plex Mono" font-size="10.5" fill="#1d2a3a">magnetisatie langs B₀ (groeit met T₁)</text><path id="mzTrace" d="" fill="none" stroke="#1d2a3a" stroke-width="1.8"/>
+          <text x="290" y="107" font-family="IBM Plex Mono" font-size="9.5" fill="#4f5b69" text-anchor="end">t → 6 s</text>
+        </svg>
         <div class="row"><span>Beeld uit meetrichtingen</span><b id="vN">1</b></div>
-        <input type="range" id="nproj" min="1" max="60" step="1" value="1" aria-label="Aantal meetrichtingen">
+        <input type="range" id="nproj" min="1" max="60" step="1" value="1" style="width:100%" aria-label="Aantal meetrichtingen">
         <div style="display:flex;gap:12px;align-items:center">
           <canvas id="recon" width="96" height="96" style="width:132px;height:132px;border:1px solid var(--rule);border-radius:4px;background:#000"></canvas>
           <div class="help">Met de gradiënt in telkens een andere richting meet je het profiel vanuit veel hoeken. De computer telt ze terug op tot een doorsnede: water is licht, het kunststof blok en de lucht zijn donker.</div>
         </div>
-      </div>
+      </details>
       <div class="panel-card">
         <div class="card-head">Hoe werkt het?</div>
         <ol class="steps">
@@ -147,7 +157,8 @@ const side = `
       </div>
 ${PARTS_CARD}`;
 const legend = `
-        <span><i class="bar" style="background:#c8534a"></i>spin van een waterstofkern</span>
+        <span><i class="bar" style="background:#c8534a"></i>spin van een waterstofkern (draait hier sterk vertraagd)</span>
+        <span><i class="bar" style="background:#1d2a3a"></i>netto magnetisatie van alle spins</span>
         <span><i class="bar" style="background:#1f7f86"></i>hoofdveld B₀</span>
         <span><i class="bar" style="background:#9ec5e8"></i>vloeibaar helium (−269 °C)</span>
         <span><i class="bar" style="background:#c08a57"></i>supergeleidende spoel</span>`;

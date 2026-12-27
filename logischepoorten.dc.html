@@ -714,7 +714,7 @@ class Component extends DCLogic {
       const A = this.add('IN', 40, 67), B = this.add('IN', 40, 259), X = G('XOR', 300, 70), N = G('AND', 300, 240), S = this.add('OUT', 560, 75, { label: 'S' }), C = this.add('OUT', 560, 245, { label: 'C' });
       W(A, 0, X, 0); W(B, 0, X, 1); W(A, 0, N, 0); W(B, 0, N, 1); W(X, 0, S, 0); W(N, 0, C, 0);
     } else if (k === 'vol') {
-      const A = this.add('IN', 40, 60), B = this.add('IN', 40, 160), Ci = this.add('IN', 40, 300);
+      const A = this.add('IN', 40, 60), B = this.add('IN', 40, 160), Ci = this.add('IN', 40, 300, { label: 'Cin' });
       const X1 = G('XOR', 220, 70), X2 = G('XOR', 460, 120), A1 = G('AND', 460, 230), A2 = G('AND', 460, 320), O = G('OR', 660, 260);
       const S = this.add('OUT', 760, 125, { label: 'S' }), Co = this.add('OUT', 860, 265, { label: 'Cout' });
       W(A, 0, X1, 0); W(B, 0, X1, 1); W(X1, 0, X2, 0); W(Ci, 0, X2, 1); W(X1, 0, A1, 0); W(Ci, 0, A1, 1); W(A, 0, A2, 0); W(B, 0, A2, 1); W(A1, 0, O, 0); W(A2, 0, O, 1); W(X2, 0, S, 0); W(O, 0, Co, 0);

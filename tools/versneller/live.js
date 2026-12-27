@@ -68,6 +68,7 @@
     let st = "Bundel uit", col = "#9aa1a9";
     if (s.on && !Emax) { st = "De eerste protonen zijn onderweg"; col = "#6e7783"; }
     else if (s.on && Emax >= 0.96 * (E_INJ + 6 * s.U) && tuned) { st = "In de pas: elke spleet geeft q·U erbij"; col = "#27894f"; }
+    else if (s.on && Emax >= 0.96 * (E_INJ + 6 * s.U)) { st = "Net niet afgestemd: de eerste protonen halen het nog"; col = "#c9822c"; }
     else if (s.on) { st = "Uit de pas: de protonen komen te vroeg of te laat in de spleten"; col = "#c9822c"; }
     setText("status", st); $("dot").style.background = col;
     setText("cornerRead", s.on ? (Emax ? fmt(Emax / 1e3, 0) + " keV in de detector" : "bundel aan") : "uit");

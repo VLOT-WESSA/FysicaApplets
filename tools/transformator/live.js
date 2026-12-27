@@ -49,6 +49,7 @@
     pulse *= Math.exp(-dt / 0.35);
     phase += dt * F_VIS * 2 * Math.PI;
     const v = values();
+    if (s.broken && v.U2 <= 9) s.broken = false;            // spanning weer goed: nieuw lampje
     if (s.on && !s.broken && v.U2 > 9) { s.broken = true; setText("status", ""); }
     const wave = s.dc ? 1 : Math.sin(phase);
     const fluxA = amp * (s.U1 > 0 ? 1 : 0);
@@ -72,7 +73,7 @@
     setText("rI1", live ? fmt(s.dc ? s.U1 / 2 : v.I1, 2) + " A" + (s.dc ? " (alleen weerstand)" : "") : "–");
     setText("rP", live ? (s.dc ? "0 W naar de lamp" : fmt(v.P, 1) + " W") : "–");
     let st = "Voeding uit", col = "#9aa1a9";
-    if (s.broken) { st = "Lampje doorgebrand: Uₛ was te groot"; col = "#b8311f"; }
+    if (s.broken) { st = "Lampje doorgebrand (max. 9 V): verlaag Uₛ voor een nieuw lampje"; col = "#b8311f"; }
     else if (live && s.dc) { st = "Gelijkspanning: flux constant, geen inductie"; col = "#c9822c"; }
     else if (live && v.U2 < 3) { st = "Lampje gloeit zwak"; col = "#27894f"; }
     else if (live) { st = v.U2 > 7 ? "Lampje brandt fel" : "Lampje brandt"; col = "#27894f"; }

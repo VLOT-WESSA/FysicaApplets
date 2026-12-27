@@ -90,7 +90,7 @@
           <input type="range" min="-100" max="100" step="5" value="{{ vw }}" onChange="{{ onVw }}" style="width:100%;accent-color:var(--accent);margin-bottom:18px">
         </sc-if>
         <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}">
-          <input type="range" min="0" max="0.95" step="0.01" value="{{ beta }}" onChange="{{ onBeta }}" style="width:100%;accent-color:var(--accent);margin-bottom:18px">
+          <input type="range" min="0" max="0.1" step="0.01" value="{{ beta }}" onChange="{{ onBeta }}" style="width:100%;accent-color:var(--accent);margin-bottom:18px">
         </sc-if>
 
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
@@ -109,9 +109,9 @@
         </sc-if>
         <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;gap:7px">
-            <button onClick="{{ onPreL1 }}" style="flex:1;font-family:inherit;font-size:12px;font-weight:500;border:1px solid var(--rule);border-radius:4px;padding:8px 4px;cursor:pointer;background:#fff;color:var(--muted)">Ster 0,1c</button>
-            <button onClick="{{ onPreL2 }}" style="flex:1;font-family:inherit;font-size:12px;font-weight:500;border:1px solid var(--rule);border-radius:4px;padding:8px 4px;cursor:pointer;background:#fff;color:var(--muted)">Stelsel 0,5c</button>
-            <button onClick="{{ onPreL3 }}" style="flex:1;font-family:inherit;font-size:12px;font-weight:500;border:1px solid var(--rule);border-radius:4px;padding:8px 4px;cursor:pointer;background:#fff;color:var(--muted)">Quasar 0,9c</button>
+            <button onClick="{{ onPreL1 }}" style="flex:1;font-family:inherit;font-size:12px;font-weight:500;border:1px solid var(--rule);border-radius:4px;padding:8px 4px;cursor:pointer;background:#fff;color:var(--muted)">Ster 0,01c</button>
+            <button onClick="{{ onPreL2 }}" style="flex:1;font-family:inherit;font-size:12px;font-weight:500;border:1px solid var(--rule);border-radius:4px;padding:8px 4px;cursor:pointer;background:#fff;color:var(--muted)">Stelsel 0,05c</button>
+            <button onClick="{{ onPreL3 }}" style="flex:1;font-family:inherit;font-size:12px;font-weight:500;border:1px solid var(--rule);border-radius:4px;padding:8px 4px;cursor:pointer;background:#fff;color:var(--muted)">Stelsel 0,10c</button>
           </div>
         </sc-if>
       </div>
@@ -153,7 +153,7 @@
         </sc-if>
         <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
-            <span style="font-size:13px;color:var(--muted)">roodverschuiving z</span>
+            <span style="font-size:13px;color:var(--muted)">roodverschuiving z &asymp; v/c</span>
             <span style="font-family:'IBM Plex Mono',monospace;font-family:var(--font-display);font-size:16px;font-weight:700;color:{{ fpColor }}">{{ zStr }}</span>
           </div>
         </sc-if>
@@ -288,12 +288,11 @@ class Component extends DCLogic {
       }
     } else {
       const br = fracRad;
-      // relativistisch dopplereffect, ook dwars op de beweging: f'/f = √(1 − β²) / (1 − β·cos θ)
-      ratio = Math.sqrt(1 - fr * fr) / (1 - br);
+      // lichtsnelheden tot 0,1c: het gewone dopplereffect volstaat, zodat z = v/c langs de kijkrichting
+      ratio = 1 / (1 - br);
       fp = this.state.freq * ratio; z = 1 / ratio - 1;
       if (ratio > 1.004) { near = 'con'; verdict = 'bron nadert \u2192 blauwverschuiving'; }
       else if (br < -0.004) { near = 'des'; verdict = 'bron verwijdert \u2192 roodverschuiving'; }
-      else if (ratio < 0.996) { near = 'des'; verdict = 'dwars \u2192 roodverschuiving door tijdsdilatatie'; }
       else { near = 'mid'; verdict = this.state.beta < 0.005 ? 'bron in rust' : 'geen merkbare verschuiving'; }
     }
     const rNow = isNaN(ratio) ? 'x' : ratio.toFixed(3);
@@ -491,9 +490,9 @@ class Component extends DCLogic {
       onPreAmb: () => this.setState({ vms: 30, vehicle: 'amb' }),
       onPreCar: () => this.setState({ vms: 90, vehicle: 'car' }),
       onPreJet: () => this.setState({ vms: 430, vehicle: 'jet' }),
-      onPreL1: () => this.setState({ beta: 0.1 }),
-      onPreL2: () => this.setState({ beta: 0.5 }),
-      onPreL3: () => this.setState({ beta: 0.9 }),
+      onPreL1: () => this.setState({ beta: 0.01 }),
+      onPreL2: () => this.setState({ beta: 0.05 }),
+      onPreL3: () => this.setState({ beta: 0.1 }),
       onTogTrail: () => this.setState({ showTrail: !this.state.showTrail }),
       onTogCone: () => this.setState({ showCone: !this.state.showCone }),
       onTogSlow: () => this.setState({ slow: !this.state.slow }),

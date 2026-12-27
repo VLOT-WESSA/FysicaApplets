@@ -108,6 +108,7 @@
           <button onClick="{{ onTogPara }}" style="display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid {{ paraBorder }};background:{{ paraBg }};color:{{ paraFg }}"><span style="width:7px;height:7px;border-radius:50%;background:{{ paraDot }}"></span>{{ paraLabel }}</button>
         </div>
         <button onClick="{{ onStraight }}" style="width:100%;font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--rule);border-radius:4px;padding:10px;cursor:pointer;background:#fff;color:#1f7a6e;margin-top:2px">&#x21E7; Stuurhoek voor loodrecht oversteken</button>
+        <sc-if value="{{ onmogelijk }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#8a3b2c;line-height:1.45">De stroming is sneller dan de boot: loodrecht oversteken lukt met geen enkele stuurhoek.</div></sc-if>
       </div>
 
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:14px 16px;color:var(--ink);box-shadow:var(--shadow)">
@@ -117,7 +118,7 @@
           <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;color:#a05410">{{ vResStr }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-          <span style="font-size:13px;color:var(--muted)">overtijd</span>
+          <span style="font-size:13px;color:var(--muted)">overtijd (beeld 2,2&times; versneld)</span>
           <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500">{{ timeStr }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
@@ -323,12 +324,13 @@ class Component extends DCLogic {
       stroomLabel: ts.label, stroomBg: ts.bg, stroomFg: ts.fg, stroomBorder: ts.border, stroomDot: ts.dot,
       resLabel: tr.label, resBg: tr.bg, resFg: tr.fg, resBorder: tr.border, resDot: tr.dot,
       paraLabel: tp.label, paraBg: tp.bg, paraFg: tp.fg, paraBorder: tp.border, paraDot: tp.dot,
+      onmogelijk: !!this.state.onmogelijk && this.state.vr > this.state.vb,
       onStraight: () => {
         this.resetBoat();
         let a = 0;
         if (this.state.vr <= this.state.vb) a = Math.round(Math.asin(this.state.vr / this.state.vb) * 180 / Math.PI);
         else a = 70;
-        this.setState({ ang: -a, running: false, arrived: false });
+        this.setState({ ang: -a, running: false, arrived: false, onmogelijk: this.state.vr > this.state.vb });
       },
       onPlay: () => {
         if (this.state.arrived) { this.resetBoat(); this.setState({ running: true, arrived: false }); }

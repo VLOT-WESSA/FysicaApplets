@@ -59,7 +59,7 @@
   }
   // kleur per frequentie (alleen met gradiënt), dezelfde als in het profiel
   const colOf = (p) => s.grad ? `hsl(${(200 - 180 * (p.a - PH.a0) / (PH.a1 - PH.a0)).toFixed(0)} 70% 45%)` : "#c8534a";
-  function graph() { return; 
+  function graph() {
     const T = TISSUE[s.tissue], X = 278 / 6;
     let f = "", e = "", m = "";
     if (s.tPulse >= 0) {

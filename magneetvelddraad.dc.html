@@ -69,7 +69,7 @@
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:14px 16px;box-shadow:var(--shadow)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
           <span style="font-size:14px;font-weight:600;color:var(--ink)">Stroomsterkte</span>
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8a3b2c">{{ ampStr }}</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8a6100">{{ ampStr }}</span>
         </div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:9px">Sterkere stroom &rarr; sterker veld</div>
         <input type="range" min="1" max="10" step="0.5" value="{{ amps }}" onInput="{{ onAmps }}" style="width:100%;accent-color:var(--accent)">
@@ -547,7 +547,7 @@ class Component extends DCLogic {
     const st = this.state;
     const t = this.fieldDir(this.comp.x, this.comp.z);
     const ang = (Math.atan2(t.z, t.x) * 180 / Math.PI);
-    const banner = 'Sleep het kompas rond de draad en kijk hoe de naald steeds langs de cirkelvormige veldlijn wijst. Druk op \u201cOmpolen stroom\u201d en de naald klapt om. De elektronen (groen) bewegen tegengesteld aan de conventionele stroom (rood).';
+    const banner = 'Sleep het kompas rond de draad en kijk hoe de naald steeds langs de cirkelvormige veldlijn wijst. Druk op \u201cOmpolen stroom\u201d en de naald klapt om. De elektronen (groen) bewegen tegengesteld aan de conventionele stroom (oranje). De getekende cirkels liggen even ver uit elkaar, maar het veld verzwakt met de afstand (B ~ 1/r).';
     const pill = (o) => ({ bg: o ? '#f4efe6' : '#fff', border: o ? '#d8cdb8' : '#e7e1d5', state: o ? 'aan' : 'uit' });
     const cu = pill(st.showCurrent), fi = pill(st.showField), el = pill(st.showElec), co = pill(st.showCompass);
     const mu0 = 4 * Math.PI * 1e-7;
@@ -585,7 +585,7 @@ class Component extends DCLogic {
       statusLabel: st.curDir === 1 ? 'Stroom omhoog' : 'Stroom omlaag',
       curDirStr: st.curDir === 1 ? 'omhoog' : 'omlaag',
       elecDirStr: st.curDir === 1 ? 'omlaag' : 'omhoog',
-      compassStr: 'naald \u2192 ' + (((ang % 360) + 360) % 360).toFixed(0) + '\u00B0',
+      compassStr: 'naald \u2192 ' + (((ang % 360) + 360) % 360).toFixed(0) + '\u00B0 (0\u00B0 = naar rechts)',
       toggleCurrent: () => this.setState(s => ({ showCurrent: !s.showCurrent })),
       toggleField: () => this.setState(s => ({ showField: !s.showField })),
       toggleElec: () => this.setState(s => ({ showElec: !s.showElec })),

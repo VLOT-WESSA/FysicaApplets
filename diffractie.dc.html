@@ -103,7 +103,7 @@
 class Component extends DCLogic {
   stageRef = React.createRef();
   W = 920; H = 560;
-  state = { mode: 'dubbel', lam: 655, a: 80, d: 200, g: 1000, L: 1, white: false, showTheory: false, showEnv: false, cursor: null };
+  state = { mode: 'dubbel', lam: 655, a: 80, d: 200, g: 1000, L: 1, white: false, showTheory: false, showEnv: false, zoom: false, cursor: null };
 
   componentDidMount() {
     this.setupCanvas(); this.draw();
@@ -122,9 +122,9 @@ class Component extends DCLogic {
   dg() { return 1e-3 / this.state.g; } // roosterconstante (m)
   // halve breedte van het getoonde scherm (m)
   xmax() {
-    const st = this.state, lam = (st.white ? 700 : st.lam) * 1e-9, L = st.L;
-    if (st.mode === 'rooster') { const s = Math.min(0.97, 2.3 * lam / this.dg()); return L * Math.tan(Math.min(Math.asin(s), 1.0)); }
-    return 3.6 * lam * L / (st.a * 1e-6);
+    const st = this.state;
+    // vaste as: zo zie je het patroon zelf breder of smaller worden
+    return (st.mode === 'rooster' ? 1.2 : 0.04) / (st.zoom ? 4 : 1);
   }
   intensity(x, lamNm) {
     const st = this.state, lam = lamNm * 1e-9, th = Math.atan(x / st.L), s = Math.sin(th);
@@ -238,9 +238,11 @@ class Component extends DCLogic {
     } else {
       const d = this.dg(); const s1 = lam / d;
       rows.push({ n: 'Roosterconstante d', v: this.fmt(d * 1e6, 3) + ' µm' });
+      if (!st.white) {
       rows.push({ n: 'Hoek eerste orde', v: s1 < 1 ? this.fmt(Math.asin(s1) * 180 / Math.PI, 1) + '°' : 'bestaat niet' });
       rows.push({ n: 'Positie eerste orde x₁', v: s1 < 1 ? this.fmt(L * Math.tan(Math.asin(s1)) * 100, 1) + ' cm' : '—' });
       rows.push({ n: 'Hoogste orde nₘₐₓ', v: String(Math.floor(d / lam)) });
+      } else for (const [k, l] of [['violet (400 nm)', 4e-7], ['rood (700 nm)', 7e-7]]) rows.push({ n: 'Eerste orde ' + k, v: l < d ? this.fmt(L * Math.tan(Math.asin(l / d)) * 100, 1) + ' cm' : '—' });
       formula = 'd·sin θ = n·λ   met   d = 1 / (lijnen per mm)';
       note = 'Een rooster heeft heel veel spleten: de maxima worden scherp en helder. De afbuighoek hangt af van de golflengte, dus wit licht wordt een spectrum (rood het verst afgebogen). Zo werkt een spectrometer. Voor de tekening zijn 24 spleten gebruikt.';
     }
@@ -257,7 +259,7 @@ class Component extends DCLogic {
       d: st.d, dStr: st.d + ' µm', onD: e => { const d = +e.target.value; this.setState({ d, a: Math.min(st.a, Math.floor(d * 0.8)) }); },
       g: st.g, gStr: st.g + ' /mm', onG: e => this.setState({ g: +e.target.value, cursor: null }),
       L: st.L, LStr: this.fmt(st.L, 2) + ' m', onL: e => this.setState({ L: +e.target.value, cursor: null }),
-      toggles: (st.mode === 'rooster' ? [['showTheory', 'Theorie'], ['white', 'Wit licht']] : st.mode === 'dubbel' ? [['showTheory', 'Theorie'], ['showEnv', 'Omhullende']] : [['showTheory', 'Theorie']]).map(([k, n]) => ({ name: n, style: chip(st[k]), onClick: () => this.setState({ [k]: !st[k] }) })),
+      toggles: (st.mode === 'rooster' ? [...(st.white ? [] : [['showTheory', 'Theorie']]), ['white', 'Wit licht']] : st.mode === 'dubbel' ? [['showTheory', 'Theorie'], ['showEnv', 'Omhullende']] : [['showTheory', 'Theorie']]).concat([['zoom', 'Inzoomen (4×)']]).map(([k, n]) => ({ name: n, style: chip(st[k]), onClick: () => this.setState({ [k]: !st[k] }) })),
       rows, formula, noteText: note,
     };
   }
