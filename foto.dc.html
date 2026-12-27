@@ -39,7 +39,7 @@
     .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
   }
 </style>
-<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script>
 </helmet>
 <div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
 
@@ -109,7 +109,7 @@
       </div>
 
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:14px 16px;box-shadow:var(--shadow)">
-        <div style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted);font-weight:600;margin-bottom:10px">Metingen</div>
+        <div style="font-size:12px;letter-spacing:.01em;font-family:var(--font-mono);color:var(--muted);font-weight:600;margin-bottom:10px">Berekende waarden</div>
         <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #f0ece2">
           <span style="color:var(--muted)">Foton-energie</span><span style="font-family:'IBM Plex Mono',monospace">{{ eStr }}</span>
         </div>
@@ -120,6 +120,8 @@
           <span style="color:var(--muted)">Stopspanning</span><span style="font-family:'IBM Plex Mono',monospace">{{ vstopStr }}</span>
         </div>
       </div>
+
+      <div ref="{{ meetRef }}"></div>
 
       <div style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:14px 16px;box-shadow:var(--shadow)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -147,6 +149,7 @@ class Component extends DCLogic {
   state = { materialIndex: 0, wavelength: 800, intensity: 0, voltage: 0, graph: 'cv', showGraph: false };
   tubeRef = React.createRef();
   graphRef = React.createRef();
+  meetRef = React.createRef();
   materials = [
     { name: 'Natrium',  W: 2.28, color: '#968236' },
     { name: 'Calcium',  W: 2.90, color: '#413c2f' },
@@ -178,6 +181,15 @@ class Component extends DCLogic {
 
   componentDidMount() {
     this.setupTube();
+    MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 'plaat' }, { n: 'λ', e: 'nm', d: 0 }, { n: 'f', e: '10¹⁴ Hz', d: 2 }, { n: 'U', e: 'V', d: 1 }, { n: 'I', e: 'rel.', d: 3 }],
+      uitleg: 'Zoek voor minstens vier golflengten de spanning waarbij de stroom net nul wordt, en noteer. Zet |U<sub>stop</sub>| uit tegen f: de helling is h/e. De stroom heeft een meetfout van ongeveer 1,5 %.',
+      meet: () => {
+        if (!this.state.intensity) return 'Zet eerst de lichtbron aan: de intensiteit is 0 %.';
+        const wl = this.state.wavelength;
+        return [this.materials[this.state.materialIndex].name, wl, 2997.92 / wl, this.state.voltage, MeetTabel.ruis(this.currentVal(), 0.015)];
+      },
+    });
     this.drawTube();
     this.raf = requestAnimationFrame(this.loop);
     this.drawGraph();
@@ -502,7 +514,7 @@ class Component extends DCLogic {
       showGraph: this.state.showGraph,
       toggleLabel: this.state.showGraph ? 'verberg' : 'toon',
       cvBg: cv.bg, cvFg: cv.fg, ciBg: ci.bg, ciFg: ci.fg, efBg: ef.bg, efFg: ef.fg,
-      tubeRef: this.tubeRef,
+      tubeRef: this.tubeRef, meetRef: this.meetRef,
       graphRef: this.graphRef,
       onMaterial: (e) => this.setState({ materialIndex: Number(e.target.value) }),
       onWavelength: (e) => this.setState({ wavelength: Number(e.target.value) }),

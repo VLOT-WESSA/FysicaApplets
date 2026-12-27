@@ -38,7 +38,7 @@
     .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
   }
 </style>
-<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script>
 </helmet>
 <div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
 
@@ -109,7 +109,7 @@
             <div style="font-size:13px;font-weight:700;color:#b8472f;text-align:center;margin-bottom:10px;letter-spacing:.02em">Bekende waarden</div>
             <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted);line-height:2.0">
               <div style="display:flex;justify-content:space-between"><span>Dichtheid olie (kg/m&sup3;)</span><span style="color:#b8472f;font-weight:600">900</span></div>
-              <div style="display:flex;justify-content:space-between"><span>Plaatafstand d (mm)</span><span style="color:#b8472f;font-weight:600">3.0</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Plaatafstand d (mm)</span><span style="color:#b8472f;font-weight:600">3,0</span></div>
               <div style="display:flex;justify-content:space-between"><span>Spanning U (V)</span><span style="color:#b8472f;font-weight:600">{{ selVStr }}</span></div>
             </div>
           </div>
@@ -127,7 +127,7 @@
               <sc-for list="{{ calcRows }}" as="row" hint-placeholder-count="6">
                 <div style="border-bottom:1px solid #f1ebdf;padding-bottom:8px">
                   <div style="display:flex;justify-content:space-between;align-items:baseline;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted)">
-                    <span>{{ row.label }}</span><span style="color:{{ row.color }};font-weight:600;font-size:13.5px">{{ row.value }}</span>
+                    <span>{{ row.label }}<sub>{{ row.sub }}</sub>{{ row.post }}</span><span style="color:{{ row.color }};font-weight:600;font-size:13.5px">{{ row.value }}</span>
                   </div>
                   <sc-if value="{{ row.showFormula }}" hint-placeholder-val="{{ false }}">
                     <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#726957;margin-top:3px">{{ row.formula }}</div>
@@ -137,7 +137,9 @@
             </div>
             <sc-if value="{{ showQuant }}" hint-placeholder-val="{{ false }}">
               <div style="margin-top:12px;background:#edf7ef;border:1px solid #cfe9d6;border-radius:4px;padding:11px 13px">
-                <div style="font-size:12.5px;color:#2f7d4f;font-weight:600;line-height:1.45">q &asymp; {{ nMult }} &middot; e &nbsp;&mdash;&nbsp; de lading is een geheel veelvoud van e = 1,602&middot;10&#8315;&#185;&#8313; C.</div>
+                <sc-if value="{{ eDicht }}" hint-placeholder-val="{{ true }}"><div style="font-size:12.5px;color:var(--ink-2);line-height:1.5;margin-bottom:8px">Meet meerdere druppels en zoek zelf de grootste lading waarvan alle q een geheel veelvoud zijn.</div></sc-if>
+                <button onClick="{{ onToonE }}" style="font-family:inherit;font-size:13px;border:1px solid var(--rule);border-radius:4px;min-height:34px;padding:5px 12px;cursor:pointer;background:#fff;color:var(--ink)">{{ toonELabel }}</button>
+                <sc-if value="{{ eOpen }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#2f7d4f;font-weight:600;line-height:1.45;margin-top:8px">q &asymp; {{ nMult }} &middot; e &nbsp;&mdash;&nbsp; de lading is een geheel veelvoud van e = 1,602&middot;10&#8315;&#185;&#8313; C.</div></sc-if>
               </div>
             </sc-if>
           </div>
@@ -150,6 +152,8 @@
         </div>
       </sc-if>
 
+      <div ref="{{ meetRef }}"></div>
+
     </div>
   </div>
 </div>
@@ -157,12 +161,13 @@
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760},&quot;dropsPerSpray&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:11,&quot;min&quot;:5,&quot;max&quot;:20,&quot;tsType&quot;:&quot;number&quot;},&quot;dropColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#e07b1a&quot;,&quot;options&quot;:[&quot;#e07b1a&quot;,&quot;#3a8fb0&quot;,&quot;#7a5cc0&quot;,&quot;#2f9e6b&quot;],&quot;tsType&quot;:&quot;string&quot;}}">
 class Component extends DCLogic {
   stageRef = React.createRef();
+  meetRef = React.createRef();
   W = 560; H = 440;
   e = 1.602e-19; g = 9.81; rho = 900; d = 0.003;
   chx0 = 165; chx1 = 405; chTop = 96; chBot = 360;
   state = {
     view: 'main', voltage: 0, topPlus: true,
-    floatingCount: 0, step: 0, showField: false,
+    floatingCount: 0, step: 0, showField: false, toonE: false,
   };
   drops = []; nextId = 1; lastTs = 0;
   selR = 0; selN = 0; selV = 0;
@@ -170,6 +175,20 @@ class Component extends DCLogic {
 
   componentDidMount() {
     this.setupCanvas();
+    MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 'U', e: 'V', d: 1 }, { n: 'r', e: 'nm', d: 0 }, { n: 'q', e: '10⁻¹⁹ C', d: 2 }],
+      uitleg: 'Bekijk een zwevende druppel, bereken q en noteer. Herhaal voor minstens zes druppels. De straal heeft een kleine meetfout (0,5 %), dus de ladingen liggen net niet op gehele veelvouden.',
+      meet: () => {
+        if (this.state.view !== 'scope') return 'Bekijk eerst een zwevende druppel door de microscoop.';
+        if (this.state.step < 7) return 'Bereken eerst de lading q van deze druppel.';
+        if (this.selId === this.noteerId) return 'Deze druppel heb je al genoteerd. Kies een andere.';
+        this.noteerId = this.selId;
+        const r = Math.round(MeetTabel.ruis(this.selR, 0.005) * 1e9) * 1e-9;
+        const q = (4 / 3) * Math.PI * r * r * r * this.rho * this.g * this.d / this.selV;
+        return [this.selV, r * 1e9, q * 1e19];
+      },
+      bijWijziging: (rijen) => { if (!rijen.length) this.noteerId = null; },
+    });
     this.raf = requestAnimationFrame(this.loop);
     this._rz = () => { this.setupCanvas(); this.draw(); };
     this._acStop = AppletCore.observe(this.stageRef.current && this.stageRef.current.parentElement, this._rz);
@@ -208,7 +227,7 @@ class Component extends DCLogic {
   }
   isFloating(dr) {
     if (dr.settled) return false;
-    return Math.abs(this.netUp(dr)) < 0.08 * this.dropFg(dr) && Math.abs(dr.vy) < 8;
+    return Math.abs(this.netUp(dr)) < 0.025 * this.dropFg(dr) && Math.abs(dr.vy) < 8;
   }
   bestFloating() {
     let best = null, bd = 1e9;
@@ -231,7 +250,7 @@ class Component extends DCLogic {
       const net = this.netUp(dr);
       let vyT = -(net / this.dropFg(dr)) * 24;
       vyT = Math.max(-55, Math.min(55, vyT));
-      if (Math.abs(net) < 0.08 * this.dropFg(dr)) vyT += (Math.random() - 0.5) * 4;
+      if (Math.abs(net) < 0.025 * this.dropFg(dr)) vyT += (Math.random() - 0.5) * 4;
       dr.vy += (vyT - dr.vy) * Math.min(1, dt * 3);
       dr.y += dr.vy * dt;
       const rr = rad(dr);
@@ -291,8 +310,8 @@ class Component extends DCLogic {
     const dr = this.bestFloating();
     if (!dr) { this._noDrop = true; this.forceUpdate(); return; }
     this._noDrop = false;
-    this.selR = dr.r; this.selN = dr.n; this.selV = this.state.voltage;
-    this.setState({ view: 'scope', step: 0 });
+    this.selId = dr.id; this.selR = dr.r; this.selN = dr.n; this.selV = this.state.voltage;
+    this.setState({ view: 'scope', step: 0, toonE: false });
   };
   closeScope = () => { this._noDrop = false; this.setState({ view: 'main' }); };
   nextStep = () => this.setState({ step: Math.min(7, this.state.step + 1) });
@@ -489,7 +508,8 @@ class Component extends DCLogic {
     const s = x.toExponential(dp === undefined ? 2 : dp);
     const parts = s.split('e');
     const m = parts[0], ex = parts[1] || '';
-    return m + ' \u00D7 10^' + ex.replace('+', '');
+    const sup = ex.replace('+', '').replace(/[-0-9]/g, c => c === '-' ? '\u207B' : '\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079'[+c]);
+    return m.replace('.', ',') + '\u00B710' + sup;
   }
 
   renderVals() {
@@ -512,16 +532,16 @@ class Component extends DCLogic {
       { i: 2, label: 'Elektrisch veld (V/m)', formula: 'E = U / d', val: Math.round(E) + '' },
       { i: 3, label: 'Volume druppel (m\u00B3)', formula: 'V = 4/3 \u03C0 r\u00B3', val: this.expStr(vol) },
       { i: 4, label: 'Massa druppel (kg)', formula: 'm = \u03C1 \u00B7 V', val: this.expStr(m) },
-      { i: 5, label: 'F\u2098 = m\u00B7g  (N)', formula: 'zwaartekracht', val: this.expStr(Fg) },
-      { i: 6, label: 'F\u2091 = q\u00B7E  (N)', formula: 'bij evenwicht = F\u2098', val: this.expStr(Fe) },
-      { i: 7, label: 'Lading q (C)', formula: 'q = F\u2098 / E', val: this.expStr(q) },
+      { i: 5, label: 'F', sub: 'z', post: ' = m\u00B7g (N)', formula: 'zwaartekracht', val: this.expStr(Fg) },
+      { i: 6, label: 'F', sub: 'e', post: ' = q\u00B7E (N)', formula: 'bij evenwicht gelijk aan de zwaartekracht', val: this.expStr(Fe) },
+      { i: 7, label: 'Lading q (C)', formula: 'q = m\u00B7g / E', val: this.expStr(q) },
     ];
     const calcRows = calcDefs.map(cd => {
       const shown = step >= cd.i;
-      return { label: cd.label, formula: cd.formula, value: shown ? cd.val : '?', color: shown ? '#2f7d4f' : '#b8472f', showFormula: shown };
+      return { label: cd.label, sub: cd.sub || '', post: cd.post || '', formula: cd.formula, value: shown ? cd.val : '?', color: shown ? '#2f7d4f' : '#b8472f', showFormula: shown };
     });
 
-    const stepLabels = ['Meet de straal', 'Bereken E-veld', 'Bereken volume', 'Bereken massa', 'Bereken F\u2098', 'Bereken F\u2091', 'Bereken lading q', 'Klaar \u2713'];
+    const stepLabels = ['Meet de straal', 'Bereken E-veld', 'Bereken volume', 'Bereken massa', 'Bereken de zwaartekracht', 'Bereken de elektrische kracht', 'Bereken lading q', 'Klaar \u2713'];
 
     let banner;
     if (isScope) banner = 'Lees de straal af op de schaal (rand van de oranje druppel), bereken dan stap voor stap de lading. (Millikan zelf bepaalde de straal uit de valsnelheid.)';
@@ -535,6 +555,9 @@ class Component extends DCLogic {
 
     return {
       stageRef: this.stageRef,
+      meetRef: this.meetRef,
+      eOpen: this.state.toonE, eDicht: !this.state.toonE, toonELabel: this.state.toonE ? 'Verberg e' : 'Toon e',
+      onToonE: () => this.setState({ toonE: !this.state.toonE }),
       isMain, isScope, banner,
       voltage: this.state.voltage, vStr: this.state.voltage.toFixed(1).replace('.', ','),
       onV: (e) => this.setState({ voltage: Number(e.target.value) }),

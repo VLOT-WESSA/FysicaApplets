@@ -38,7 +38,7 @@
     .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
   }
 </style>
-<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script>
 </helmet>
 <div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
 
@@ -118,6 +118,8 @@
         </div>
       </div>
 
+      <div ref="{{ meetRef }}"></div>
+
       <div style="background:#f4f1ea;border:1px solid var(--rule);border-radius:4px;padding:12px 15px">
         <div style="font-size:12px;color:var(--muted);line-height:1.5">{{ banner }}</div>
       </div>
@@ -129,6 +131,8 @@
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760},&quot;veldlijnen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;weinig&quot;,&quot;normaal&quot;,&quot;veel&quot;],&quot;default&quot;:&quot;normaal&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;stageThema&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;donker&quot;,&quot;licht&quot;],&quot;default&quot;:&quot;donker&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;beginStroom&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:6,&quot;min&quot;:0,&quot;max&quot;:10,&quot;step&quot;:0.5,&quot;tsType&quot;:&quot;number&quot;}}">
 class Component extends DCLogic {
   stageRef = React.createRef();
+  meetRef = React.createRef();
+  Fz = 56.0; // mN, gewicht van het draadstuk; bij 10 A hoort F = F_z·tan(φmax) ≈ 30 mN (B ≈ 60 mT, L = 5,0 cm)
   W = 560; H = 470;
 
   yaw = -0.62; pitch = 0.24; scale = 1.18; persp = 1200;
@@ -156,6 +160,16 @@ class Component extends DCLogic {
     const bv = this.props && this.props.beginStroom;
     if (typeof bv === 'number') this.setState({ amps: bv });
     this.setupCanvas();
+    MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 'I', e: 'A', d: 1 }, { n: 'φ', e: '°', d: 1 }, { n: 'F', e: 'mN', d: 1 }],
+      uitleg: 'Het draadstuk in het veld is L = 5,0 cm lang en F<sub>z</sub> = 56 mN. De uitwijkhoek φ geeft de lorentzkracht: F = F<sub>z</sub>·tan φ. Zet F uit tegen I en bepaal B uit F = B·I·L. De hoek heeft een meetfout van ongeveer 1,5 %.',
+      meet: () => {
+        if (!this.isOn()) return 'Zet eerst de stroom aan.';
+        if (Math.abs(this.phi - this.phiTarget()) > 0.004 || Math.abs(this.phiV) > 0.02) return 'Wacht tot de draad stil hangt.';
+        const hoek = Math.round(MeetTabel.ruis(this.phiTarget(), 0.015) * 1800 / Math.PI) / 10;
+        return [this.state.amps, hoek, this.Fz * Math.tan(hoek * Math.PI / 180)];
+      },
+    });
     this.raf = requestAnimationFrame(this.loop);
     this._rz = () => { this.setupCanvas(); this.draw(); };
     this._acStop = AppletCore.observe(this.stageRef.current && this.stageRef.current.parentElement, this._rz);
@@ -457,11 +471,12 @@ class Component extends DCLogic {
       ? 'Zet de stroom aan en schuif de stroomsterkte omhoog. Zet daarna de lagen aan. Met \u201cOmpolen stroom\u201d of \u201cMagneet draaien\u201d keert de kracht om.'
       : (st.amps === 0
         ? 'De stroom staat aan, maar de sterkte is 0 A \u2014 er werkt geen kracht. Verhoog de stroomsterkte.'
-        : 'De lorentzkracht (paars) duwt de draad zijwaarts uit het veld. Let op de rechterhandregel.');
+        : 'De lorentzkracht (donkerrood) duwt de draad zijwaarts uit het veld. Let op de rechterhandregel.');
     const pill = (o) => ({ bg: o ? '#f4efe6' : '#fff', border: o ? '#d8cdb8' : '#e7e1d5', state: o ? 'aan' : 'uit' });
     const f = pill(st.showField), cu = pill(st.showCurrent), fo = pill(st.showForce);
     return {
       stageRef: this.stageRef,
+      meetRef: this.meetRef,
       banner,
       runLabel: st.powered ? '\u25A0 Uit' : '\u25B6 Aan',
       runBg: st.powered ? '#fff' : '#b8472f',

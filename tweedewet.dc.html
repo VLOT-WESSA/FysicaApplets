@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tweede wet van Newton · Natuurkunde simulaties</title>
+<script src="./lib/react.production.min.js"></script>
+<script src="./lib/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/svg+xml" href="icons/tweedewet.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:255}input[type=range]{width:100%}.lbl sub,.note sub{line-height:0}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  a{color:var(--muted)}
+  a:hover{color:var(--ink)}
+  .row{display:flex;justify-content:space-between;align-items:baseline}
+  .lbl{font-size:14px;font-weight:500}
+  .val{font-family:'IBM Plex Mono',monospace;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+  .out{background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:13px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--ink-2)}
+  .out .row span:last-child{font-family:'IBM Plex Mono',monospace;color:var(--ink)}
+  .note{background:#f4f1ea;border:1px solid var(--rule);border-radius:4px;padding:12px 15px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink)}
+  .sl{height:30px;display:flex;align-items:center}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  @media (max-width:760px){
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Tweede wet van Newton</h1>
+  </div>
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="flex:1;min-height:0;background:#fbf8f1;border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+    </div>
+    <div style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div style="display:flex;gap:10px;flex:none">
+        <button onClick="{{ onPlay }}" style="flex:1;min-height:40px;font-size:14px;font-weight:600;border:none;border-radius:4px;cursor:pointer;background:var(--accent);color:#fff">{{ playLabel }}</button>
+        <button onClick="{{ onReset }}" style="flex:1;min-height:40px;font-size:14px;font-weight:500;border:1px solid var(--rule);border-radius:4px;cursor:pointer;background:#fff;color:var(--ink)">Reset</button>
+      </div>
+      <div class="card">
+        <div class="row"><span class="lbl">Massa slede m<sub>s</sub></span><span class="val">{{ MStr }}</span></div>
+        <div class="sl"><input type="range" min="200" max="600" step="10" value="{{ M }}" onInput="{{ onM }}"></div>
+        <div class="row"><span class="lbl">Massa blokje m<sub>b</sub></span><span class="val">{{ mStr }}</span></div>
+        <div class="sl"><input type="range" min="10" max="100" step="5" value="{{ m }}" onInput="{{ onm }}"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+          <button onClick="{{ onKr }}" style="{{ krSt }}">Krachten</button>
+          <button onClick="{{ onSl }}" style="{{ slSt }}">Vertraagd (4×)</button>
+        </div>
+      </div>
+      <div class="out">
+        <div class="row"><span>Versnellende kracht F = m<sub>b</sub>&middot;g</span><span>{{ FStr }}</span></div>
+        <div class="row"><span>Totale massa m = m<sub>s</sub> + m<sub>b</sub></span><span>{{ mtStr }}</span></div>
+        <div class="row"><span>Versnelling a uit v(t)</span><span>{{ aStr }}</span></div>
+      </div>
+      <div ref="{{ meetRef }}"></div>
+      <div class="card">
+        <div class="lbl">Grafiek van je metingen</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button onClick="{{ onGF }}" style="{{ gFSt }}">a tegen F</button>
+          <button onClick="{{ onGm }}" style="{{ gmSt }}">a tegen 1/m</button>
+        </div>
+      </div>
+      <div class="note">
+        <div class="mono">F = m &middot; a</div>
+        <div style="margin-top:4px">Het blokje en de slede zitten aan elkaar vast en krijgen dezelfde versnelling. De zwaartekracht op het blokje versnelt dus de totale massa m<sub>s</sub> + m<sub>b</sub>. De slede zweeft op lucht: wrijving, luchtweerstand en de massa van katrol en touw zijn verwaarloosd (g = 9,81 m/s&sup2;).</div>
+        <div style="margin-top:6px">Wil je F veranderen met dezelfde totale massa? Maak het blokje zwaarder en de slede evenveel lichter.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
+class Component extends DCLogic {
+  stageRef = React.createRef();
+  meetRef = React.createRef();
+  W = 920; H = 560; g = 9.81; D = 0.80; ppm = 400; // valweg 0,80 m; 400 px per meter
+  state = { M: 400, m: 40, showF: false, slow: false, graf: 'F' };
+  running = false; t = 0; done = false; punten = []; fit = null; tel = 0; genoteerd = false; rijen = [];
+
+  F() { return this.state.m / 1000 * this.g; }
+  mt() { return (this.state.M + this.state.m) / 1000; }
+  a() { return this.F() / this.mt(); }
+  tEind() { return Math.sqrt(2 * this.D / this.a()); }
+
+  componentDidMount() {
+    this.setupCanvas();
+    this.tabel = MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 'F', e: 'N', d: 3 }, { n: 'm', e: 'kg', d: 3 }, { n: 'a', e: 'm/s²', d: 2 }],
+      uitleg: 'Reeks 1: houd m gelijk en verander F. Reeks 2: houd F gelijk en verander m. De snelheidssensor heeft een meetfout van ongeveer 1,5 %.',
+      meet: () => {
+        if (!this.done) return 'Laat de slede eerst tot aan de stop rijden.';
+        if (this.genoteerd) return 'Deze rit staat al in de tabel. Start een nieuwe rit.';
+        this.genoteerd = true;
+        return [this.F(), this.mt(), this.fit];
+      },
+      bijWijziging: (r) => { this.rijen = r; if (!r.length) this.genoteerd = false; this.draw(); },
+    });
+    this._acStop = AppletCore.observe(this.stageRef.current && this.stageRef.current.parentElement, () => { this.setupCanvas(); this.draw(); });
+    this.raf = requestAnimationFrame(this.loop);
+  }
+  fmt(v, d) { return v.toFixed(d).replace('.', ',').replace(/^-(?=[0,]*$)/, '').replace('-', '\u2212'); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); if (this._acStop) this._acStop(); }
+  // smal scherm: grafieken onder de tekening in plaats van ernaast
+  setupCanvas() {
+    const c = this.stageRef.current; if (!c) return;
+    this.smal = c.parentElement.clientWidth < 560; this.W = this.smal ? 520 : 920; this.H = this.smal ? 1070 : 560;
+    c.style.aspectRatio = this.W + ' / ' + this.H; delete c.dataset.acCapped;
+    this.k = AppletCore.fitCanvas(c, this.W, this.H);
+  }
+  pijl(c, x, y, dx, dy, kleur, naam, sub, lx, ly) {
+    const L = Math.hypot(dx, dy); if (L < 2) return;
+    const ux = dx / L, uy = dy / L, h = Math.min(11, L * 0.6);
+    c.strokeStyle = c.fillStyle = kleur; c.lineWidth = 3; c.lineCap = 'butt';
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx - ux * h * 0.8, y + dy - uy * h * 0.8); c.stroke();
+    c.beginPath(); c.moveTo(x + dx, y + dy); c.lineTo(x + dx - ux * h - uy * h * 0.5, y + dy - uy * h + ux * h * 0.5); c.lineTo(x + dx - ux * h + uy * h * 0.5, y + dy - uy * h - ux * h * 0.5); c.closePath(); c.fill();
+    if (naam) this.sym(c, x + dx + (lx || 0), y + dy + (ly || 0), naam, sub, kleur);
+  }
+  // symbool met index, gecentreerd op (x, y)
+  sym(c, x, y, naam, sub, kleur, na) {
+    c.fillStyle = kleur; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.font = "700 15px 'Atkinson Hyperlegible', sans-serif"; const w = c.measureText(naam).width, wn = na ? c.measureText(na).width : 0;
+    c.font = "700 11px 'Atkinson Hyperlegible', sans-serif"; const ws = sub ? c.measureText(sub).width + 1 : 0;
+    const x0 = x - (w + ws + wn) / 2;
+    if (sub) c.fillText(sub, x0 + w + 1, y + 6);
+    c.font = "700 15px 'Atkinson Hyperlegible', sans-serif"; c.fillText(naam, x0, y); if (na) c.fillText(na, x0 + w + ws, y);
+    c.textBaseline = 'alphabetic';
+  }
+  tekst(c, s, x, y, o = {}) {
+    if (o.max) { c.font = o.w + ' ' + o.p + "px 'Atkinson Hyperlegible', sans-serif"; if (c.measureText(s).width > o.max) return; }
+    c.fillStyle = o.k || '#4f5b69'; c.textAlign = o.a || 'center'; c.textBaseline = 'alphabetic';
+    c.font = (o.w || 500) + ' ' + (o.p || 13) + "px " + (o.m ? "'IBM Plex Mono', monospace" : "'Atkinson Hyperlegible', sans-serif"); c.fillText(s, x, y);
+  }
+  reset() { this.running = false; this.done = false; this.t = 0; this.tel = 0; this.punten = []; this.fit = null; this.genoteerd = false; this.forceUpdate(); }
+
+  stap(dt) {
+    const T = this.tEind(), a = this.a(), vm = a * T, ds = T / 24;
+    this.t = Math.min(T, this.t + dt);
+    // sensor: 24 meetpunten per rit, ruis is 1,5 % van de eindsnelheid
+    while (this.tel < 24 && (this.tel + 1) * ds <= this.t + 1e-9) {
+      this.tel++;
+      const t = this.tel * ds;
+      this.punten.push([t, Math.max(0, a * t + MeetTabel.ruis(1, 0.015) * vm - vm)]);
+    }
+    if (this.t >= T - 1e-9) {
+      this.done = true; this.running = false;
+      let sx = 0, sy = 0, xx = 0, xy = 0; const n = this.punten.length;
+      for (const [x, y] of this.punten) { sx += x; sy += y; xx += x * x; xy += x * y; }
+      this.fit = (n * xy - sx * sy) / (n * xx - sx * sx); this.snij = (sy - this.fit * sx) / n;
+      this.forceUpdate();
+    }
+  }
+  loop = (ts) => {
+    const dt = Math.min(0.05, (ts - (this.last || ts)) / 1000); this.last = ts;
+    if (this.running) this.stap(dt * (this.state.slow ? 0.25 : 1));
+    this.draw();
+    this.raf = requestAnimationFrame(this.loop);
+  };
+
+  assen(c, x, y, w, h, xm, ym, xs, ys, xn, yn, dx, dy) {
+    c.strokeStyle = '#ddd5c4'; c.lineWidth = 1;
+    for (let v = xs; v <= xm + 1e-9; v += xs) { const X = x + v / xm * w; c.beginPath(); c.moveTo(X, y); c.lineTo(X, y + h); c.stroke(); this.tekst(c, this.fmt(v, dx), X, y + h + 17, { m: 1, p: 12 }); }
+    for (let v = ys; v <= ym + 1e-9; v += ys) { const Y = y + h - v / ym * h; c.beginPath(); c.moveTo(x, Y); c.lineTo(x + w, Y); c.stroke(); this.tekst(c, this.fmt(v, dy), x - 6, Y + 4, { m: 1, p: 12, a: 'right' }); }
+    this.tekst(c, '0', x - 6, y + h + 14, { m: 1, p: 12, a: 'right' });
+    c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x, y + h); c.lineTo(x + w + 6, y + h); c.stroke();
+    this.tekst(c, yn, x, y - 13, { a: 'left', w: 700 }); this.tekst(c, xn, x + w, y + h + 34, { a: 'right', w: 700 });
+  }
+
+  draw() {
+    const cv = this.stageRef.current; if (!cv || !cv.getContext) return;
+    const c = cv.getContext('2d'), k = this.k || 1, st = this.state;
+    c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#fbf8f1'; c.fillRect(0, 0, this.W, this.H);
+    const a = this.a(), s = Math.min(this.D, 0.5 * a * this.t * this.t) * this.ppm;
+    // luchtkussenbaan
+    const by = 130, px = 462, vloer = 512;
+    c.fillStyle = '#e4ddcd'; c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.5;
+    c.beginPath(); c.rect(24, by, 414, 16); c.fill(); c.stroke();
+    c.fillStyle = '#8994a3'; for (let x = 34; x < 434; x += 14) { c.beginPath(); c.arc(x, by + 5, 1.6, 0, 6.2832); c.fill(); }
+    c.fillStyle = '#cfc6b3'; c.beginPath(); c.rect(50, by + 16, 14, vloer - by - 16); c.rect(386, by + 16, 14, vloer - by - 16); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(16, vloer); c.lineTo(500, vloer); c.stroke();
+    this.tekst(c, 'luchtkussenbaan (geen wrijving)', 225, by + 38);
+    // stop
+    c.fillStyle = '#4f5b69'; c.fillRect(424, by - 20, 8, 20);
+    // slede: lengte vast, hoogte volgt de massa
+    const sh = 18 + (st.M - 200) / 400 * 30, sw = 74, sx = 30 + s, sy = by - 4 - sh, ty = by - 15;
+    // katrol en touw
+    c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(438, by + 10); c.lineTo(px - 8, ty + 12); c.stroke();
+    c.beginPath(); c.moveTo(sx + sw, ty); c.lineTo(px - 8, ty); c.arc(px - 8, ty + 12, 12, -Math.PI / 2, 0); c.lineTo(px + 4, by + 26 + s); c.stroke();
+    c.fillStyle = '#fffdf7'; c.beginPath(); c.arc(px - 8, ty + 12, 11, 0, 6.2832); c.fill(); c.stroke();
+    c.fillStyle = '#1d2a3a'; c.beginPath(); c.arc(px - 8, ty + 12, 2.5, 0, 6.2832); c.fill();
+    c.fillStyle = '#4c78c9'; c.beginPath(); c.rect(sx, sy, sw, sh); c.fill(); c.stroke();
+    this.tekst(c, st.M + ' g', sx + sw / 2, sy + sh / 2 + 5, { k: '#fff', w: 700, p: 14, max: sw - 4 });
+    // blokje
+    const bz = 16 + (st.m - 10) / 90 * 20, bx = px + 4, bt = by + 26 + s;
+    c.fillStyle = '#c8741d'; c.beginPath(); c.rect(bx - bz / 2, bt, bz, bz); c.fill(); c.stroke();
+    this.tekst(c, st.m + ' g', bx - bz / 2 - 6, bt + bz / 2 + 5, { a: 'right', w: 700 });
+    // valweg
+    c.strokeStyle = '#8994a3'; c.lineWidth = 1; c.setLineDash([4, 4]);
+    c.beginPath(); c.moveTo(bx + 34, by + 26); c.lineTo(bx + 34, by + 26 + this.D * this.ppm); c.stroke(); c.setLineDash([]);
+    c.save(); c.translate(bx + 50, by + 26 + this.D * this.ppm / 2); c.rotate(-Math.PI / 2); this.tekst(c, 'valweg 0,80 m', 0, 0); c.restore();
+    if (st.showF) {
+      const sch = 50, Fz = this.F(), Fs = this.done ? Fz : (this.running || this.t > 0 ? st.M / 1000 * a : Fz);
+      const rust = !(this.running || this.t > 0) || this.done;
+      this.pijl(c, sx + sw, ty, Fs * sch, 0, '#2f6fb0', 'F', 's', 0, -16);
+      this.pijl(c, bx, bt, 0, -Fs * sch, '#2f6fb0', 'F', 's', 17, 4);
+      this.pijl(c, bx, bt + bz / 2, 0, Fz * sch, '#2f7a45', 'F', 'z', 17, -2);
+      (rust ? ['In rust: spankracht en', 'zwaartekracht op het blokje', 'zijn even groot.'] : ['Tijdens de rit: de spankracht', 'is kleiner dan de zwaartekracht', 'op het blokje.']).concat(['', 'De verticale krachten op de slede', 'heffen elkaar op (niet getekend).']).forEach((r, i) => this.tekst(c, r, 225, 230 + i * 21));
+    }
+    // v(t)
+    const X = this.smal ? 84 : 590, B = this.smal ? 390 : 290;
+    if (this.smal) c.translate(0, 530);
+    const T = this.tEind(), vm = a * T;
+    const tmax = T <= 1 ? 1 : T <= 2 ? 2 : 4, vmax = vm <= 1 ? 1 : vm <= 2 ? 2 : 3;
+    this.assen(c, X, 50, B, 170, tmax, vmax, tmax / 4, vmax / 4, 't (s)', 'v (m/s) van de slede', tmax === 1 ? 2 : 1, 2);
+    c.fillStyle = '#c8741d';
+    for (const [t, v] of this.punten) { c.beginPath(); c.arc(X + t / tmax * B, 220 - v / vmax * 170, 3, 0, 6.2832); c.fill(); }
+    if (this.fit != null) {
+      c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(X, 220 - this.snij / vmax * 170); c.lineTo(X + T / tmax * B, 220 - (this.snij + this.fit * T) / vmax * 170); c.stroke();
+      this.tekst(c, 'helling = a = ' + this.fmt(this.fit, 2) + ' m/s²', X + B, 212, { a: 'right', w: 700, k: '#1d2a3a' });
+    }
+    // a tegen F of 1/m
+    const opF = st.graf === 'F', xm = opF ? 1 : 5, ym = 4;
+    this.assen(c, X, 320, B, 170, xm, ym, xm / 5, 1, opF ? 'F (N)' : '1/m (1/kg)', 'a (m/s²), jouw metingen', opF ? 1 : 0, 0);
+    if (!this.rijen.length) this.tekst(c, 'Nog geen metingen genoteerd', X + B / 2, 405);
+    const laatst = this.rijen[this.rijen.length - 1];
+    for (const r of this.rijen) {
+      // vol: zelfde m (of zelfde F) als de laatste meting; open: andere reeks
+      const zelfde = opF ? r[1] === laatst[1] : r[0] === laatst[0];
+      const x = X + (opF ? r[0] : 1 / r[1]) / xm * B, y = 490 - r[2] / ym * 170;
+      c.beginPath(); c.arc(x, y, 4.5, 0, 6.2832); c.lineWidth = 2; c.strokeStyle = '#285e9f'; c.fillStyle = zelfde ? '#285e9f' : '#fbf8f1'; c.fill(); c.stroke();
+    }
+    if (laatst) this.tekst(c, opF ? 'gevuld: m = ' + this.fmt(laatst[1], 3) + ' kg' : 'gevuld: F = ' + this.fmt(laatst[0], 3) + ' N', X + B, 334, { a: 'right' });
+  }
+
+  renderVals() {
+    const st = this.state;
+    const chip = (on) => 'font-family:inherit;font-size:13px;border-radius:4px;padding:8px 10px;cursor:pointer;border:1px solid ' + (on ? 'var(--accent)' : 'var(--rule)') + ';background:' + (on ? 'var(--accent)' : '#fff') + ';color:' + (on ? '#fff' : 'var(--ink)');
+    const set = (o) => { this.setState(o); this.reset(); };
+    return {
+      stageRef: this.stageRef, meetRef: this.meetRef,
+      onPlay: () => { if (this.done) this.reset(); this.running = !this.running; this.forceUpdate(); },
+      playLabel: this.running ? 'Pauze' : (this.done ? 'Opnieuw' : (this.t > 0 ? 'Verder' : 'Start')),
+      onReset: () => this.reset(),
+      M: st.M, m: st.m, MStr: st.M + ' g', mStr: st.m + ' g',
+      onM: e => set({ M: +e.target.value }), onm: e => set({ m: +e.target.value }),
+      onKr: () => this.setState({ showF: !st.showF }), krSt: chip(st.showF),
+      onSl: () => this.setState({ slow: !st.slow }), slSt: chip(st.slow),
+      onGF: () => this.setState({ graf: 'F' }), gFSt: chip(st.graf === 'F'),
+      onGm: () => this.setState({ graf: 'm' }), gmSt: chip(st.graf === 'm'),
+      FStr: this.fmt(this.F(), 3) + ' N', mtStr: this.fmt(this.mt(), 3) + ' kg',
+      aStr: this.fit != null ? this.fmt(this.fit, 2) + ' m/s²' : 'na de rit',
+    };
+  }
+}
+</script>
+</body>
+</html>

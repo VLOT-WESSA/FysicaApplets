@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbeid en vermogen · Natuurkunde simulaties</title>
+<script src="./lib/react.production.min.js"></script>
+<script src="./lib/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/svg+xml" href="icons/arbeid.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:255}input[type=range]{width:100%}.lbl sub,.note sub{line-height:0}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  a{color:var(--muted)}
+  a:hover{color:var(--ink)}
+  .row{display:flex;justify-content:space-between;align-items:baseline}
+  .lbl{font-size:14px;font-weight:500}
+  .val{font-family:'IBM Plex Mono',monospace;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+  .out{background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:13px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--ink-2)}
+  .out .row span:last-child{font-family:'IBM Plex Mono',monospace;color:var(--ink)}
+  .note{background:#f4f1ea;border:1px solid var(--rule);border-radius:4px;padding:12px 15px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink)}
+  .sl{height:30px;display:flex;align-items:center}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  @media (max-width:760px){
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:74vh}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Arbeid en vermogen</h1>
+  </div>
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="flex:1;min-height:0;background:#fbf8f1;border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+    </div>
+    <div style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+          <button onClick="{{ t.on }}" aria-pressed="{{ t.act }}" style="{{ t.st }}">{{ t.n }}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:10px;flex:none">
+        <button onClick="{{ onPlay }}" style="flex:1;min-height:40px;font-size:14px;font-weight:600;border:none;border-radius:4px;cursor:pointer;background:var(--accent);color:#fff">{{ playLabel }}</button>
+        <button onClick="{{ onReset }}" style="flex:1;min-height:40px;font-size:14px;font-weight:500;border:1px solid var(--rule);border-radius:4px;cursor:pointer;background:#fff;color:var(--ink)">Reset</button>
+      </div>
+      <sc-if value="{{ isA }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card">
+        <div class="row"><span class="lbl">Kracht F</span><span class="val">{{ FStr }}</span></div>
+        <div class="sl"><input type="range" min="0" max="20" step="0.5" value="{{ F }}" onInput="{{ onF }}"></div>
+        <div class="row"><span class="lbl">Hoek α tussen F en Δx</span><span class="val">{{ alStr }}</span></div>
+        <div class="sl"><input type="range" min="0" max="180" step="5" value="{{ al }}" onInput="{{ onAl }}"></div>
+        <div class="row"><span class="lbl">Verplaatsing Δx</span><span class="val">{{ dxStr }}</span></div>
+        <div class="sl"><input type="range" min="1" max="6" step="0.5" value="{{ dx }}" onInput="{{ onDx }}"></div>
+        <div class="row"><span class="lbl">Massa m</span><span class="val">{{ mStr }}</span></div>
+        <div class="sl"><input type="range" min="2.5" max="10" step="0.5" value="{{ m }}" onInput="{{ onM }}"></div>
+        <div class="row"><span class="lbl">Beginsnelheid v₀</span><span class="val">{{ v0Str }}</span></div>
+        <div class="sl"><input type="range" min="0" max="4" step="0.5" value="{{ v0 }}" onInput="{{ onV0 }}"></div>
+      </div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ isG }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card">
+        <div class="lbl">Kracht</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
+          <button onClick="{{ onVeer }}" style="{{ veerSt }}">Veer uitrekken</button>
+          <button onClick="{{ onCst }}" style="{{ cstSt }}">Constante kracht</button>
+        </div>
+        <div class="row"><span class="lbl">{{ gNaam }}</span><span class="val">{{ gStr }}</span></div>
+        <div class="sl"><input type="range" min="{{ gMin }}" max="{{ gMax }}" step="{{ gStap }}" value="{{ gVal }}" onInput="{{ onG }}"></div>
+        <div class="row"><span class="lbl">Verplaatsing Δx</span><span class="val">{{ xStr }}</span></div>
+        <div class="sl"><input type="range" min="0" max="0.4" step="0.01" value="{{ x }}" onInput="{{ onX }}"></div>
+      </div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ isP }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card">
+        <div class="row"><span class="lbl">Massa m</span><span class="val">{{ pmStr }}</span></div>
+        <div class="sl"><input type="range" min="10" max="100" step="5" value="{{ pm }}" onInput="{{ onPm }}"></div>
+        <div class="row"><span class="lbl">Hoogte h</span><span class="val">{{ hStr }}</span></div>
+        <div class="sl"><input type="range" min="1" max="6" step="0.5" value="{{ h }}" onInput="{{ onH }}"></div>
+        <div class="row"><span class="lbl">Tijd lift A</span><span class="val">{{ taStr }}</span></div>
+        <div class="sl"><input type="range" min="2" max="20" step="0.5" value="{{ ta }}" onInput="{{ onTa }}"></div>
+        <div class="row"><span class="lbl">Tijd lift B</span><span class="val">{{ tbStr }}</span></div>
+        <div class="sl"><input type="range" min="2" max="20" step="0.5" value="{{ tb }}" onInput="{{ onTb }}"></div>
+      </div>
+      </div>
+      </sc-if>
+      <div class="out">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+          <div class="row"><span>{{ r.n }}<sub>{{ r.s }}</sub>{{ r.p }}</span><span>{{ r.v }}</span></div>
+        </sc-for>
+        <div style="{{ msgStyle }}">{{ msg }}</div>
+      </div>
+      <sc-if value="{{ isA }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="note"><div class="mono">W = F &middot; &Delta;x &middot; cos &alpha;</div><div style="margin-top:4px">Alleen de component van F langs de verplaatsing verricht arbeid. Er is geen wrijving, en zwaartekracht en normaalkracht staan loodrecht op de verplaatsing. De arbeid van F is dus gelijk aan de verandering van de kinetische energie: W = &Delta;E<sub>kin</sub>. Bij &alpha; &gt; 90&deg; is de arbeid negatief en remt het blok.</div></div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ isG }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="note"><div class="mono">W = oppervlakte onder F(x)</div><div style="margin-top:4px">Bij een constante kracht is dat een rechthoek: W = F&middot;&Delta;x. Bij een veer groeit de kracht mee (F = k&middot;&Delta;x) en is het een driehoek: W = &frac12;&middot;F&middot;&Delta;x = &frac12;&middot;k&middot;(&Delta;x)&sup2;. De veer slaat die arbeid op als potenti&euml;le energie. Verdubbel &Delta;x: hoeveel keer groter wordt W?</div></div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ isP }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="note"><div class="mono">P = W / &Delta;t</div><div style="margin-top:4px">Beide liften tillen dezelfde massa even hoog en verrichten dus dezelfde arbeid W = m&middot;g&middot;h. Wie het sneller doet, levert meer vermogen. De liften bewegen met constante snelheid (P = F&middot;v); het korte starten en stoppen is verwaarloosd, net als de wrijving en de massa van de kooi.</div></div>
+      </div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:760}}">
+class Component extends DCLogic {
+  stageRef = React.createRef();
+  W = 920; H = 560; g = 9.81;
+  state = { tab: 'A', F: 10, al: 30, dx: 4, m: 5, v0: 0, soort: 'veer', k: 100, Fc: 20, x: 0.2, pm: 50, h: 4, ta: 5, tb: 10 };
+  running = false; t = 0; done = false;
+
+  componentDidMount() {
+    this.setupCanvas();
+    this._acStop = AppletCore.observe(this.stageRef.current && this.stageRef.current.parentElement, () => { this.setupCanvas(); this.draw(); });
+    this.raf = requestAnimationFrame(this.loop);
+  }
+  fmt(v, d) { return v.toFixed(d).replace('.', ',').replace(/^-(?=[0,]*$)/, '').replace('-', '\u2212'); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); if (this._acStop) this._acStop(); }
+  // smal scherm: grafieken onder de tekening in plaats van ernaast
+  setupCanvas() {
+    const c = this.stageRef.current; if (!c) return;
+    this.smal = this.state.tab === 'P' && c.parentElement.clientWidth < 560; this.W = this.smal ? 560 : 920; this.H = this.smal ? 1070 : 560;
+    c.style.aspectRatio = this.W + ' / ' + this.H; delete c.dataset.acCapped;
+    this.k = AppletCore.fitCanvas(c, this.W, this.H);
+  }
+  pijl(c, x, y, dx, dy, kleur, naam, sub, lx, ly) {
+    const L = Math.hypot(dx, dy); if (L < 2) return;
+    const ux = dx / L, uy = dy / L, h = Math.min(11, L * 0.6);
+    c.strokeStyle = c.fillStyle = kleur; c.lineWidth = 3; c.lineCap = 'butt';
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx - ux * h * 0.8, y + dy - uy * h * 0.8); c.stroke();
+    c.beginPath(); c.moveTo(x + dx, y + dy); c.lineTo(x + dx - ux * h - uy * h * 0.5, y + dy - uy * h + ux * h * 0.5); c.lineTo(x + dx - ux * h + uy * h * 0.5, y + dy - uy * h - ux * h * 0.5); c.closePath(); c.fill();
+    if (naam) this.sym(c, x + dx + (lx || 0), y + dy + (ly || 0), naam, sub, kleur);
+  }
+  // symbool met index, gecentreerd op (x, y)
+  sym(c, x, y, naam, sub, kleur, na) {
+    c.fillStyle = kleur; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.font = "700 15px 'Atkinson Hyperlegible', sans-serif"; const w = c.measureText(naam).width, wn = na ? c.measureText(na).width : 0;
+    c.font = "700 11px 'Atkinson Hyperlegible', sans-serif"; const ws = sub ? c.measureText(sub).width + 1 : 0;
+    const x0 = x - (w + ws + wn) / 2;
+    if (sub) c.fillText(sub, x0 + w + 1, y + 6);
+    c.font = "700 15px 'Atkinson Hyperlegible', sans-serif"; c.fillText(naam, x0, y); if (na) c.fillText(na, x0 + w + ws, y);
+    c.textBaseline = 'alphabetic';
+  }
+  tekst(c, s, x, y, o = {}) {
+    if (o.max) { c.font = o.w + ' ' + (o.p || 13) + "px 'Atkinson Hyperlegible', sans-serif"; if (c.measureText(s).width > o.max) return; }
+    c.fillStyle = o.k || '#4f5b69'; c.textAlign = o.a || 'center'; c.textBaseline = 'alphabetic';
+    c.font = (o.w || 500) + ' ' + (o.p || 13) + "px " + (o.m ? "'IBM Plex Mono', monospace" : "'Atkinson Hyperlegible', sans-serif"); c.fillText(s, x, y);
+  }
+  reset() { this.running = false; this.done = false; this.t = 0; this.forceUpdate(); }
+  cosA() { return Math.round(Math.cos(this.state.al * Math.PI / 180) * 1e9) / 1e9; }
+
+  // tabblad Arbeid: versnelling, bereikte verplaatsing en duur (het blok kan vroeger stilvallen)
+  rit() {
+    const st = this.state, a = st.F * this.cosA() / st.m, D = st.v0 * st.v0 + 2 * a * st.dx;
+    if (st.v0 === 0 && a <= 0) return { a, s: 0, T: 0, stil: true };
+    if (D < -1e-9) return { a, s: -st.v0 * st.v0 / (2 * a), T: -st.v0 / a, keert: true };
+    const v = Math.sqrt(Math.max(0, D));
+    return { a, s: st.dx, T: Math.abs(a) < 1e-9 ? st.dx / st.v0 : (v - st.v0) / a };
+  }
+  duur() { const st = this.state; return st.tab === 'A' ? this.rit().T : st.tab === 'P' ? Math.max(st.ta, st.tb) : 2; }
+  loop = (ts) => {
+    const dt = Math.min(0.05, (ts - (this.last || ts)) / 1000); this.last = ts;
+    if (this.running) {
+      const T = this.duur(); this.t = Math.min(T, this.t + dt);
+      if (this.t >= T) { this.running = false; this.done = true; }
+      this.forceUpdate();
+    }
+    this.draw();
+    this.raf = requestAnimationFrame(this.loop);
+  };
+  // toestand op dit moment in tabblad Arbeid
+  nu() {
+    const st = this.state, r = this.rit(), t = Math.min(this.t, r.T), v = Math.max(0, st.v0 + r.a * t);
+    const s = Math.min(r.s, st.v0 * t + 0.5 * r.a * t * t);
+    return { s, v, W: st.F * this.cosA() * s, E0: 0.5 * st.m * st.v0 * st.v0, E: 0.5 * st.m * v * v };
+  }
+  kracht(x) { const st = this.state; return st.soort === 'veer' ? st.k * x : st.Fc; }
+  xNu() { return this.running ? this.state.x * this.t / 2 : this.state.x; }
+
+  draw() {
+    const cv = this.stageRef.current; if (!cv || !cv.getContext) return;
+    const c = cv.getContext('2d'), k = this.k || 1;
+    c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#fbf8f1'; c.fillRect(0, 0, this.W, this.H);
+    this['teken' + this.state.tab](c);
+  }
+
+  staaf(c, x, y0, w, h, kleur, naam, sub, waarde) {
+    c.fillStyle = kleur; c.fillRect(x, y0 - Math.max(0, h), w, Math.abs(h));
+    this.tekst(c, waarde, x + w / 2, h >= 0 ? y0 - h - 8 : y0 - h + 18, { m: 1, w: 600, k: '#1d2a3a' });
+    this.sym(c, x + w / 2, h >= 0 ? y0 + 18 : y0 - 16, naam, sub, kleur);
+  }
+
+  tekenA(c) {
+    const st = this.state, n = this.nu(), ppm = 110, x0 = 130, vy = 300, al = st.al * Math.PI / 180;
+    c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(30, vy); c.lineTo(890, vy); c.stroke();
+    for (let i = 0; i <= 6; i++) { c.beginPath(); c.moveTo(x0 + i * ppm, vy); c.lineTo(x0 + i * ppm, vy + 7); c.stroke(); this.tekst(c, i + (i === 6 ? ' m' : ''), x0 + i * ppm, vy + 23, { m: 1, p: 12 }); }
+    // blok, begin- en eindstand
+    const bw = 44 + st.m * 4, bh = 34 + st.m * 3, bx = x0 + n.s * ppm;
+    c.setLineDash([5, 4]); c.strokeStyle = '#8994a3'; c.strokeRect(x0 - bw / 2, vy - bh, bw, bh); c.strokeRect(x0 + st.dx * ppm - bw / 2, vy - bh, bw, bh); c.setLineDash([]);
+    c.fillStyle = '#4c78c9'; c.strokeStyle = '#1d2a3a'; c.beginPath(); c.rect(bx - bw / 2, vy - bh, bw, bh); c.fill(); c.stroke();
+    this.tekst(c, this.fmt(st.m, 1) + ' kg', bx, vy - bh / 2 + 5, { k: '#fff', w: 700, p: 14, max: bw - 4 });
+    // verplaatsing
+    this.pijl(c, x0, vy + 46, st.dx * ppm, 0, '#1d2a3a', 'Δx', '', 20, 0);
+    // kracht en component
+    const cy = vy - bh / 2, L = st.F * 8, sgn = Math.cos(al) >= 0 ? 1 : -1, ax = Math.abs(Math.cos(al)) < 1e-6 ? bx : bx + sgn * bw / 2;
+    const fy = Math.abs(Math.cos(al)) < 1e-6 ? vy - bh : cy, Fx = L * this.cosA(), Fy = -L * Math.sin(al);
+    if (st.F > 0) {
+      if (st.al > 0 && st.al < 180 && st.al !== 90) {
+        c.setLineDash([4, 4]); c.strokeStyle = '#8994a3'; c.lineWidth = 1; c.beginPath(); c.moveTo(ax + Fx, fy + Fy); c.lineTo(ax + Fx, fy); c.stroke(); c.setLineDash([]);
+        this.pijl(c, ax, fy, Fx, 0, '#d98a7f', 'F', 'x', sgn * 16, 4);
+      }
+      this.pijl(c, ax, fy, Fx, Fy, '#a3302a', 'F', '', sgn * 14, -10);
+      if (st.al > 0 && st.al < 90) { c.strokeStyle = '#4f5b69'; c.lineWidth = 1.3; c.beginPath(); c.arc(ax, fy, 24, -al, 0); c.stroke(); this.tekst(c, 'α', ax + 36 * Math.cos(al / 2), fy - 36 * Math.sin(al / 2) + 5, { w: 700 }); }
+    }
+    if (n.v > 0.01) this.pijl(c, bx, vy - bh - 74, n.v * 18, 0, '#c8741d', 'v', '', 14, 0);
+    // energiestaven, schaal in vaste stappen
+    const tot = Math.max(n.E0 + Math.abs(st.F * this.cosA() * st.dx), 1), mx = [25, 50, 100, 200, 400].find(q => q >= tot) || 400, sc = 110 / mx, y0 = 490;
+    c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(250, y0); c.lineTo(670, y0); c.stroke();
+    this.staaf(c, 290, y0, 56, n.E0 * sc, '#8994a3', 'E', 'kin,0', this.fmt(n.E0, 1) + ' J');
+    this.tekst(c, '+', 382, y0 - 20, { p: 22 });
+    this.staaf(c, 430, y0, 56, n.W * sc, '#a3302a', 'W', '', this.fmt(n.W, 1) + ' J');
+    this.tekst(c, '=', 530, y0 - 20, { p: 22 });
+    this.staaf(c, 574, y0, 56, n.E * sc, '#285e9f', 'E', 'kin', this.fmt(n.E, 1) + ' J');
+  }
+
+  tekenG(c) {
+    const st = this.state, veer = st.soort === 'veer', x = this.xNu(), F = this.kracht(x), ppm = 1000, x0 = 330, ym = 90;
+    // opstelling: Δx op ware schaal van de grafiek eronder
+    c.fillStyle = '#cfc6b3'; c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(90, ym + 26); c.lineTo(890, ym + 26); c.stroke();
+    const ex = x0 + x * ppm;
+    if (veer) {
+      c.beginPath(); c.rect(90, ym - 34, 14, 60); c.fill(); c.stroke();
+      c.strokeStyle = '#4f5b69'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(104, ym);
+      for (let i = 0; i <= 20; i++) c.lineTo(116 + (ex - 128) * i / 20, ym + (i === 0 || i === 20 ? 0 : i % 2 ? -13 : 13));
+      c.stroke();
+      c.fillStyle = '#4f5b69'; c.beginPath(); c.arc(ex, ym, 6, 0, 6.2832); c.fill();
+    } else {
+      c.fillStyle = '#4c78c9'; c.beginPath(); c.rect(ex - 56, ym - 18, 56, 44); c.fill(); c.stroke();
+    }
+    this.pijl(c, ex + 4, ym, F * 1.6, 0, '#a3302a', 'F', '', 14, 0);
+    c.strokeStyle = '#8994a3'; c.lineWidth = 1; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x0, ym - 30); c.lineTo(x0, 200); c.moveTo(ex, ym + 26); c.lineTo(ex, 200); c.stroke(); c.setLineDash([]);
+    if (x > 0.02) this.pijl(c, x0, ym + 46, x * ppm, 0, '#1d2a3a', 'Δx', '', 20, 0);
+    // F(x)
+    const gy = 490, gh = 280, gw = 400, fm = 80, Y = f => gy - f / fm * gh, X = q => x0 + q * ppm;
+    c.fillStyle = 'rgba(163,48,42,0.18)'; c.beginPath(); c.moveTo(x0, gy); c.lineTo(x0, Y(this.kracht(0))); c.lineTo(X(x), Y(F)); c.lineTo(X(x), gy); c.closePath(); c.fill();
+    c.strokeStyle = '#ddd5c4'; c.lineWidth = 1;
+    for (let f = 20; f <= fm; f += 20) { c.beginPath(); c.moveTo(x0, Y(f)); c.lineTo(x0 + gw, Y(f)); c.stroke(); this.tekst(c, f, x0 - 8, Y(f) + 4, { m: 1, p: 12, a: 'right' }); }
+    for (let q = 1; q <= 4; q++) { c.beginPath(); c.moveTo(X(q / 10), gy); c.lineTo(X(q / 10), gy - gh); c.stroke(); this.tekst(c, '0,' + q, X(q / 10), gy + 18, { m: 1, p: 12 }); }
+    this.tekst(c, '0', x0 - 8, gy + 16, { m: 1, p: 12, a: 'right' });
+    c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0, gy - gh - 8); c.lineTo(x0, gy); c.lineTo(x0 + gw + 10, gy); c.stroke();
+    this.tekst(c, 'F (N)', x0 - 14, gy - gh - 10, { a: 'right', w: 700 }); this.tekst(c, 'x (m)', x0 + gw + 10, gy + 38, { a: 'right', w: 700 });
+    c.strokeStyle = '#a3302a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, Y(this.kracht(0))); c.lineTo(X(0.4), Y(this.kracht(0.4))); c.stroke();
+    c.fillStyle = '#a3302a'; c.beginPath(); c.arc(X(x), Y(F), 5, 0, 6.2832); c.fill();
+    const W = veer ? F * x / 2 : F * x;
+    this.tekst(c, 'oppervlakte', 260, 374, { a: 'right' });
+    this.tekst(c, 'W = ' + this.fmt(W, 2) + ' J', 260, 402, { a: 'right', w: 700, k: '#a3302a', p: 16 });
+  }
+
+  tekenP(c) {
+    const st = this.state, W = st.pm * this.g * st.h, gy = 500, ppm = 62;
+    c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(74, gy); c.lineTo(520, gy); c.stroke();
+    // hoogteschaal
+    for (let i = 0; i <= 6; i++) { c.beginPath(); c.moveTo(66, gy - i * ppm); c.lineTo(74, gy - i * ppm); c.stroke(); this.tekst(c, i + (i === 6 ? ' m' : ''), 58, gy - i * ppm + 4, { m: 1, p: 12, a: 'right' }); }
+    c.beginPath(); c.moveTo(74, gy); c.lineTo(74, gy - 6 * ppm); c.stroke();
+    c.strokeStyle = '#8994a3'; c.lineWidth = 1; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(74, gy - st.h * ppm); c.lineTo(500, gy - st.h * ppm); c.stroke(); c.setLineDash([]);
+    this.tekst(c, 'h', 508, gy - st.h * ppm + 5, { a: 'left', w: 700 });
+    const bz = 34 + st.pm * 0.3, F = st.pm * this.g;
+    [['A', st.ta, 180, '#285e9f'], ['B', st.tb, 370, '#7a4fa3']].forEach(([n, T, x, kl], i) => {
+      const f = Math.min(1, this.t / T), y = gy - f * st.h * ppm;
+      c.strokeStyle = '#cfc6b3'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 46, gy); c.lineTo(x - 46, 50); c.lineTo(x + 46, 50); c.lineTo(x + 46, gy); c.stroke();
+      c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, 50); c.lineTo(x, y - bz); c.stroke();
+      c.fillStyle = kl; c.beginPath(); c.rect(x - bz / 2, y - bz, bz, bz); c.fill(); c.stroke();
+      this.tekst(c, st.pm + ' kg', x, y - bz / 2 + 5, { k: '#fff', w: 700, max: bz - 4 });
+      this.tekst(c, 'lift ' + n, x, 38, { w: 700, k: kl, p: 15 });
+      this.tekst(c, this.fmt(Math.min(this.t, T), 1) + ' s', x, gy + 24, { m: 1, w: 600, k: '#1d2a3a' });
+      // staven: arbeid en vermogen
+      c.save(); if (this.smal) c.translate(-540, 540);
+      const Pw = W / T, bx = 610 + i * 84;
+      const wm = [500, 1000, 2000, 4000, 6000].find(q => q >= W) || 6000, pmx = [100, 250, 500, 1000, 2000, 3000].find(q => q >= W / Math.min(st.ta, st.tb)) || 3000;
+      c.fillStyle = kl; c.fillRect(bx, 230 - f * W / wm * 150, 46, f * W / wm * 150);
+      this.tekst(c, this.fmt(f * W / 1000, 2) + ' kJ', bx + 23, 222 - f * W / wm * 150, { m: 1, p: 12, k: '#1d2a3a' });
+      const aan = this.t >= T;
+      if (aan) c.fillStyle = kl, c.fillRect(bx, 480 - Pw / pmx * 150, 46, Pw / pmx * 150);
+      this.tekst(c, aan ? this.fmt(Pw, 0) + ' W' : '?', bx + 23, 472 - (aan ? Pw / pmx * 150 : 0), { m: 1, p: 12, k: '#1d2a3a' });
+      this.tekst(c, n, bx + 23, 248, { w: 700, k: kl }); this.tekst(c, n, bx + 23, 498, { w: 700, k: kl });
+      c.restore();
+    });
+    if (this.smal) c.translate(-540, 540);
+    c.strokeStyle = '#1d2a3a'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(596, 230); c.lineTo(754, 230); c.moveTo(596, 480); c.lineTo(754, 480); c.stroke();
+    this.tekst(c, 'Verrichte arbeid W', 776, 150, { a: 'left', w: 700, k: '#1d2a3a' });
+    this.tekst(c, 'Vermogen P', 776, 400, { a: 'left', w: 700, k: '#1d2a3a' });
+  }
+
+  renderVals() {
+    const st = this.state, f = this.fmt.bind(this), T = st.tab;
+    const chip = (on) => 'font-family:inherit;font-size:13px;border-radius:4px;padding:8px 10px;cursor:pointer;border:1px solid ' + (on ? 'var(--accent)' : 'var(--rule)') + ';background:' + (on ? 'var(--accent)' : '#fff') + ';color:' + (on ? '#fff' : 'var(--ink)');
+    const set = (o) => { this.setState(o); this.reset(); };
+    const N = (k) => (e) => set({ [k]: +e.target.value });
+    const R = (n, s, p, v) => ({ n, s, p, v });
+    let rows, msg = '', ok = true;
+    if (T === 'A') {
+      const n = this.nu(), r = this.rit(), W = st.F * this.cosA() * st.dx;
+      rows = [R('Component F', 'x', ' = F·cos α', f(st.F * this.cosA(), 1) + ' N'), R('Arbeid tot nu W', '', '', f(n.W, 1) + ' J'), R('ΔE', 'kin', ' tot nu', f(n.E - n.E0, 1) + ' J'), R('Snelheid nu', '', '', f(n.v, 2) + ' m/s')];
+      if (r.stil) { ok = false; msg = this.cosA() === 0 || st.F === 0 ? 'Het blok staat stil en F heeft geen component langs Δx: er is geen verplaatsing en dus geen arbeid. Geef het blok een beginsnelheid.' : 'Bij deze hoek trekt F naar links. Geef het blok een beginsnelheid naar rechts om te zien hoe F remt.'; }
+      else if (r.keert) { ok = false; msg = 'Het blok valt stil na ' + f(r.s, 2) + ' m: F heeft dan alle kinetische energie weggenomen.'; }
+      else msg = W > 1e-9 ? 'Positieve arbeid: F geeft energie aan het blok.' : W < -1e-9 ? 'Negatieve arbeid: F neemt energie weg van het blok.' : 'Geen arbeid: F staat loodrecht op Δx of is nul. De snelheid blijft gelijk.';
+    } else if (T === 'G') {
+      const x = this.xNu(), F = this.kracht(x), veer = st.soort === 'veer', W = veer ? F * x / 2 : F * x;
+      rows = [R('Verplaatsing Δx', '', '', f(x, 2) + ' m'), R('Kracht aan het einde', '', '', f(F, 1) + ' N'), R('Arbeid W', '', '', f(W, 2) + ' J')];
+      if (veer) rows.push(R('E', 'pot', ' van de veer', f(W, 2) + ' J'));
+      msg = veer ? 'Driehoek: W = ½ · ' + f(F, 1) + ' N · ' + f(x, 2) + ' m' : 'Rechthoek: W = ' + f(F, 1) + ' N · ' + f(x, 2) + ' m';
+    } else {
+      const F = st.pm * this.g, W = F * st.h;
+      rows = [R('Hefkracht F = m·g', '', '', f(F, 0) + ' N'), R('Arbeid W = m·g·h (A en B)', '', '', f(W / 1000, 2) + ' kJ'), R('Snelheid A · B', '', '', f(st.h / st.ta, 2) + ' · ' + f(st.h / st.tb, 2) + ' m/s')];
+      if (this.done) rows.push(R('Vermogen A · B', '', '', f(W / st.ta, 0) + ' · ' + f(W / st.tb, 0) + ' W'));
+      const q = Math.max(st.ta, st.tb) / Math.min(st.ta, st.tb);
+      msg = !this.done ? 'Voorspel: welke lift levert het meeste vermogen, en hoeveel keer meer?' : q === 1 ? 'Even snel, dus even groot vermogen.' : 'Lift ' + (st.ta < st.tb ? 'A' : 'B') + ' is ' + f(q, 1) + ' keer zo snel klaar en levert ' + f(q, 1) + ' keer zoveel vermogen.';
+    }
+    const veer = st.soort === 'veer';
+    return {
+      stageRef: this.stageRef, rows, msg,
+      msgStyle: 'margin-top:4px;padding:7px 9px;border-radius:4px;font-weight:600;line-height:1.45;' + (ok ? 'background:#eaf0f8;color:#24508a' : 'background:#fbeeea;color:#8a3b2c'),
+      tabs: [['A', 'Arbeid'], ['G', 'F(x)-grafiek'], ['P', 'Vermogen']].map(([k, n]) => ({ n, act: T === k, st: chip(T === k) + ';font-weight:600;padding:9px 4px', on: () => { set({ tab: k }); this.setupCanvas(); } })),
+      isA: T === 'A', isG: T === 'G', isP: T === 'P',
+      onPlay: () => { if (this.done) this.reset(); if (T === 'A' && this.rit().stil) return; this.running = !this.running; this.forceUpdate(); },
+      playLabel: this.running ? 'Pauze' : this.done ? 'Opnieuw' : this.t > 0 ? 'Verder' : 'Start', onReset: () => this.reset(),
+      F: st.F, al: st.al, dx: st.dx, m: st.m, v0: st.v0, FStr: f(st.F, 1) + ' N', alStr: st.al + '°', dxStr: f(st.dx, 1) + ' m', mStr: f(st.m, 1) + ' kg', v0Str: f(st.v0, 1) + ' m/s',
+      onF: N('F'), onAl: N('al'), onDx: N('dx'), onM: N('m'), onV0: N('v0'),
+      veerSt: chip(veer), cstSt: chip(!veer), onVeer: () => set({ soort: 'veer' }), onCst: () => set({ soort: 'cst' }),
+      gNaam: veer ? 'Veerconstante k' : 'Kracht F', gStr: veer ? st.k + ' N/m' : st.Fc + ' N', gMin: veer ? 50 : 5, gMax: veer ? 200 : 80, gStap: veer ? 10 : 5, gVal: veer ? st.k : st.Fc, onG: N(veer ? 'k' : 'Fc'),
+      x: st.x, xStr: f(st.x, 2) + ' m', onX: N('x'),
+      pm: st.pm, h: st.h, ta: st.ta, tb: st.tb, pmStr: st.pm + ' kg', hStr: f(st.h, 1) + ' m', taStr: f(st.ta, 1) + ' s', tbStr: f(st.tb, 1) + ' s',
+      onPm: N('pm'), onH: N('h'), onTa: N('ta'), onTb: N('tb'),
+    };
+  }
+}
+</script>
+</body>
+</html>
