@@ -234,7 +234,7 @@ class Component extends DCLogic {
       rows.push({ n: 'Eerste minimum omhullende λ·L/a', v: this.fmt(lam * L / (st.a * 1e-6) * 1000, 1) + ' mm' });
       rows.push({ n: 'Golflengte λ = d·x₁/L', v: this.fmt(st.d * 1e-6 * dx / L * 1e9, 0) + ' nm' });
       formula = 'maxima: d·sin θ = n·λ   ≈   λ = d·x / L';
-      note = 'Het licht uit beide spleten interfereert: helder waar het weglengteverschil een veelvoud van λ is, donker waar het een halve golflengte verschilt. De buiging aan elke spleet afzonderlijk bepaalt de omhullende (stippellijn).';
+      note = 'Het licht uit beide spleten interfereert: helder waar het weglengteverschil een veelvoud van λ is, donker waar het een oneven veelvoud van ½λ is. De buiging aan elke spleet afzonderlijk bepaalt de omhullende (stippellijn).';
     } else {
       const d = this.dg(); const s1 = lam / d;
       rows.push({ n: 'Roosterconstante d', v: this.fmt(d * 1e6, 3) + ' µm' });
@@ -252,8 +252,9 @@ class Component extends DCLogic {
       lam: st.lam, lamStr: st.white ? 'wit licht' : st.lam + ' nm', onLam: e => this.setState({ lam: +e.target.value }), whiteOn: st.white,
       lasers: [['Rood 655 nm', 655], ['Groen 532 nm', 532], ['Blauw 450 nm', 450]].map(([n, l]) => ({ name: n, style: chip(!st.white && st.lam === l), onClick: () => this.setState({ lam: l, white: false }) })),
       showA, showD: st.mode === 'dubbel', showG: st.mode === 'rooster',
-      aLabel: st.mode === 'haar' ? 'Dikte haar a' : 'Spleetbreedte a', a: st.a, aStr: st.a + ' µm', onA: e => this.setState({ a: +e.target.value }),
-      d: st.d, dStr: st.d + ' µm', onD: e => this.setState({ d: +e.target.value }),
+      aLabel: st.mode === 'haar' ? 'Dikte haar a' : 'Spleetbreedte a', a: st.a, aStr: st.a + ' µm', // bij een dubbele spleet moet de spleet smaller zijn dan de afstand tussen de spleten
+      onA: e => { const a = +e.target.value; this.setState(st.mode === 'dubbel' ? { a: Math.min(a, Math.floor(st.d * 0.8)) } : { a }); },
+      d: st.d, dStr: st.d + ' µm', onD: e => { const d = +e.target.value; this.setState({ d, a: Math.min(st.a, Math.floor(d * 0.8)) }); },
       g: st.g, gStr: st.g + ' /mm', onG: e => this.setState({ g: +e.target.value, cursor: null }),
       L: st.L, LStr: this.fmt(st.L, 2) + ' m', onL: e => this.setState({ L: +e.target.value, cursor: null }),
       toggles: (st.mode === 'rooster' ? [['showTheory', 'Theorie'], ['white', 'Wit licht']] : st.mode === 'dubbel' ? [['showTheory', 'Theorie'], ['showEnv', 'Omhullende']] : [['showTheory', 'Theorie']]).map(([k, n]) => ({ name: n, style: chip(st[k]), onClick: () => this.setState({ [k]: !st[k] }) })),

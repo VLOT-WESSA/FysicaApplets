@@ -422,7 +422,7 @@ class Component extends DCLogic {
     const flat = this.theta === 0;
     let status, fwStr;
     const tiny = 0.005 * P.Fz;
-    if (this.vkmh < 0.25) { status = 'Fietser staat stil'; fwStr = fmt(Math.abs(P.fw)); }
+    if (this.vkmh < 0.25 && (flat || (!this.neglect && P.ok))) { status = 'Fietser staat stil'; fwStr = fmt(Math.abs(P.fw)); }
     else if (this.neglect) {
       if (P.ideal) status = 'Ideale snelheid — geen wrijving nodig';
       else if (flat) status = 'Zonder wrijving geen bocht mogelijk — glijdt naar buiten';
@@ -437,7 +437,7 @@ class Component extends DCLogic {
       fwStr = fmt(-P.fw) + (flat ? ' ←' : ' ↙');
     }
     let dot, stBg, stBorder;
-    if (!P.ok && this.vkmh >= 0.25) { dot = '#b8472f'; stBg = '#fbecea'; stBorder = '#efc7c0'; }
+    if (!P.ok && (this.vkmh >= 0.25 || !flat)) { dot = '#b8472f'; stBg = '#fbecea'; stBorder = '#efc7c0'; }
     else if (!this.neglect && Math.abs(P.fw) > tiny) { dot = '#c9a23f'; stBg = '#fdf3e7'; stBorder = '#ecd2a8'; }
     else { dot = '#3a8a55'; stBg = '#eef6f0'; stBorder = '#cbe5d4'; }
 

@@ -117,6 +117,13 @@
                 </sc-for>
               </div>
               <div style="font-size:12px;line-height:1.45;color:var(--muted)">Vul de opnamesnelheid in, niet de afspeelsnelheid. Bij slow motion is dat 120 of 240 fps.</div>
+              <div style="font-size:14px;font-weight:500">Speelt het bestand vertraagd af?</div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+                <sc-for list="{{ traagPresets }}" as="p" hint-placeholder-count="4">
+                  <button onClick="{{ p.onClick }}" style="{{ p.style }}">{{ p.name }}</button>
+                </sc-for>
+              </div>
+              <div style="font-size:12px;line-height:1.45;color:var(--muted)">Controleer met een val: is a<sub>y</sub> veel te klein, dan staat het bestand vertraagd. Bij 240 fps die als 30 fps bewaard is, kies je 8&times;.</div>
               <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:500">Te analyseren stuk</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px">{{ rangeStr }}</span></div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
                 <button onClick="{{ onSetStart }}" style="min-height:34px;border:1px solid var(--rule);border-radius:4px;background:#fff;cursor:pointer;font-size:13px;color:var(--ink)">Begin = dit frame</button>
@@ -227,7 +234,7 @@ class Component extends DCLogic {
   W = 880; H = 560;
   state = {
     step: 1, loaded: false, err: false, vw: 0, vh: 0, dur: 0, rot: 0,
-    fpsStr: '30', frame: 0, startF: 0, endF: 0, N: 1,
+    fpsStr: '30', traag: 1, frame: 0, startF: 0, endF: 0, N: 1,
     A: null, B: null, O: null, theta: 0, tool: 'none', calL: '1,00',
     pts: {}, tracks: [{ name: 'Punt 1', mass: '', pts: {} }], ti: 0, t0: null, showV: false, showA: false, showPath: false, stride: 1, zoom: 1, panX: 0, panY: 0, hand: false, fileInfo: '', big: false,
     gx: 't', gy: 'y', fit: 'none', fitOrigin: false, sel: null, copied: false, note: ''
@@ -281,12 +288,12 @@ class Component extends DCLogic {
   readSaved() { try { const o = JSON.parse(localStorage.getItem(this.skey())); return o && o.v === 1 ? o : null; } catch (e) { return null; } }
   snapshot() {
     const s = this.state;
-    return { v: 1, file: { name: this._fname, size: this._fsize, dur: s.dur, vw: s.vw, vh: s.vh }, fps: s.fpsStr, rot: s.rot, startF: s.startF, endF: s.endF, t0: s.t0, calL: s.calL, A: s.A, B: s.B, O: s.O, theta: s.theta, tracks: this.allTracks(), ti: s.ti, gx: s.gx, gy: s.gy, fit: s.fit, stride: s.stride };
+    return { v: 1, file: { name: this._fname, size: this._fsize, dur: s.dur, vw: s.vw, vh: s.vh }, fps: s.fpsStr, traag: s.traag, rot: s.rot, startF: s.startF, endF: s.endF, t0: s.t0, calL: s.calL, A: s.A, B: s.B, O: s.O, theta: s.theta, tracks: this.allTracks(), ti: s.ti, gx: s.gx, gy: s.gy, fit: s.fit, stride: s.stride };
   }
   applyProject(o) {
     const tracks = o.tracks && o.tracks.length ? o.tracks : [{ name: 'Punt 1', mass: '', pts: {} }], ti = Math.min(o.ti || 0, tracks.length - 1);
-    const fps = parseFloat(String(o.fps).replace(',', '.')) || 30, N = Math.max(1, Math.floor(this.state.dur * fps + 1e-6));
-    this.setState({ fpsStr: String(o.fps), N, rot: o.rot || 0, startF: Math.min(o.startF || 0, N - 1), endF: Math.min(o.endF == null ? N - 1 : o.endF, N - 1), t0: o.t0 == null ? null : o.t0, calL: o.calL || '1,00', A: o.A || null, B: o.B || null, O: o.O || null, theta: o.theta || 0, tracks, ti, pts: tracks[ti].pts || {}, gx: o.gx || 't', gy: o.gy || 'y', fit: o.fit || 'none', stride: o.stride || 1, frame: 0, zoom: 1, panX: 0, panY: 0, sel: null }, () => this.seek(0));
+    const fps = parseFloat(String(o.fps).replace(',', '.')) || 30, traag = o.traag || 1, N = Math.max(1, Math.floor(this.state.dur * fps / traag + 1e-6));
+    this.setState({ fpsStr: String(o.fps), traag, N, rot: o.rot || 0, startF: Math.min(o.startF || 0, N - 1), endF: Math.min(o.endF == null ? N - 1 : o.endF, N - 1), t0: o.t0 == null ? null : o.t0, calL: o.calL || '1,00', A: o.A || null, B: o.B || null, O: o.O || null, theta: o.theta || 0, tracks, ti, pts: tracks[ti].pts || {}, gx: o.gx || 't', gy: o.gy || 'y', fit: o.fit || 'none', stride: o.stride || 1, frame: 0, zoom: 1, panX: 0, panY: 0, sel: null }, () => this.seek(0));
   }
   onSave = () => {
     const b = new Blob([JSON.stringify(this.snapshot())], { type: 'application/json' }), a = document.createElement('a');
@@ -339,6 +346,8 @@ class Component extends DCLogic {
 
   /* ---------- hulpfuncties ---------- */
   fpsNum() { const f = parseFloat(String(this.state.fpsStr).replace(',', '.')); return f >= 1 && f <= 2000 ? f : 30; }
+  // beelden per seconde in het bestand: een vertraagd bewaarde opname speelt 'traag' keer trager af
+  fileFps(st = this.state) { return this.fpsNum() / (st.traag || 1); }
   num(str) { return parseFloat(String(str).replace(',', '.')); }
   geo() {
     const s = this.state, r = s.rot % 2;
@@ -402,7 +411,7 @@ class Component extends DCLogic {
     D.v = D.vx.map((a, i) => a == null ? null : Math.hypot(a, D.vy[i]));
     D.ax = der(D.vx); D.ay = der(D.vy);
     D.Ek = D.v.map(v => m && v != null ? 0.5 * m * v * v : null);
-    D.Ep = D.y.map(y => m ? m * 9.81 * y : null);
+    D.Ep = D.y.map((y, i) => m ? m * 9.81 * (D.x[i] * Math.sin(s.theta * Math.PI / 180) + y * Math.cos(s.theta * Math.PI / 180)) : null);
     D.Em = D.Ek.map((k, i) => k != null && D.Ep[i] != null ? k + D.Ep[i] : null);
     D.px = D.vx.map(v => m && v != null ? m * v : null); D.py = D.vy.map(v => m && v != null ? m * v : null);
     D.p = D.v.map(v => m && v != null ? m * v : null);
@@ -474,13 +483,13 @@ class Component extends DCLogic {
   onDemo = () => {
     fetch('BallDrop.mp4').then(r => { if (!r.ok) throw 0; return r.blob(); })
       .then(b => this.loadFile(new File([b], 'BallDrop.mp4', { type: b.type || 'video/mp4' })))
-      .catch(() => this.setState({ note: 'BallDrop.mp4 werd niet gevonden. Zet het bestand in dezelfde map als deze pagina.' }));
+      .catch(() => this.setState({ note: location.protocol === 'file:' ? 'De browser laat deze knop niet toe als de pagina vanuit een map geopend is. Sleep BallDrop.mp4 uit dezelfde map naar dit venster.' : 'BallDrop.mp4 werd niet gevonden.' }));
   };
   onPick = () => { this.fileRef.current && this.fileRef.current.click(); };
   onMeta = () => {
     const v = this.videoRef.current;
     if (!v.videoWidth || !isFinite(v.duration)) { this.setState({ err: true }); return; }
-    const fps = this.fpsNum(), N = Math.max(1, Math.floor(v.duration * fps + 1e-6));
+    const N = Math.max(1, Math.floor(v.duration * this.fileFps() + 1e-6));
     const mb = this._fsize / 1048576, big = mb > 250 || v.duration > 60 || Math.max(v.videoWidth, v.videoHeight) > 2600;
     const fileInfo = v.videoWidth + ' × ' + v.videoHeight + ' px · ' + this.sig(v.duration) + ' s · ' + (mb >= 10 ? Math.round(mb) : mb.toFixed(1).replace('.', ',')) + ' MB';
     this.setState({ fileInfo, big, loaded: true, err: false, vw: v.videoWidth, vh: v.videoHeight, dur: v.duration, N, frame: 0, startF: 0, endF: N - 1 }, () => {
@@ -493,7 +502,7 @@ class Component extends DCLogic {
   onSeeked = () => { this.draw(); };
   seek(f) {
     const v = this.videoRef.current; if (!v || !this.state.loaded) return;
-    v.currentTime = Math.min(Math.max(0, v.duration - 0.001), (f + 0.5) / this.fpsNum());
+    v.currentTime = Math.min(Math.max(0, v.duration - 0.001), (f + 0.5) / this.fileFps());
   }
   goFrame(f) {
     const s = this.state; f = Math.max(0, Math.min(s.N - 1, Math.round(f)));
@@ -502,14 +511,15 @@ class Component extends DCLogic {
   onPrev = () => this.goFrame(this.state.frame - 1);
   onNext = () => this.goFrame(this.state.frame + 1);
   onFrameSlider = (e) => this.goFrame(+e.target.value);
-  onFps = (e) => {
-    const old = this.state; const str = e.target.value;
-    this.setState({ fpsStr: str }, () => {
-      const N = Math.max(1, Math.floor(this.state.dur * this.fpsNum() + 1e-6));
+  onFps = (e) => this.zetFps({ fpsStr: e.target.value });
+  zetFps(o) {
+    const old = this.state;
+    this.setState(o, () => {
+      const N = Math.max(1, Math.floor(this.state.dur * this.fileFps() + 1e-6));
       const wasLast = old.endF >= old.N - 1;
       this.setState({ N, endF: wasLast ? N - 1 : Math.min(old.endF, N - 1), startF: Math.min(old.startF, N - 1), frame: Math.min(old.frame, N - 1) }, () => this.seek(this.state.frame));
     });
-  };
+  }
   rotate(cw) {
     const g = this.geo(), s = this.state;
     const m = cw ? (p) => p && { u: g.rh - p.v, v: p.u } : (p) => p && { u: p.v, v: g.rw - p.u };
@@ -847,6 +857,7 @@ class Component extends DCLogic {
       tip: (i >= 2 && !this.calibrated()) ? 'Beschikbaar na de ijking (stap 2)' : '',
       style: 'min-height:34px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;white-space:pre;' + (s.step === i + 1 ? 'border:1px solid var(--accent);background:var(--accent);color:#fff' : (i >= 2 && !this.calibrated()) ? 'border:1px dashed var(--rule);background:transparent;color:var(--muted)' : 'border:1px solid var(--rule);background:var(--card);color:var(--ink-2)')
     }));
+    const traagPresets = [[1, 'nee'], [2, '2×'], [4, '4×'], [8, '8×']].map(([n, l]) => ({ name: l, onClick: () => this.zetFps({ traag: n }), style: pill((s.traag || 1) === n) }));
     const fpsPresets = [24, 30, 60, 120, 240].map(n => ({ name: String(n), onClick: () => this.onFps({ target: { value: String(n) } }), style: pill(fps === n) }));
     const fitItems = [['none', 'Geen'], ['lin', 'Lineair'], ['quad', 'Kwadratisch'], ['exp', 'Exponentieel']].map(([id, name]) => ({ name, onClick: () => this.setState({ fit: id }), style: pill(s.fit === id) }));
     const qOptions = Object.keys(this.Q).map(id => ({ id, name: this.Q[id][0] + ' (' + this.Q[id][1] + ')' }));
@@ -881,7 +892,7 @@ class Component extends DCLogic {
       handStyle: 'min-height:34px;padding:0 10px;border-radius:4px;cursor:pointer;font-size:13px;' + (s.hand ? 'border:1px solid var(--accent);background:var(--accent);color:#fff' : 'border:1px solid var(--rule);background:#fff;color:var(--ink)'),
       onZoomIn: this.onZoomIn, onZoomOut: this.onZoomOut, onZoomReset: this.onZoomReset, onHand: this.onHand,
       hasStats: st.length > 0, statItems: st, statTitle: 'Statistiek van ' + this.Q[s.gy][0] + (s.sel ? ' in de selectie' : ''),
-      tabs, fpsPresets, fitItems, qOptions, rowItems,
+      tabs, fpsPresets, traagPresets, fitItems, qOptions, rowItems,
       stageRef: this.stageRef, graphRef: this.graphRef, videoRef: this.videoRef, fileRef: this.fileRef,
       onDown: this.onDown, onMove: this.onMove, onUp: this.onUp, onGDown: this.onGDown, onGMove: this.onGMove, onGUp: this.onGUp,
       onMeta: this.onMeta, onSeeked: this.onSeeked, onVideoError: this.onVideoError, onFile: this.onFile, onDragOver: this.onDragOver, onDrop: this.onDrop,

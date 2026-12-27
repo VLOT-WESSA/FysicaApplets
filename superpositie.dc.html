@@ -156,9 +156,11 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { cancelAnimationFrame(this.raf); if (this._acStop) this._acStop(); this.stopSound(); }
   setupCanvas() { const c = this.stageRef.current; if (!c) return; this.dpr = AppletCore.fitCanvas(c, this.W, this.H); }
+  // tijdvenster waarin beide trillingen een geheel aantal perioden maken (f in stappen van 0,1 Hz)
+  tW() { const h = f => Math.abs(f * 4 - Math.round(f * 4)) < 1e-6; return h(this.state.f1) && h(this.state.f2) ? 4 : 10; }
   loop = (ts) => {
     const dt = Math.min(0.05, (ts - this.last) / 1000); this.last = ts;
-    if (this.running && this.state.tab === 'sup') { this.t += dt * (this.state.slow ? 0.25 : 1); if (this.t > 4) this.t -= 4; }
+    if (this.running && this.state.tab === 'sup') { this.t += dt * (this.state.slow ? 0.25 : 1); this.t %= this.tW(); }
     this.draw();
     this._r = (this._r || 0) + dt; if (this._r > 0.25) { this._r = 0; this.forceUpdate(); }
     this.raf = requestAnimationFrame(this.loop);
@@ -199,7 +201,7 @@ class Component extends DCLogic {
   }
   drawSup(ctx) {
     const st = this.state, t = this.t;
-    const tW = 4, amax = Math.max(1, st.A1 + st.A2);
+    const tW = this.tW(), amax = Math.max(1, st.A1 + st.A2);
     const sameF = Math.abs(st.f1 - st.f2) < 1e-9;
     let env = null;
     if (st.showEnv && !sameF) env = (tt) => { const d = 2 * Math.PI * (st.f1 - st.f2) * tt + (st.p1 - st.p2) * Math.PI / 12; return Math.sqrt(st.A1 * st.A1 + st.A2 * st.A2 + 2 * st.A1 * st.A2 * Math.cos(d)); };
@@ -330,8 +332,10 @@ class Component extends DCLogic {
       const r = st.f2 / st.f1;
       supRows.push({ n: 'Frequentieverhouding f₂/f₁', v: this.fmt(r, 2) });
       supRows.push({ n: 'Harmonisch?', v: 'nee' });
+      if (Math.abs(st.f1 - st.f2) / (st.f1 + st.f2) < 0.15) { // zweving: enkel bij bijna gelijke frequenties
       supRows.push({ n: 'Zwevingsfrequentie |f₁−f₂|', v: this.fmt(Math.abs(st.f1 - st.f2), 2) + ' Hz' });
       supRows.push({ n: 'Zwevingsperiode', v: this.fmt(1 / Math.abs(st.f1 - st.f2), 2) + ' s' });
+      }
     }
     const fouRows = [];
     for (let n = 1; n <= 5; n++) { const b = this.coef(n); fouRows.push({ n: 'b' + '₁₂₃₄₅'[n - 1] + '  (' + (n * st.f0) + ' Hz)', v: this.fmt(b, 3) }); }

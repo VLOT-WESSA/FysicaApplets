@@ -59,7 +59,7 @@
         <sc-if value="{{ isCar }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:16px;height:3px;background:#2f8a4e;border-radius:2px;display:inline-block"></span>motorkracht F<sub>m</sub></div>
         </sc-if>
-        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:14px;height:0;border-top:2px dashed #93c4a3"></span>componenten van g</div>
+        <div style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)"><span style="width:14px;height:0;border-top:2px dashed #93c4a3"></span>componenten van F<sub>z</sub></div>
       </div>
     </div>
 
@@ -189,14 +189,16 @@ class Component extends DCLogic {
       if (this.released) {
         const G = this.g(); const Fz = this.mass * G;
         const N = Fz * Math.cos(th); const down = Fz * Math.sin(th); const Fm = this.Fmotor;
-        if (!this.moving && Fm > down + this.mus * N) this.moving = true;
+        if (!this.moving && Fm > down + this.mus * N) { this.moving = true; this.rit = 1; }
+        if (!this.moving && down > Fm + this.mus * N && this.d > this.dMin) { this.moving = true; this.rit = -1; } // glijdt terug
         if (this.moving) {
-          const a = (Fm - down - this.muk * N) / this.mass;
+          const a = this.rit * (Fm - down) / this.mass - this.muk * N / this.mass; // langs de bewegingszin
           this.v += a * dt;
           if (this.v <= 0) { this.v = 0; this.moving = false; }
           else {
-            this.d += (this.v * dt) / this.Lm;
+            this.d += this.rit * (this.v * dt) / this.Lm;
             const dMax = this.Lm - 1.0;
+            if (this.d <= this.dMin && this.rit < 0) { this.d = this.dMin; this.v = 0; this.moving = false; }
             if (this.d >= dMax) { this.d = dMax; this.v = 0; this.moving = false; }
           }
         }
@@ -332,8 +334,8 @@ class Component extends DCLogic {
     const slips = this.slips();
     let f, fdir = 1, Fm = 0;
     if (isCar) {
-      Fm = this.Fmotor;
-      if (this.moving) { f = this.muk * N; fdir = -1; }       // friction down-slope, opposing upward motion
+      Fm = this.released ? this.Fmotor : 0;
+      if (this.moving) { f = this.muk * N; fdir = -(this.rit || 1); }       // friction down-slope, opposing upward motion
       else {
         const net = Fm - driving;
         f = Math.min(Math.abs(net), this.mus * N);
@@ -377,11 +379,11 @@ class Component extends DCLogic {
     if (isCar) {
       const Fm = this.Fmotor;
       if (this.moving) {
-        status = 'Rijdt omhoog'; dot = '#3a8a55'; f = this.muk * N;
-        a = (Fm - driving - this.muk * N) / this.mass; stBg = '#eef6f0'; stBorder = '#cbe5d4';
+        const op = this.rit !== -1; status = op ? 'Rijdt omhoog' : 'Motor te zwak \u2014 glijdt naar beneden'; dot = op ? '#3a8a55' : '#b8472f'; f = this.muk * N;
+        a = (Fm - driving - (op ? 1 : -1) * this.muk * N) / this.mass; stBg = '#eef6f0'; stBorder = '#cbe5d4';
       } else if (this.released) {
         if (Fm > driving + maxStatic) { status = 'Motor sterk genoeg \u2014 komt in beweging'; dot = '#c9a23f'; }
-        else { status = 'Motor te zwak \u2014 blijft staan'; dot = '#b8472f'; }
+        else { status = driving > Fm + maxStatic ? 'Motor te zwak \u2014 wagen blijft onderaan' : 'Motor te zwak \u2014 blijft staan'; dot = '#b8472f'; }
         f = Math.min(Math.abs(Fm - driving), maxStatic); a = 0; stBg = '#fdf3e7'; stBorder = '#ecd2a8';
       } else {
         status = 'Motor uit'; dot = '#8c8576'; f = Math.min(driving, maxStatic); a = 0;

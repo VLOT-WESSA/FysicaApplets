@@ -252,8 +252,8 @@ class Component extends DCLogic {
       },
       cutLabel: this.cut ? 'Nieuw touw' : 'Touw doorknippen',
       fStr: this.fmt(1 / st.T, 2) + ' Hz', wStr: this.fmt(w, 2) + ' rad/s',
-      vStr: this.fmt(v, 2) + ' m/s', aStr: this.fmt(a, 1) + ' m/s\u00B2',
-      FStr: this.fmt(st.m * a, 1) + ' N',
+      vStr: this.fmt(v, 2) + ' m/s', aStr: this.cut ? '0 m/s\u00B2' : this.fmt(a, 1) + ' m/s\u00B2',
+      FStr: this.cut ? '0 N' : this.fmt(st.m * a, 1) + ' N',
     };
   }
 }

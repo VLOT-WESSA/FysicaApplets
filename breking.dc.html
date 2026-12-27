@@ -245,6 +245,7 @@ class Component extends DCLogic {
     ];
     let msg, ok;
     if (tir) { msg = 'Totale terugkaatsing: i is groter dan de grenshoek.'; ok = false; }
+    else if (st.th < 0.05 && n1 !== n2) { msg = 'Loodrechte inval: het licht gaat rechtdoor, alleen de snelheid verandert.'; ok = true; }
     else if (n2 > n1) { msg = 'Naar een optisch dichtere stof: breking naar de normaal toe.'; ok = true; }
     else if (n2 < n1) { msg = 'Naar een optisch ijlere stof: breking van de normaal weg.'; ok = true; }
     else { msg = 'Gelijke brekingsindex: geen breking.'; ok = true; }
@@ -258,7 +259,7 @@ class Component extends DCLogic {
       rows, msg, msgStyle: 'margin-top:4px;padding:7px 9px;border-radius:4px;font-weight:600;' + (ok ? 'background:#e6f2ea;color:#2f7a45' : 'background:#fbeeea;color:#8a3b2c'),
       noteText: st.tab === 'ray'
         ? 'Kies water of glas boven en lucht onder om totale terugkaatsing te zien (glasvezel, luchtspiegeling, de schittering van diamant). Een deel van het licht wordt altijd teruggekaatst; bij scherende inval en vlak onder de grenshoek wordt dat deel groot.'
-        : 'Volgens Huygens is elk punt van een golffront een bron van nieuwe golfjes. Elk punt van het grensvlak dat door het front geraakt wordt, zendt golfjes uit met de snelheid van middenstof 2. De raaklijn aan die golfjes is het nieuwe, gebroken golffront: omdat de golf trager gaat, liggen de fronten dichter op elkaar en buigt de golf naar de normaal.',
+        : 'Volgens Huygens is elk punt van een golffront een bron van nieuwe golfjes. Elk punt van het grensvlak dat door het front geraakt wordt, zendt golfjes uit met de snelheid van middenstof 2. De raaklijn aan die golfjes is het nieuwe, gebroken golffront. ' + (tir ? 'Hier bestaat zo\'n raaklijn niet: de golf wordt volledig teruggekaatst.' : n2 > n1 ? 'Omdat de golf trager gaat, liggen de fronten dichter op elkaar en buigt de golf naar de normaal toe.' : n2 < n1 ? 'Omdat de golf sneller gaat, liggen de fronten verder uit elkaar en buigt de golf van de normaal weg.' : 'De snelheid blijft gelijk, dus de golf gaat rechtdoor.'),
     };
   }
 }

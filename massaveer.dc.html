@@ -128,7 +128,7 @@ class Component extends DCLogic {
   onDown = (e) => { if (this.state.tab === 'forced') return; const p = this.toPx(e); if (Math.abs(p.x - this.cx) < 40 && Math.abs(p.y - this.massY()) < 34) { this.dragging = true; this.running = false; e.preventDefault(); } };
   onMove = (e) => { if (!this.dragging) return; const p = this.toPx(e); this.x = Math.max(-0.1, Math.min(0.1, (p.y - this.eqY()) / (this.ppm * 1.5))); this.v = 0; };
   onUp = () => { if (this.dragging) { this.dragging = false; this.start(); } };
-  start() { this.running = true; this.t = 0; this.hist = []; this.cross = []; this.Tmeas = null; this.phiD = 0; this.forceUpdate(); }
+  start() { this.running = true; this.t = 0; this.hist = []; this.cross = []; this.Tmeas = null; this.phiD = 0; this.tb = 0; this.forceUpdate(); }
   w0() { return Math.sqrt(this.state.k / this.state.m); }
   ampTheory(fd) { const st = this.state, w = 2 * Math.PI * fd, F0 = 0.15; return F0 / Math.sqrt((st.k - st.m * w * w) ** 2 + (st.b * w) ** 2); }
   loop = (ts) => {
@@ -248,7 +248,7 @@ class Component extends DCLogic {
     ctx.strokeStyle = '#cfc7b6'; ctx.lineWidth = 1; ctx.fillStyle = '#4f5b69'; ctx.font = "500 12.5px 'IBM Plex Mono',monospace"; ctx.textAlign = 'right';
     for (let d = -10; d <= 10; d += 2) { const y = this.eqY() + d / 100 * this.ppm * 1.5; ctx.beginPath(); ctx.moveTo(cx - 60, y); ctx.lineTo(cx - 52, y); ctx.stroke(); const s = st.tab === 'graf' ? -d : d; if (d % 4 === 0) ctx.fillText((s > 0 ? '+' : s < 0 ? '−' : '') + Math.abs(s) + ' cm', cx - 64, y); }
     // terugroepende kracht
-    if (st.showF) this.arrow(ctx, cx + 42, my, -st.k * this.x * 120, '#7a3fa0', st.tab === 'graf' ? 'F' : 'F = −k·Δx');
+    if (st.showF) this.arrow(ctx, cx + 42, my, -st.k * this.x * 22, '#7a3fa0', st.tab === 'graf' ? 'F' : 'F = −k·Δx');
     if (!this.running && st.tab !== 'forced' && !this.dragging) { ctx.fillStyle = '#4f5b69'; ctx.font = "500 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; if (st.tab === 'graf') { ctx.fillText('Sleep de massa', cx, 510); ctx.fillText('en laat los', cx, 527); } else ctx.fillText('Sleep de massa omlaag of omhoog en laat los', cx, 525); }
     if (st.tab === 'graf') { this.drawGrafieken(ctx); return; }
     // energie
@@ -269,9 +269,10 @@ class Component extends DCLogic {
       const ym = gy + gh / 2, sc = (gh / 2 - 20) / 0.1;
       ctx.strokeStyle = '#cfc7b6'; ctx.beginPath(); ctx.moveTo(gx, ym); ctx.lineTo(gx + gw, ym); ctx.stroke();
       ctx.strokeStyle = '#ece6da'; for (let i = 1; i < 6; i++) { const X = gx + i / 6 * gw; ctx.beginPath(); ctx.moveTo(X, gy); ctx.lineTo(X, gy + gh); ctx.stroke(); }
-      if (st.tab === 'free' && st.b > 0 && this.hist.length) { // omhullende
-        const A0 = Math.abs(this.hist[0].x) || 0.08, g = st.b / (2 * st.m); ctx.strokeStyle = 'rgba(42,39,35,0.35)'; ctx.setLineDash([4, 4]);
-        for (const sg of [1, -1]) { ctx.beginPath(); for (let i = 0; i <= 100; i++) { const tt = this.t - 6 + i / 100 * 6; if (tt < 0) continue; const X = gx + gw - (this.t - tt) / 6 * gw; const Y = ym - sg * A0 * Math.exp(-g * tt) * sc; ctx.lineTo(X, Y); } ctx.stroke(); } ctx.setLineDash([]);
+      const gam = st.b / (2 * st.m), wd2 = st.k / st.m - gam * gam;
+      if (st.tab === 'free' && st.b > 0 && wd2 > 0 && this.hist.length) { // omhullende: amplitude nu uit x en v, vanaf de laatste wijziging van m, k of b
+        const A0 = Math.hypot(this.x, (this.v + gam * this.x) / Math.sqrt(wd2)); ctx.strokeStyle = 'rgba(42,39,35,0.35)'; ctx.setLineDash([4, 4]);
+        for (const sg of [1, -1]) { ctx.beginPath(); for (let i = 0; i <= 100; i++) { const tt = this.t - 6 + i / 100 * 6; if (tt < (this.tb || 0)) continue; const X = gx + gw - (this.t - tt) / 6 * gw; const Y = ym - sg * A0 * Math.exp(gam * (this.t - tt)) * sc; ctx.lineTo(X, Y); } ctx.stroke(); } ctx.setLineDash([]);
       }
       ctx.save(); ctx.beginPath(); ctx.rect(gx, gy, gw, gh); ctx.clip();
       ctx.strokeStyle = '#3a6fb8'; ctx.lineWidth = 2.2; ctx.beginPath();
@@ -283,14 +284,15 @@ class Component extends DCLogic {
     if (st.tab === 'forced') {
       const gy = st.showGraph ? 275 : 20, gh = st.showGraph ? 265 : 520;
       ctx.fillStyle = '#faf8f3'; ctx.fillRect(gx, gy, gw, gh); ctx.strokeStyle = '#e7e1d5'; ctx.lineWidth = 1; ctx.strokeRect(gx, gy, gw, gh);
-      const fmax = 4; let amax = 0; for (let i = 1; i <= 200; i++) amax = Math.max(amax, this.ampTheory(i / 200 * fmax)); amax = Math.min(Math.max(amax, 0.02), 0.5) * 1.1;
+      const fmax = 4; let amax = 0; for (let i = 1; i <= 200; i++) amax = Math.max(amax, this.ampTheory(i / 200 * fmax)); amax = [0.02, 0.05, 0.1, 0.2, 0.5].find(q => q >= amax) || 0.5; // vaste stappen, zodat demping de piek zichtbaar verlaagt
       const X = f => gx + 30 + f / fmax * (gw - 45), Y = a => gy + gh - 28 - Math.min(a, amax) / amax * (gh - 60);
       ctx.strokeStyle = '#4f5b69'; ctx.beginPath(); ctx.moveTo(gx + 30, gy + 26); ctx.lineTo(gx + 30, gy + gh - 28); ctx.lineTo(gx + gw - 10, gy + gh - 28); ctx.stroke();
       ctx.fillStyle = '#4f5b69'; ctx.font = "500 13px 'IBM Plex Mono',monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       for (let f = 0; f <= fmax; f++) ctx.fillText(f + ' Hz', X(f), gy + gh - 24);
+      ctx.textAlign = 'left'; ctx.fillText('top as: ' + Math.round(amax * 100) + ' cm', gx + 34, gy + 28); ctx.strokeStyle = '#ece6da'; for (const q of [0.5, 1]) { ctx.beginPath(); ctx.moveTo(gx + 30, Y(q * amax)); ctx.lineTo(gx + gw - 10, Y(q * amax)); ctx.stroke(); }
       const f0 = this.w0() / (2 * Math.PI);
       ctx.setLineDash([4, 4]); ctx.strokeStyle = '#c8443a'; ctx.beginPath(); ctx.moveTo(X(f0), gy + 26); ctx.lineTo(X(f0), gy + gh - 28); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#c8443a'; ctx.textAlign = 'left'; ctx.fillText('f₀', X(f0) + 4, gy + 28);
+      ctx.fillStyle = '#c8443a'; ctx.textAlign = 'left'; ctx.fillText('f₀', X(f0) + 4, gy + 46);
       ctx.strokeStyle = '#2a8a95'; ctx.lineWidth = 2.2; ctx.beginPath();
       for (let i = 1; i <= 300; i++) { const f = i / 300 * fmax; const p = [X(f), Y(this.ampTheory(f))]; i > 1 ? ctx.lineTo(...p) : ctx.moveTo(...p); } ctx.stroke();
       ctx.fillStyle = '#2a8a95'; ctx.beginPath(); ctx.arc(X(st.fd), Y(this.ampTheory(st.fd)), 6, 0, 7); ctx.fill();
@@ -330,9 +332,9 @@ class Component extends DCLogic {
       resetLabel: forced ? 'Opnieuw' : 'Reset',
       m: st.m, k: st.k, b: st.b, fd: st.fd,
       mStr: Math.round(st.m * 1000) + ' g', kStr: st.k + ' N/m', bStr: this.fmt(st.b, 2) + ' kg/s', fdStr: this.fmt(st.fd, 2) + ' Hz',
-      onM: e => { this.setState({ m: +e.target.value }); this.cross = []; this.Tmeas = null; this._emax = 0; },
-      onK: e => { this.setState({ k: +e.target.value }); this.cross = []; this.Tmeas = null; this._emax = 0; },
-      onB: e => this.setState({ b: +e.target.value }),
+      onM: e => { this.tb = this.t; this.setState({ m: +e.target.value }); this.cross = []; this.Tmeas = null; this._emax = 0; },
+      onK: e => { this.tb = this.t; this.setState({ k: +e.target.value }); this.cross = []; this.Tmeas = null; this._emax = 0; },
+      onB: e => { this.tb = this.t; this.setState({ b: +e.target.value }); },
       onFd: e => this.setState({ fd: +e.target.value }),
       onToRes: () => this.setState({ fd: Math.round(f0 * 50) / 50 }),
       toggles: (forced ? [['showGraph', 'u(t)-grafiek'], ['showF', 'Kracht'], ['showEn', 'Energie']] : st.tab === 'graf' ? [['showF', 'Kracht']] : [['showF', 'Kracht'], ['showEn', 'Energie']]).map(([k, n]) => ({ name: n, style: chip(st[k]), onClick: () => this.setState({ [k]: !st[k] }) })),

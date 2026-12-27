@@ -270,7 +270,7 @@ class Component extends DCLogic {
     const { xMax, yMax } = this.state;
     const Tk = this.state.T;
     const px = (l) => L + (l / xMax) * (W - L - R);
-    const py = (v) => (H - B) - (Math.min(v, yMax) / yMax) * (H - B - T);
+    const py = (v) => (H - B) - (Math.min(v, yMax * 3) / yMax) * (H - B - T);
     const plotW = W - L - R, plotH = H - B - T;
 
     if (this.state.showRainbow) {
@@ -392,7 +392,8 @@ class Component extends DCLogic {
     return {
       tempStr: T + ' K',
       tempNum: T,
-      onTemp: (e) => this.setState({ T: Number(e.target.value) }),
+      // past de piek niet meer op de as, schaal dan mee
+      onTemp: (e) => { const t = Number(e.target.value), pk = this.peakVal(t); this.setState({ T: t, yMax: pk > this.state.yMax ? this.niceCeil(pk * 1.18) : this.state.yMax }); },
       // onder ongeveer 800 K zendt een voorwerp geen zichtbaar licht uit
       starColor: T < 800 ? '#2a2723' : this.tempColor(T),
       starGlow: T < 800 ? 'transparent' : this.tempColor(T),

@@ -168,7 +168,7 @@
       </div>
 
       <div class="note">
-        <b>SR-latch</b>: S = 1 zet Q op 1 (set), R = 1 zet Q op 0 (reset), S = R = 0 onthoudt (hold); S = R = 1 is verboden. <b>D-latch</b>: zolang E = 1 volgt Q de ingang D, bij E = 0 onthoudt hij. <b>D-flipflop</b>: bij de stijgende klokflank wordt Q = D. <b>JK-flipflop</b>: bij de stijgende flank 00 = hold, 10 = set, 01 = reset, 11 = toggle. <b>T-flipflop</b>: bij de stijgende flank wisselt Q als T = 1. Een open ingang telt als 0.
+        <b>SR-latch</b>: S = 1 zet Q op 1 (set), R = 1 zet Q op 0 (reset), S = R = 0 onthoudt (hold); S = R = 1 is verboden (× in de tabel). <b>D-latch</b>: zolang E = 1 volgt Q de ingang D, bij E = 0 onthoudt hij. <b>D-flipflop</b>: bij de stijgende klokflank wordt Q = D. <b>JK-flipflop</b>: bij de stijgende flank 00 = hold, 10 = set, 01 = reset, 11 = toggle. <b>T-flipflop</b>: bij de stijgende flank wisselt Q als T = 1. Een open ingang telt als 0.
       </div>
     </div>
   </div>
@@ -413,7 +413,7 @@ class Component extends DCLogic {
       this.clkOverride = 0; this.settle(); this.step();
       const o = outs.map(k => this.inVal(k, 0));
       if (hasClk) { this.clkOverride = 1; this.step(); }
-      rows.push({ q: bits.slice(0, ffs.length), x: bits.slice(ffs.length), nq: ffs.map(c => c.q), o });
+      rows.push({ q: bits.slice(0, ffs.length), x: bits.slice(ffs.length), nq: ffs.map(c => c.type === 'RS' && c.bad ? '×' : c.q), o });
     }
     this.clkOverride = null;
     ffs.forEach((c, j) => { c.q = save.q[j]; c.prevClk = save.pc[j]; }); ins.forEach((c, j) => { c.val = save.v[j]; });
@@ -752,7 +752,7 @@ class Component extends DCLogic {
     if (seq && tt.rows) {
       ttHead = tt.ffs.map(n => ({ t: n, style: 'color:#7a5ab8' })).concat(tt.ins.map((n, i) => ({ t: n, style: i === 0 ? sep : '' })))
         .concat(tt.ffs.map((n, i) => ({ t: n + '\u207A', style: 'color:#7a5ab8;' + (i === 0 ? sep : '') }))).concat(tt.outs.map((n, i) => ({ t: n, style: 'color:#c08a1e;' + (i === 0 ? sep : '') })));
-      const cell = (v, st2, col) => ({ t: String(v), style: (col ? 'color:' + (v ? '#2f8a4e' : '#8c8576') + ';font-weight:600;' : '') + (st2 || '') });
+      const cell = (v, st2, col) => ({ t: String(v), style: (col ? 'color:' + (v === '×' ? '#b8472f' : v ? '#2f8a4e' : '#8c8576') + ';font-weight:600;' : '') + (st2 || '') });
       ttRows = tt.rows.map(r => ({ style: r.cur ? 'background:#f4f0fb;font-weight:600' : '', cells: r.q.map(v => cell(v)).concat(r.x.map((v, i) => cell(v, i === 0 ? sep : ''))).concat(r.nq.map((v, i) => cell(v, i === 0 ? sep : '', true))).concat(r.o.map((v, i) => cell(v, i === 0 ? sep : '', true))) }));
       tableNote = tt.hasClk ? 'Huidige toestand Q en ingangen \u2192 volgende toestand Q\u207A na \u00E9\u00E9n stijgende klokflank. De uitgangen gelden v\u00F3\u00F3r de flank. De namen Q0, Q1 \u2026 staan boven de flipflops; Q0 is het laagste bit.' : 'Zonder klok: Q\u207A is de toestand nadat de ingangen zijn aangelegd (bv. bij een SR-latch).';
       tt = { rows: ttRows };

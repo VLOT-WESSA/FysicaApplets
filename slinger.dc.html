@@ -378,7 +378,8 @@ class Component extends DCLogic {
     const T0 = 2 * Math.PI * Math.sqrt(st.L / st.g);
     const Tm = st.b > 0 ? this.measuredT() : this.exactT(this.relTh);
     const rows = st.rows.map((r, i) => ({ nr: i + 1, L: this.fmt(r.L, 2), th: r.th + '\u00B0', t: this.fmt(r.t, 2), n: String(r.n), T: r.n ? this.fmt(r.t / r.n, 3) : '\u2013' }));
-    const setP = (patch) => this.setState(patch, () => this.resetPend());
+    // een andere slinger: ook de chronometer op nul, anders hoort de tijd niet bij de nieuwe L
+    const setP = (patch) => { this.chronoOn = false; this.chrono = 0; this.chronoCount = 0; this.setState(patch, () => this.resetPend()); };
     return {
       stageRef: this.stageRef,
       L: st.L, m: st.m, th0: st.th0, b: st.b,
@@ -400,7 +401,7 @@ class Component extends DCLogic {
       // de eigen meting naast de theorie, als percentage: de leerling beoordeelt zelf of ze klopt
       myTStr: (() => {
         const r = st.rows[st.rows.length - 1]; if (!r || !r.n) return '\u2013';
-        const T = r.t / r.n; return this.fmt(T, 3) + ' s · ' + this.fmt(T / T0 * 100, 0) + ' % van de formule';
+        const T = r.t / r.n, Tr = 2 * Math.PI * Math.sqrt(r.L / (r.g || st.g)); return this.fmt(T, 3) + ' s · ' + this.fmt(T / Tr * 100, 0) + ' % van de formule';
       })(),
       devStr: Tm ? (Tm >= T0 ? '+' : '') + this.fmt((Tm / T0 - 1) * 100, 1) + ' %' : '\u2013',
       chronoStr: this.fmt(this.chrono, 2) + ' s',
@@ -415,7 +416,7 @@ class Component extends DCLogic {
         const n = Math.round(Number(st.nIn));
         if (!(this.chrono > 0)) { this.setState({ recMsg: 'Nog geen tijd gemeten: start en stop eerst de chronometer.' }); return; }
         if (!(n >= 1)) { this.setState({ recMsg: 'Vul bij n het aantal volledige slingeringen in dat je geteld hebt.' }); return; }
-        const rows = st.rows.concat([{ L: st.L, th: Math.round(Math.abs(this.relTh) * 180 / Math.PI), t: this.chrono, n }]);
+        const rows = st.rows.concat([{ L: st.L, g: st.g, th: Math.round(Math.abs(this.relTh) * 180 / Math.PI), t: this.chrono, n }]);
         this.setState({ rows, copied: false, recMsg: 'Meting ' + rows.length + ' genoteerd' }, () => {
           // de tabel staat vaak onder de rand van het zijpaneel: breng de nieuwe rij in beeld
           const el = this.measRef.current;

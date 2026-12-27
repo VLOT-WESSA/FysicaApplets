@@ -424,7 +424,7 @@ class Component extends DCLogic {
       ctx.beginPath(); ctx.moveTo(this.obs.x, oy); ctx.lineTo(ex, oy); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(ex + sg * 5, oy); ctx.lineTo(ex - sg * 4, oy - 5); ctx.lineTo(ex - sg * 4, oy + 5); ctx.closePath(); ctx.fill();
     }
-    ctx.fillStyle = '#6b4a86'; ctx.fillText(this.isSound() || isNaN(fpv) ? fpTxt : 'ziet ' + Math.round(fpv) + ' Hz', tx, this.obs.y - 14);
+    ctx.fillStyle = '#6b4a86'; ctx.fillText(this.isSound() || isNaN(fpv) ? fpTxt : 'ziet ' + Math.round(fpv) + ' THz', tx, this.obs.y - 14);
     ctx.beginPath(); ctx.arc(this.obs.x, this.obs.y, 9, 0, 6.2832);
     ctx.fillStyle = '#ad73d5'; ctx.fill();
     ctx.lineWidth = 2.5; ctx.strokeStyle = '#1d2a3a'; ctx.stroke();
@@ -471,8 +471,8 @@ class Component extends DCLogic {
       machStr: this.state.vms + ' m/s \u00b7 M ' + (this.state.vms / this.vSound).toFixed(2).replace('.', ','),
       lamFrontStr: lamF <= 0 ? '\u2014' : lamF.toFixed(2).replace('.', ',') + ' m',
       lamBackStr: lamB.toFixed(2).replace('.', ',') + ' m',
-      freqStr: this.state.freq + ' Hz',
-      fpStr: isNaN(fpVal) ? '\u2014' : Math.round(fpVal) + ' Hz',
+      freqStr: this.state.freq + (sound ? ' Hz' : ' THz'),
+      fpStr: isNaN(fpVal) ? '\u2014' : Math.round(fpVal) + (sound ? ' Hz' : ' THz'),
       ratioStr: isNaN(Number(this.state.ratio)) ? '\u2014' : Number(this.state.ratio).toFixed(3).replace('.', ','),
       zStr: isNaN(zVal) ? '\u2014' : (zVal >= 0 ? '+' : '') + zVal.toFixed(3).replace('.', ','),
       fpColor,

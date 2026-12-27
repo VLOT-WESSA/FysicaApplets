@@ -95,7 +95,7 @@
       <button onClick="{{ clearOut }}" style="min-height:34px;padding:0 12px;border:1px solid var(--rule);border-radius:4px;background:#fff;cursor:pointer;font-size:13px;font-weight:500">Uitvoer wissen</button>
       <button onClick="{{ exportPdf }}" title="Opent het afdrukvenster: kies daar ‘Opslaan als pdf’" style="min-height:34px;padding:0 12px;border:1px solid var(--rule);border-radius:4px;background:#fff;cursor:pointer;font-size:13px;font-weight:500">Exporteer als pdf</button>
       <div style="margin-left:auto;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:flex-end;font-size:13px;color:#4a453d">
-        <span style="white-space:nowrap">Shift+Enter: uitvoeren · Ctrl+Enter: uitvoeren en volgende cel</span>
+        <span style="white-space:nowrap">Ctrl+Enter: uitvoeren · Shift+Enter: uitvoeren en volgende cel</span>
         <span style="white-space:nowrap;color:var(--muted)">{{ saveInfo }}</span>
       </div>
     </div>
@@ -109,6 +109,12 @@
             <div style="font-size:16px;font-weight:600;margin-bottom:6px">Lege notebook</div>
             <div style="font-size:14px;color:#4a453d;line-height:1.5">Begin met één lege codecel.</div>
           </button>
+          <sc-if value="{{ hasSession }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ resume }}" style="text-align:left;padding:18px 20px;background:var(--card);border:1px solid var(--accent);border-radius:4px;cursor:pointer;font-family:inherit;color:var(--ink)">
+              <div style="font-size:16px;font-weight:600;margin-bottom:6px">Verder werken</div>
+              <div style="font-size:14px;color:#4a453d;line-height:1.5">{{ sessionName }} · {{ sessionInfo }}</div>
+            </button>
+          </sc-if>
           <button onClick="{{ openFile }}" style="{{ dropStyle }}">
             <div style="font-size:16px;font-weight:600;margin-bottom:6px">Bestand openen</div>
             <div style="font-size:14px;color:#4a453d;line-height:1.5">Kies een .ipynb-bestand of sleep het hierheen.</div>
@@ -735,7 +741,7 @@ class Component extends DCLogic {
         onInput: e => { this.patch(c.id, { source: e.target.value }); },
         onKey: e => {
           const t = e.target;
-          if (e.key === 'Enter' && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); this.runCell(c.id, !e.shiftKey); return; }
+          if (e.key === 'Enter' && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); this.runCell(c.id, e.shiftKey); return; }
           if (!code) return;
           if (e.key === 'Tab' && !e.shiftKey) {
             e.preventDefault(); const a = t.selectionStart;
@@ -789,7 +795,7 @@ class Component extends DCLogic {
       onDragOver: e => { e.preventDefault(); if (!st.dragOver) this.setState({ dragOver: true }); },
       onDrop: e => { e.preventDefault(); this.setState({ dragOver: false }); const f = e.dataTransfer.files[0]; if (f && this.confirmLeave()) this.readFile(f); },
       dropStyle: 'text-align:left;padding:18px 20px;background:' + (st.dragOver ? '#f3eefa' : 'var(--card)') + ';border:1px ' + (st.dragOver ? 'solid oklch(0.64 0.13 300)' : 'dashed #cfc8b8') + ';border-radius:4px;cursor:pointer;font-family:inherit;color:var(--ink)',
-      newNb: () => { this.openNb({ cells: [] }, 'naamloos'); this.focusCell(this.state.nb && this.state.nb.cells[0].id); setTimeout(() => { const c = this.state.nb.cells[0]; this.focusCell(c.id); }, 60); },
+      newNb: () => { if (sess && !window.confirm('Je notebook ‘' + (sess.name || 'naamloos') + '’ is alleen in deze browser bewaard en wordt vervangen. Doorgaan?')) return; this.openNb({ cells: [] }, 'naamloos'); this.focusCell(this.state.nb && this.state.nb.cells[0].id); setTimeout(() => { const c = this.state.nb.cells[0]; this.focusCell(c.id); }, 60); },
       goStart: () => { if (this.confirmLeave()) { this.autosave(); this.setState({ nb: null, dirty: false, session: (() => { try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { return null; } })() }); } },
       hasSession: !!sess, sessionName: sess ? (sess.name || 'naamloos') : '', sessionInfo: sess ? sess.cells.length + ' cellen' : '',
       resume: () => { this.openNb(sess, sess.name); },

@@ -493,6 +493,7 @@ class Component extends DCLogic {
     ctx.fillStyle = '#b9b09f'; ctx.font = "500 13px 'IBM Plex Mono',monospace"; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     [2, 4, 6].forEach(r => { ctx.beginPath(); ctx.arc(V.cx, V.cy, r * V.k, 0, 7); ctx.stroke(); ctx.fillText(r + 'R', V.cx + r * V.k * 0.707 + 3, V.cy + r * V.k * 0.707); });
     ctx.setLineDash([]);
+    ctx.fillStyle = '#4f5b69'; ctx.textBaseline = 'bottom'; ctx.fillText('ver van het hemellichaam loopt de tijd versneld', 12, this.H - 8);
     // hemellichaam
     const Rp = V.k;
     const gr = ctx.createRadialGradient(V.cx - Rp * 0.3, V.cy - Rp * 0.3, Rp * 0.1, V.cx, V.cy, Rp);
@@ -625,9 +626,9 @@ class Component extends DCLogic {
       const L = 30 + 50 * sv.v / 7800;
       if (st.coRot) { // relatieve snelheid in meedraaiend stelsel
         const wrel = 2 * Math.PI / sv.T - 2 * Math.PI / this.TE; const vr = wrel * sv.r; const f = vr / sv.v;
-        vx *= f; vy *= f;
+        const kap = Math.sign(f) * Math.min(Math.abs(f), 140 / L); vx *= kap; vy *= kap;
       }
-      this.arrow(ctx, sx, sy, vx * L, vy * L, '#d9822b', 3, 'v');
+      this.arrow(ctx, sx, sy, vx * L, vy * L, '#d9822b', 3, st.coRot ? 'v t.o.v. aarde' : 'v');
     }
     // scale
     ctx.fillStyle = '#4f5b69'; ctx.font = "500 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
@@ -698,7 +699,7 @@ class Component extends DCLogic {
     const q2 = this.kepPos(this.t + T * 1e-4); const tx = q2.x - q.x, ty = q2.y - q.y, tl = Math.hypot(tx, ty) || 1;
     const v = Math.sqrt(2 / r - 1 / a); // in eenheden 2pi AE/jaar (= 29,8 km/s)
     if (st.showKV) this.arrow(ctx, pl.X, pl.Y, tx / tl * v * 45, -ty / tl * v * 45, '#d9822b', 3, 'v');
-    if (st.showKF) { const f = Math.min(110, 30 / (r * r) * (a < 1 ? 1 : a * a)); this.arrow(ctx, pl.X, pl.Y, -q.x / r * f, q.y / r * f, '#2f8a4e', 3, 'Fg'); }
+    if (st.showKF) { const f = 110 * Math.pow(a * (1 - e) / r, 2); /* 110 px in het perihelium, F ~ 1/r² */ this.arrow(ctx, pl.X, pl.Y, -q.x / r * f, q.y / r * f, '#2f8a4e', 3, 'Fg'); }
     ctx.fillStyle = '#3a6fb8'; ctx.beginPath(); ctx.arc(pl.X, pl.Y, 8, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#4f5b69'; ctx.font = "500 13px 'Atkinson Hyperlegible',sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillText('t = ' + this.fmt(this.t, 2) + ' jaar', 14, 12);

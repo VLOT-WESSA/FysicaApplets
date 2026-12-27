@@ -445,7 +445,7 @@ class Component extends DCLogic {
       ctx.fillText('0', xmap(0), H - B + 14); ctx.fillText('100', xmap(100), H - B + 14);
       this.axisTitles(ctx, W, H, B, L, 'Intensiteit (%)', 'Stroom I');
     } else {
-      const fmax = 3, emax = 8;
+      const fmax = 3, emax = 11;
       const xmap = (f) => px(f / fmax);
       const ymap = (e) => py(e / emax);
       const h = 4.1357;
