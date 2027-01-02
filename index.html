@@ -123,6 +123,8 @@ class Component extends DCLogic {
       { id: 'potentiaal', name: 'Poten\u00ADtiële energie en poten\u00ADtiaal', desc: 'Een lading in een homogeen veld: energie, potentiaal en spanning.', ready: true },
       { id: 'millikan', name: 'Millikan — olie\u00ADdruppel', desc: 'Balanceer een druppel en ontdek dat lading gekwantiseerd is.', ready: true },
       { id: 'condensator', name: 'Vlakke conden\u00ADsator', desc: 'Varieer plaatafstand, oppervlak en diëlektricum; laad en ontlaad een elco via R (tijdconstante RC).', ready: true },
+      { id: 'rlcketen', name: 'RLC-serie\u00ADketen', desc: 'Weerstand, spoel en condensator op wisselspanning: fasoren, faseverschil, impedantie en resonantie.', ready: true },
+      { id: 'gelijkrichter', name: 'Gelijk\u00ADrichter', desc: 'Enkelzijdig of met een Graetzbrug; vlak de spanning af met een condensator en meet de rimpel.', ready: true },
     ]},
     { id: 'elektromagnetisme', name: 'Elektromagnetisme', color: 'oklch(0.64 0.13 150)', applets: [
       { id: 'staafmagneet', name: 'Staafmagneet en aardveld', desc: 'Peil het veld van een staafmagneet met een kompas, breek de magneet en meet declinatie en inclinatie op aarde.', ready: true },
@@ -166,6 +168,13 @@ class Component extends DCLogic {
       { id: 'gravitatie', name: 'Gravi\u00ADtatie & satel\u00ADlieten', desc: 'Satellietbanen en de geostationaire baan, de wetten van Kepler en de Lagrangepunten.', ready: true },
       { id: 'videoanalyse', name: 'Video\u00ADanalyse', desc: 'Laad een eigen video, ijk de beelden, klik het voorwerp per frame aan en onderzoek tabel, grafieken en trendlijnen.', ready: true },
       { id: 'gistingsmanometer', name: 'Gistings\u00ADmanometer', desc: 'Gist in een waterbad maakt CO\u2082; lees de U-buismanometer af, bereken \u0394p = \u03C1\u00B7g\u00B7\u0394h en zoek de optimale temperatuur.', ready: true },
+      { id: 'schildpad', name: 'Duikende schild\u00ADpad', desc: 'Archimedes en Boyle: hoe dieper de schildpad duikt, hoe kleiner haar longen. Meet de krachten en zoek de diepte waarop ze zweeft.', ready: true },
+      { id: 'faseovergangen', name: 'Fase\u00ADover\u00ADgangen', desc: 'Verwarm water, ethanol of lood en volg θ(t): bepaal de soortelijke warmtecapaciteit en de latente warmte.', ready: true },
+      { id: 'toestandsveranderingen', name: 'Toestands\u00ADverande\u00ADringen', desc: 'Isochoor, isobaar, isotherm en adiabatisch: volg p(V) en vergelijk warmte, arbeid en inwendige energie.', ready: true },
+      { id: 'kringprocessen', name: 'Kring\u00ADprocessen', desc: 'Carnot, Otto en diesel in een p(V)- en een T(S)-diagram; bereken het rendement en keer de motor om tot koelmachine.', ready: true },
+      { id: 'bernoulli', name: 'Wet van Bernoulli', desc: 'Water door een vernauwing of omhoog: stijgbuizen, venturimeter en pitotbuis.', ready: true },
+      { id: 'viscosimeter', name: 'Kogel\u00ADviscosi\u00ADmeter', desc: 'Laat kogels in een vloeistof vallen en bepaal de viscositeit met de wet van Stokes.', ready: true },
+      { id: 'buisstroming', name: 'Laminair en turbulent', desc: 'Kleurstof in een buis, het getal van Reynolds en de wet van Poiseuille.', ready: true },
     ]},
     { id: 'golven', name: 'Trillingen & golven', color: 'oklch(0.64 0.13 195)', applets: [
       { id: 'foto', name: 'Foto-elektrisch effect', desc: 'Schijn licht op een metaal en maak elektronen los.', ready: true },
@@ -206,6 +215,14 @@ class Component extends DCLogic {
 
   state = { topic: 'golven', query: '' };
   hrefs = {
+    faseovergangen: 'faseovergangen.dc.html',
+    toestandsveranderingen: 'toestandsveranderingen.dc.html',
+    kringprocessen: 'kringprocessen.dc.html',
+    bernoulli: 'bernoulli.dc.html',
+    viscosimeter: 'viscosimeter.dc.html',
+    buisstroming: 'buisstroming.dc.html',
+    rlcketen: 'rlcketen.dc.html',
+    gelijkrichter: 'gelijkrichter.dc.html',
     foto: 'foto.dc.html',
     polarisatie: 'polarisatie.dc.html',
     snaar: 'snaar.dc.html',
@@ -263,6 +280,7 @@ class Component extends DCLogic {
     slinger: 'slinger.dc.html',
     videoanalyse: 'videoanalyse.dc.html',
     gistingsmanometer: 'gistingsmanometer.dc.html',
+    schildpad: 'schildpad.dc.html',
     notebook: 'notebook.dc.html',
     verval: 'verval.dc.html',
     geluidsanalyse: 'geluidsanalyse.dc.html',

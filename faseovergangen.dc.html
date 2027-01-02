@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faseovergangen · Natuurkunde simulaties</title>
+<script src="./lib/react.production.min.js"></script>
+<script src="./lib/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#4c88d3"/>
+  <path d="M18 58c8-28 50-32 62-2-14 10-46 12-62 2z" fill="#fffdf9"/>
+  <path d="M80 54c2-10 14-10 14-2 0 6-8 8-14 6" fill="#fffdf9"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/svg+xml" href="icons/faseovergangen.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:255}input[type=range]{width:100%}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+  .seg{display:grid;gap:6px}
+  .seg>button{min-height:34px;font-size:13px;padding:0 4px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2)}
+  .val{font-family:var(--font-mono);font-size:14px;color:var(--ink);font-weight:500;text-align:right}
+  @media (max-width:760px){
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:80vh}
+    .applet-main>.col{display:contents !important}
+    .applet-main .col>*{order:5}
+    .applet-main .stage{order:1}
+    .applet-main .act{order:2}
+    .applet-main .meas{order:3}
+    .applet-main .legend{order:4}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script><script src="./teken-core.js?v=1"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Faseovergangen</h1>
+  </div>
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+    <div class="col" style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div class="stage" style="flex:1;min-height:0;background:var(--stage);border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+      <div class="legend" style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 18px;display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--ink-2)">
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#2b6cb0;display:inline-block"></span><span>vaste stof</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#1f9e8f;display:inline-block"></span><span>vloeistof</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#c8741d;display:inline-block"></span><span>gas</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#1d2a3a;display:inline-block"></span><span>temperatuur θ</span></div>
+      </div>
+    </div>
+    <div class="col" style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="act action-row">
+        <button class="btn-accent" onClick="{{ onPlay }}" style="font-size:14px">{{ playLabel }}</button>
+        <button class="btn-secondary" onClick="{{ onReset }}" style="font-size:14px">Reset</button>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Instellingen</span>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr)">
+      <button class="toggle" aria-pressed="{{ waterAan }}" style="{{ waterStijl }}" onClick="{{ waterZet }}">Water</button>
+      <button class="toggle" aria-pressed="{{ ethanolAan }}" style="{{ ethanolStijl }}" onClick="{{ ethanolZet }}">Ethanol</button>
+      <button class="toggle" aria-pressed="{{ loodAan }}" style="{{ loodStijl }}" onClick="{{ loodZet }}">Lood</button>
+      </div>
+      <div class="row"><span>massa <i>m</i></span><span class="val">{{ mStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="50" max="500" step="10" value="{{ m }}" onInput="{{ onm }}"></div>
+      <div class="row"><span>vermogen <i>P</i></span><span class="val">{{ PStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="100" max="1000" step="50" value="{{ P }}" onInput="{{ onP }}"></div>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ opAan }}" style="{{ opStijl }}" onClick="{{ opZet }}">Verwarmen</button>
+      <button class="toggle" aria-pressed="{{ afAan }}" style="{{ afStijl }}" onClick="{{ afZet }}">Afkoelen</button>
+      </div>
+      <div class="help">De stof zit in een cilinder met een vrije zuiger, dus bij constante druk (normdruk). De tijd loopt versneld: {{ tempo }}.</div>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Afgelezen waarden</span>
+      <div class="row"><span>toestand</span><span class="val">{{ fase }}</span></div>
+      <div class="row"><span>tijd <i>t</i></span><span class="val">{{ tStr }}</span></div>
+      <div class="row"><span>temperatuur <i>θ</i></span><span class="val">{{ thStr }}</span></div>
+      <div class="row"><span>warmte sinds de start <i>Q</i></span><span class="val">{{ QStr }}</span></div>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ gtAan }}" style="{{ gtStijl }}" onClick="{{ gtZet }}">Grafiek θ(t)</button>
+      <button class="toggle" aria-pressed="{{ gQAan }}" style="{{ gQStijl }}" onClick="{{ gQZet }}">Grafiek θ(Q)</button>
+      </div>
+      </div>
+      <div class="meas" ref="{{ meetRef }}"></div>
+      <div class="panel-card">
+      <span class="card-head">Wat gebeurt er?</span>
+      <div class="help">{{ uitleg }}</div>
+      <div class="help">Stijgend stuk: <i>Q</i> = <i>m</i>·<i>c</i>·Δ<i>θ</i>. Horizontaal stuk: <i>Q</i> = <i>m</i>·<i>l</i>. Alle warmte gaat naar de stof; het volume van het gas is niet op schaal.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:780}}">
+class Component extends DCLogic {
+  stageRef = React.createRef(); meetRef = React.createRef();
+  BREED = [920, 660]; SMAL = [460, 1320];
+  // c in J/(kg·K), l in J/kg, temperaturen in °C; zelfde waarden als de tabellen in de cursus
+  STOF = {
+    water: { naam: 'water', b: -40, e: 140, s: 0, k: 100, cv: 2090, cl: 4186, cg: 2010, ls: 335e3, lv: 2257e3 },
+    ethanol: { naam: 'ethanol', b: -150, e: 120, s: -114, k: 78, cv: 2000, cl: 2430, cg: 1700, ls: 106e3, lv: 842e3 },
+    lood: { naam: 'lood', b: 20, e: 2000, s: 327, k: 1749, cv: 128, cl: 160, cg: 100, ls: 24.7e3, lv: 866e3 },
+  };
+  KL = ['#2b6cb0', '#1f9e8f', '#c8741d'];
+  start = { stof: 'water', m: 200, P: 500, op: true, as: 't' };
+  constructor(p) { super(p); this.state = { ...this.start }; this.leeg(); this.maakDeeltjes(); }
+  leeg() { this.loopt = false; this.t = 0; this.Q = 0; this.hist = [[0, 0, this.stof().b]]; }
+  stof() { return this.STOF[this.state.stof]; }
+  stukken() { const s = this.stof(), m = this.state.m / 1000; return [m * s.cv * (s.s - s.b), m * s.ls, m * s.cl * (s.k - s.s), m * s.lv, m * s.cg * (s.e - s.k)]; }
+  tot() { return this.stukken().reduce((a, b) => a + b, 0); }
+  // temperatuur en massafracties [vast, vloeibaar, gas] bij warmte Q
+  toestand(Q) {
+    const s = this.stof(), d = this.stukken(), T = [s.b, s.s, s.s, s.k, s.k, s.e]; let i = 0;
+    while (i < 4 && Q > d[i]) { Q -= d[i]; i++; }
+    const f = Math.min(1, Math.max(0, Q / d[i])), th = T[i] + (T[i + 1] - T[i]) * f;
+    return { i, f, th, x: [[1, 0, 0], [1 - f, f, 0], [0, 1, 0], [0, 1 - f, f], [0, 0, 1]][i] };
+  }
+  factor() { return this.tot() / this.state.P / 30; }   // de hele proef duurt 30 s op het scherm
+  maakDeeltjes() {
+    this.d = []; const rang = [...Array(40).keys()].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < 40; i++) this.d.push({ hx: 0.13 + (i % 10) * 0.082, hy: 0.94 - Math.floor(i / 10) * 0.11, x: 0.13 + (i % 10) * 0.082, y: 0.94 - Math.floor(i / 10) * 0.11, h: Math.random() * 6.28, r: rang[i] / 40 });
+  }
+  componentDidMount() {
+    Teken.start(this);
+    this.tabel = MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 't', e: 's', d: 0 }, { n: 'Q', e: 'kJ', d: 1 }, { n: 'θ', e: '°C', d: 1 }, { n: 'fase' }],
+      uitleg: 'Noteer begin en einde van elk stuk. Bereken daarmee <i>c</i> en <i>l</i>.',
+      meet: () => { const s = this.toestand(this.Q); return [this.t, this.Q / 1000, s.th, ['vast', 'smelt', 'vloeib.', 'kookt', 'gas'][s.i]]; },
+    });
+  }
+  componentWillUnmount() { Teken.stop(this); }
+  stap(dt) {
+    const s = this.toestand(this.Q), heet = 0.35 + 0.65 * Math.min(1, this.Q / this.tot());
+    if (this.loopt) {
+      const g = dt * this.factor(), P = this.state.op ? this.state.P : -this.state.P; let Q = this.Q + P * g;
+      if (Q >= this.tot() || Q <= 0) { Q = Math.min(this.tot(), Math.max(0, Q)); this.loopt = false; }
+      this.t += g; this.Q = Q; this.hist.push([this.t, Q, this.toestand(Q).th]); if (!this.loopt) this.forceUpdate();
+    }
+    for (const p of this.d) {
+      p.f = p.r < s.x[0] ? 0 : p.r < s.x[0] + s.x[1] ? 1 : 2;
+      if (p.f === 0) { const a = 0.012 * heet; p.x += (p.hx - p.x) * 0.25 + (Math.random() - 0.5) * a; p.y += (p.hy - p.y) * 0.25 + (Math.random() - 0.5) * a; continue; }
+      const v = (p.f === 1 ? 0.16 : 0.75) * (0.6 + heet); if (p.f === 1) p.h += (Math.random() - 0.5) * 1.2;
+      p.x += Math.cos(p.h) * v * dt; p.y += Math.sin(p.h) * v * dt;
+      const top = p.f === 1 ? 0.56 : 0.05;
+      if (p.x < 0.04 || p.x > 0.96) { p.h = Math.PI - p.h; p.x = Math.min(0.96, Math.max(0.04, p.x)); }
+      if (p.y < top) { p.h = Math.abs(p.h % 6.28) < 0.05 ? 1 : -p.h; p.y += Math.min(top - p.y, p.f === 1 ? 0.9 * dt : 9); } if (p.y > 0.95) { p.h = -p.h; p.y = 0.95; }
+    }
+    // vloeistofdeeltjes stoten elkaar af, zodat ze niet overlappen
+    for (let i = 0; i < 40; i++) for (let j = i + 1; j < 40; j++) {
+      const a = this.d[i], b = this.d[j]; if (a.f === 2 || b.f === 2) continue;
+      const dx = (b.x - a.x) * 1.5, dy = b.y - a.y, r = Math.hypot(dx, dy); if (r < 0.1 && r > 1e-4) { const u = (0.1 - r) * 0.25 / r; if (a.f) { a.x -= dx * u; a.y -= dy * u; } if (b.f) { b.x += dx * u; b.y += dy * u; } }
+    }
+  }
+  draw(c) {
+    this.proef(c); c.save(); c.translate(this.smal ? 0 : 460, this.smal ? 660 : 0); this.grafiek(c); c.restore();
+  }
+  proef(c) {
+    const T = Teken, s = this.toestand(this.Q), st = this.state, bod = 300, vol = 110;
+    const hv = s.x[0] * vol, hl = s.x[1] * vol, hg = s.x[2] * 105 * (1 + (s.i === 4 ? 0.12 * s.f : 0)), top = bod - hv - hl - hg;
+    c.fillStyle = 'rgba(200,116,29,.20)'; c.fillRect(120, top, 190, hg);
+    c.fillStyle = 'rgba(31,158,143,.42)'; c.fillRect(120, bod - hl - hv, 190, hl + hv);
+    if (hv > 0) { // blokken vaste stof, samen een vlak dat meekrimpt
+      const z = Math.sqrt(s.x[0]); c.fillStyle = '#9cc0e6'; c.strokeStyle = '#2b6cb0'; c.lineWidth = 1.5;
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const w = 47.5 * z, h = 55 * z, x = 120 + i * 47.5 + (47.5 - w) / 2, y = bod - j * h - h - (s.i === 1 ? hl * 0.45 * (1 - s.f) : 0); c.beginPath(); c.rect(x, y, w, h); c.fill(); c.stroke(); }
+    }
+    if (s.i === 3 && this.loopt) for (let i = 0; i < 14; i++) { const q = (performance.now() / 900 + i * 0.37) % 1; c.beginPath(); c.arc(132 + (i * 53) % 166, bod - q * hl, 2 + 4 * q, 0, 6.2832); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill(); c.strokeStyle = '#1f9e8f'; c.lineWidth = 1; c.stroke(); }
+    c.strokeStyle = T.INKT; c.lineWidth = 3; c.beginPath(); c.moveTo(118, 50); c.lineTo(118, bod + 1); c.lineTo(312, bod + 1); c.lineTo(312, 50); c.stroke();
+    c.fillStyle = '#8994a3'; c.lineWidth = 1.5; c.beginPath(); c.rect(121, top - 14, 188, 13); c.fill(); c.stroke();
+    T.tekst(c, 'zuiger', 215, top - 21);
+    c.fillStyle = this.loopt ? (st.op ? '#c0392b' : '#7fb2e0') : '#cfc6b3'; c.beginPath(); c.rect(104, bod + 6, 222, 14); c.fill(); c.stroke();
+    const y0 = bod + 62; if (st.op) T.pijl(c, 215, y0, 0, -36, '#c0392b', 6); else T.pijl(c, 215, y0 - 36, 0, 36, '#c0392b', 6);
+    T.tekst(c, 'Q', 236, bod + 50, { k: '#c0392b', w: 700, p: 16 });
+    // thermometer
+    const S = this.stof(), q = (s.th - S.b) / (S.e - S.b), tx = 378; c.strokeStyle = T.INKT; c.lineWidth = 1.5; c.fillStyle = '#fffdf7';
+    c.beginPath(); c.rect(tx - 7, 60, 14, 220); c.fill(); c.stroke(); c.fillStyle = '#1d2a3a'; c.fillRect(tx - 3, 276 - 206 * q, 6, 206 * q + 10); T.stip(c, tx, 292, 13, '#1d2a3a');
+    for (const [v, n] of [[S.s, 'θ_{sm}'], [S.k, 'θ_k']]) { const y = 276 - 206 * (v - S.b) / (S.e - S.b); T.lijn(c, [[tx + 7, y], [tx + 15, y]], T.INKT, 1.5); T.tekst(c, n, tx + 20, y + 5, { a: 'left' }); }
+    T.tekst(c, T.fmt(s.th, 0) + ' °C', tx, 45, { m: 1, w: 700, k: T.INKT, p: 16 });
+    // deeltjesmodel
+    T.tekst(c, 'deeltjesmodel', 40, 404, { a: 'left', w: 700 }); c.fillStyle = '#fffdf7'; c.strokeStyle = T.INKT; c.lineWidth = 1.5; c.beginPath(); c.rect(40, 414, 380, 226); c.fill(); c.stroke();
+    for (const p of this.d) { T.stip(c, 40 + p.x * 380, 414 + p.y * 226, 9, this.KL[p.f || 0]); c.strokeStyle = T.INKT; c.lineWidth = 1; c.stroke(); }
+  }
+  grafiek(c) {
+    const T = Teken, s = this.stof(), st = this.state, opT = st.as === 't', tmax = this.tot() / st.P;
+    const xe = opT ? Math.max(tmax, this.t) : this.tot() / 1000, sx = T.rond(xe, 5), sy = T.rond(s.e - s.b, 7), y0 = Math.floor(s.b / sy) * sy;
+    const g = T.assen(c, { x: 74, y: 60, w: 356, h: 530, x1: Math.ceil(xe / sx) * sx, y0, y1: Math.ceil(s.e / sy) * sy, xs: sx, ys: sy, xn: opT ? 't (s)' : 'Q (kJ)', yn: 'θ (°C)' });
+    for (const [v, n] of [[s.s, 'smelttemperatuur'], [s.k, 'kooktemperatuur']]) { T.lijn(c, [[74, g.Y(v)], [430, g.Y(v)]], '#8994a3', 1.2, [5, 4]); T.tekst(c, n, 428, g.Y(v) - 7, { a: 'right', bg: '#fbf8f1' }); }
+    T.lijn(c, this.hist.map(p => [g.X(opT ? p[0] : p[1] / 1000), g.Y(p[2])]), T.INKT, 3);
+    const e = this.hist[this.hist.length - 1]; T.stip(c, g.X(opT ? e[0] : e[1] / 1000), g.Y(e[2]), 6, '#c0392b');
+  }
+  renderVals() {
+    const st = this.state, s = this.toestand(this.Q), S = this.stof(), f = Teken.fmt, her = () => { this.leeg(); this.forceUpdate(); };
+    const kies = (o) => () => this.setState(o, o.stof ? her : undefined), klaar = st.op ? this.Q >= this.tot() : this.Q <= 0;
+    const op = st.op, om = op ? 'neemt op' : 'staat af';
+    return Teken.knoppen({
+      stageRef: this.stageRef, meetRef: this.meetRef, ...Teken.koppel(this, ['m', 'P'], her), mStr: st.m + ' g', PStr: st.P + ' W',
+      waterAan: st.stof === 'water', ethanolAan: st.stof === 'ethanol', loodAan: st.stof === 'lood', waterZet: kies({ stof: 'water' }), ethanolZet: kies({ stof: 'ethanol' }), loodZet: kies({ stof: 'lood' }),
+      opAan: op, afAan: !op, opZet: kies({ op: true }), afZet: kies({ op: false }), gtAan: st.as === 't', gQAan: st.as === 'Q', gtZet: kies({ as: 't' }), gQZet: kies({ as: 'Q' }),
+      tempo: f(this.factor(), 0) + '×', fase: [S.naam + ', vast', op ? 'smelt' : 'stolt', 'vloeibaar', op ? 'kookt' : 'condenseert', 'gas'][s.i],
+      tStr: f(this.t, 0) + ' s', thStr: f(s.th, 1) + ' °C', QStr: f(this.Q / 1000, 1) + ' kJ',
+      uitleg: s.i === 1 || s.i === 3 ? 'De stof ' + om.replace(' ', ' warmte ') + ', maar de temperatuur blijft constant. Enkel de potentiële energie van de deeltjes verandert.' : 'De stof ' + om.replace(' ', ' warmte ') + '. De gemiddelde kinetische energie van de deeltjes ' + (op ? 'stijgt' : 'daalt') + ', en dus ook de temperatuur.',
+      playLabel: this.loopt ? 'Pauze' : this.t > 0 && !klaar ? 'Verder' : 'Start',
+      onPlay: () => { if (!this.loopt && klaar) { if (op) this.leeg(); else return; } this.loopt = !this.loopt; this.forceUpdate(); },
+      onReset: () => { this.setState({ ...this.start }, () => { this.leeg(); this.forceUpdate(); }); },
+    });
+  }
+}
+</script>
+</body>
+</html>

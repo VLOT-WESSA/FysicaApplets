@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kringprocessen: Carnot, Otto en diesel · Natuurkunde simulaties</title>
+<script src="./lib/react.production.min.js"></script>
+<script src="./lib/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#4c88d3"/>
+  <path d="M18 58c8-28 50-32 62-2-14 10-46 12-62 2z" fill="#fffdf9"/>
+  <path d="M80 54c2-10 14-10 14-2 0 6-8 8-14 6" fill="#fffdf9"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/svg+xml" href="icons/kringprocessen.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:255}input[type=range]{width:100%}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+  .seg{display:grid;gap:6px}
+  .seg>button{min-height:34px;font-size:13px;padding:0 4px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2)}
+  .val{font-family:var(--font-mono);font-size:14px;color:var(--ink);font-weight:500;text-align:right}
+  @media (max-width:760px){
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:80vh}
+    .applet-main>.col{display:contents !important}
+    .applet-main .col>*{order:5}
+    .applet-main .stage{order:1}
+    .applet-main .act{order:2}
+    .applet-main .meas{order:3}
+    .applet-main .legend{order:4}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script><script src="./teken-core.js?v=1"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Kringprocessen: Carnot, Otto en diesel</h1>
+  </div>
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+    <div class="col" style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div class="stage" style="flex:1;min-height:0;background:var(--stage);border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+      <div class="legend" style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 18px;display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--ink-2)">
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#c0392b;display:inline-block"></span><span>hoge temperatuur, <i>Q</i><sub>H</sub></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#2b6cb0;display:inline-block"></span><span>lage temperatuur, <i>Q</i><sub>L</sub></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#2f7a45;display:inline-block"></span><span>arbeid <i>W</i></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#1d2a3a;display:inline-block"></span><span>adiabaat</span></div>
+      </div>
+    </div>
+    <div class="col" style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="act action-row">
+        <button class="btn-accent" onClick="{{ onPlay }}" style="font-size:14px">{{ playLabel }}</button>
+        <button class="btn-secondary" onClick="{{ onReset }}" style="font-size:14px">Reset</button>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Kringproces</span>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr)">
+      <button class="toggle" aria-pressed="{{ carnotAan }}" style="{{ carnotStijl }}" onClick="{{ carnotZet }}">Carnot</button>
+      <button class="toggle" aria-pressed="{{ ottoAan }}" style="{{ ottoStijl }}" onClick="{{ ottoZet }}">Otto</button>
+      <button class="toggle" aria-pressed="{{ dieselAan }}" style="{{ dieselStijl }}" onClick="{{ dieselZet }}">Diesel</button>
+      </div>
+      <div style="display:{{ toonC }}">
+      <div class="row"><span>hoge temperatuur <i>T</i><sub>H</sub></span><span class="val">{{ THStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="350" max="700" step="10" value="{{ TH }}" onInput="{{ onTH }}"></div>
+      <div class="row"><span>lage temperatuur <i>T</i><sub>L</sub></span><span class="val">{{ TLStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="250" max="340" step="5" value="{{ TL }}" onInput="{{ onTL }}"></div>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ motAan }}" style="{{ motStijl }}" onClick="{{ motZet }}">Motor</button>
+      <button class="toggle" aria-pressed="{{ koelAan }}" style="{{ koelStijl }}" onClick="{{ koelZet }}">Koelmachine</button>
+      </div>
+      </div>
+      <div style="display:{{ toonO }}">
+      <div class="row"><span>compressieverhouding <i>ε</i></span><span class="val">{{ eoStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="5" max="14" step="0.5" value="{{ eo }}" onInput="{{ oneo }}"></div>
+      </div>
+      <div style="display:{{ toonD }}">
+      <div class="row"><span>compressieverhouding <i>ε</i></span><span class="val">{{ edStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="13" max="22" step="0.5" value="{{ ed }}" onInput="{{ oned }}"></div>
+      </div>
+      <div style="display:{{ toonM }}">
+      <div class="row"><span>hoogste temperatuur <i>T</i><sub>3</sub></span><span class="val">{{ T3Str }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="1200" max="2600" step="50" value="{{ T3 }}" onInput="{{ onT3 }}"></div>
+      </div>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ arcAan }}" style="{{ arcStijl }}" onClick="{{ arcZet }}">Arceer <i>W</i></button>
+      <button class="toggle" aria-pressed="{{ traagAan }}" style="{{ traagStijl }}" onClick="{{ traagZet }}">Traag</button>
+      </div>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Nu: {{ stapNaam }}</span>
+      <div class="help">{{ stapUitleg }}</div>
+      <div class="row"><span>druk <i>p</i></span><span class="val">{{ pStr }}</span></div>
+      <div class="row"><span>volume <i>V</i></span><span class="val">{{ VStr }}</span></div>
+      <div class="row"><span>temperatuur <i>T</i></span><span class="val">{{ TStr }}</span></div>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Per cyclus</span>
+      <div class="row"><span><i>Q</i><sub>H</sub></span><span class="val">{{ QHStr }}</span></div>
+      <div class="row"><span><i>Q</i><sub>L</sub></span><span class="val">{{ QLStr }}</span></div>
+      <div class="row"><span><i>W</i> = <i>Q</i><sub>H</sub> − <i>Q</i><sub>L</sub></span><span class="val">{{ WStr }}</span></div>
+      <div class="row"><span>{{ etaNaam }}</span><span class="val">{{ etaStr }}</span></div>
+      <div style="display:{{ fC }}">
+      <div class="help"><i>η</i> = <i>W</i>/<i>Q</i><sub>H</sub> = 1 − <i>T</i><sub>L</sub>/<i>T</i><sub>H</sub>: het hoogst mogelijke rendement tussen deze temperaturen. Het gas is helium.</div>
+      </div>
+      <div style="display:{{ fK }}">
+      <div class="help">COP = <i>Q</i><sub>L</sub>/<i>W</i> = <i>T</i><sub>L</sub>/(<i>T</i><sub>H</sub> − <i>T</i><sub>L</sub>). Hoe kleiner het temperatuurverschil, hoe beter.</div>
+      </div>
+      <div style="display:{{ fO }}">
+      <div class="help"><i>η</i> = 1 − 1/<i>ε</i><sup>γ−1</sup> met γ = 1,40. De hoogste temperatuur speelt geen rol. De inlaat- en de uitlaatslag zijn niet getekend.</div>
+      </div>
+      <div style="display:{{ fD }}">
+      <div class="help">De diesel werkt met een grotere <i>ε</i>. Bij dezelfde <i>ε</i> is zijn rendement lager dan dat van de ottocyclus. De inlaat- en de uitlaatslag zijn niet getekend.</div>
+      </div>
+      </div>
+      <div class="meas" ref="{{ meetRef }}"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:780}}">
+class Component extends DCLogic {
+  stageRef = React.createRef(); meetRef = React.createRef();
+  BREED = [920, 660]; SMAL = [460, 1320]; R = 8.31;
+  start = { cyc: 'carnot', TH: 600, TL: 300, eo: 9, ed: 18, T3: 2000, koel: false, arc: true, traag: false };
+  constructor(p) { super(p); this.state = { ...this.start }; this.u = 0; this.loopt = false; }
+  // Vier stukken; elk stuk heeft begin- en eindtoestand en een soort. Volumes in L, druk in kPa.
+  model() {
+    const s = this.state, sl = JSON.stringify(s); if (this._k === sl) return this._m; this._k = sl;
+    const C = s.cyc === 'carnot', g = C ? 5 / 3 : 1.4, n = C ? 0.1 : 100 * 0.5 / (this.R * 293), nR = n * this.R, cv = nR / (g - 1);
+    let P; // [V, T] in de vier hoekpunten
+    if (C) { const q = Math.pow(s.TH / s.TL, 1 / (g - 1)); P = [[1, s.TH], [2, s.TH], [2 * q, s.TL], [q, s.TL]]; }
+    else {
+      const e = s.cyc === 'otto' ? s.eo : s.ed, V2 = 0.5 / e, T2 = 293 * Math.pow(e, g - 1), V3 = s.cyc === 'otto' ? V2 : V2 * s.T3 / T2;
+      P = [[0.5, 293], [V2, T2], [V3, s.T3], [0.5, s.T3 * Math.pow(V3 / 0.5, g - 1)]];
+    }
+    const soort = C ? ['isotherm', 'adiabaat', 'isotherm', 'adiabaat'] : ['adiabaat', s.cyc === 'otto' ? 'isochoor' : 'isobaar', 'adiabaat', 'isochoor'];
+    const S = (V, T) => cv * Math.log(T / P[0][1]) + nR * Math.log(V / P[0][0]), pt = (V, T) => ({ V, T, p: nR * T / V, S: S(V, T) });
+    let QH = 0, QL = 0, W = 0;
+    const st = soort.map((k, i) => {
+      const [Va, Ta] = P[i], [Vb, Tb] = P[(i + 1) % 4], dU = cv * (Tb - Ta);
+      const w = k === 'isotherm' ? nR * Ta * Math.log(Vb / Va) : k === 'isobaar' ? nR * (Tb - Ta) : k === 'isochoor' ? 0 : -dU, Q = k === 'adiabaat' ? 0 : dU + w;
+      if (Q > 0) QH += Q; else QL -= Q; W += w;
+      const f = (u) => { if (k === 'isochoor') return pt(Va, Ta + (Tb - Ta) * u); const V = Va + (Vb - Va) * u; return pt(V, k === 'isotherm' ? Ta : k === 'isobaar' ? Ta * V / Va : Ta * Math.pow(Va / V, g - 1)); };
+      return { k, Q, w, f, pts: [...Array(51)].map((_, j) => f(j / 50)) };
+    });
+    return (this._m = { st, QH, QL, W, P: P.map(([V, T]) => pt(V, T)) });
+  }
+  om() { return this.state.cyc === 'carnot' && this.state.koel; }
+  nu() { const m = this.model(), t = this.om() ? 4 - this.u : this.u, i = Math.min(3, Math.floor(Math.max(0, Math.min(3.9999, t)))); return { i, s: m.st[i], ...m.st[i].f(Math.max(0, Math.min(1, t - i))) }; }
+  eta() { const m = this.model(); return this.om() ? m.QL / m.W : m.W / m.QH; }
+  componentDidMount() {
+    Teken.start(this);
+    this.tabel = MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 'cyclus' }, { n: 'ε of T<sub>H</sub>/T<sub>L</sub>', d: 2 }, { n: 'Q<sub>H</sub>', e: 'J', d: 0 }, { n: 'W', e: 'J', d: 0 }],
+      uitleg: 'Verander één instelling per keer en noteer. Bereken <i>W</i>/<i>Q</i><sub>H</sub>. Waarvan hangt die verhouding af, en waarvan niet?',
+      meet: () => { const m = this.model(), s = this.state; return [{ carnot: 'Carnot', otto: 'Otto', diesel: 'diesel' }[s.cyc], s.cyc === 'carnot' ? s.TH / s.TL : s.cyc === 'otto' ? s.eo : s.ed, m.QH, m.W]; },
+    });
+  }
+  componentWillUnmount() { Teken.stop(this); }
+  stap(dt) { if (this.loopt) this.u = (this.u + dt * (this.state.traag ? 0.15 : 0.6)) % 4; }
+  kleur(i) { const q = this.model().st[i].Q; return q > 0 ? '#c0392b' : q < 0 ? '#2b6cb0' : Teken.INKT; }
+  draw(c) { this.machine(c); c.save(); c.translate(this.smal ? 0 : 460, this.smal ? 660 : 0); this.diagram(c, 'V', 'p', 50, 'V (L)', this.state.cyc === 'carnot' ? 'p (kPa)' : 'p (MPa)'); this.diagram(c, 'S', 'T', 378, 'S − S_1 (J/K)', 'T (K)'); c.restore(); }
+  machine(c) {
+    const T = Teken, m = this.model(), n = this.nu(), om = this.om(), vm = Math.max(...m.P.map(p => p.V)), x = 60, b = 250, y = 60, h = 110, L = b * n.V / vm;
+    const Ts = m.P.map(p => p.T), w = (n.T - Math.min(...Ts)) / (Math.max(...Ts) - Math.min(...Ts)); c.fillStyle = 'hsl(' + (215 - 210 * w) + ',65%,' + (80 - 12 * w) + '%)'; c.fillRect(x, y, L, h);
+    c.strokeStyle = T.INKT; c.lineWidth = 3; c.beginPath(); c.moveTo(x + b + 30, y - 1); c.lineTo(x - 1, y - 1); c.lineTo(x - 1, y + h + 1); c.lineTo(x + b + 30, y + h + 1); c.stroke();
+    c.fillStyle = '#8994a3'; c.lineWidth = 1.5; c.beginPath(); c.rect(x + L, y + 1, 18, h - 2); c.fill(); c.stroke(); c.beginPath(); c.rect(x + L + 18, y + h / 2 - 6, 92, 12); c.fill(); c.stroke();
+    const q = n.s.Q * (om ? -1 : 1), a = n.s.w * (om ? -1 : 1);
+    if (Math.abs(q) > 0.01) { T.pijl(c, x + 22, q > 0 ? y + h + 48 : y + h + 8, 0, q > 0 ? -40 : 40, this.kleur(n.i), 6); T.tekst(c, q > 0 ? 'warmte in' : 'warmte uit', x + 38, y + h + 36, { a: 'left', w: 700, k: this.kleur(n.i) }); } else T.tekst(c, 'Q = 0', x + 4, y + h + 36, { a: 'left', w: 700 });
+    if (Math.abs(a) > 0.01) T.tekst(c, a > 0 ? 'gas verricht arbeid' : 'arbeid op het gas', x + b + 30, y + h + 36, { a: 'right', w: 700, k: '#2f7a45' });
+    // energiestroom, breedte evenredig met de energie
+    const cx = 190, M = 90 / Math.max(m.QH, 1e-9), vak = (yy, t, k) => { c.fillStyle = k; c.strokeStyle = T.INKT; c.lineWidth = 1.5; c.beginPath(); c.rect(cx - 110, yy, 220, 38); c.fill(); c.stroke(); T.tekst(c, t, cx, yy + 25, { k: '#fff', w: 700, p: 16 }); };
+    const C = this.state.cyc === 'carnot', s = this.state;
+    vak(262, C ? 'warm reservoir ' + s.TH + ' K' : 'verbranding', '#c0392b'); vak(602, C ? 'koud reservoir ' + s.TL + ' K' : 'uitlaatgassen', '#2b6cb0');
+    const str = (x0, y0, L, d, br, k) => { const p = br / 2, kop = 24; c.fillStyle = k; c.save(); c.translate(x0, y0); c.rotate(d); c.beginPath(); c.moveTo(0, -p); c.lineTo(L - kop, -p); c.lineTo(L - kop, -p - 9); c.lineTo(L, 0); c.lineTo(L - kop, p + 9); c.lineTo(L - kop, p); c.lineTo(0, p); c.closePath(); c.fill(); c.restore(); };
+    const D = Math.PI / 2, bh = m.QH * M, bl = m.QL * M, bw = m.W * M;
+    if (om) { str(cx, 408, 104, -D, bh, '#c0392b'); str(cx, 600, 100, -D, bl, '#2b6cb0'); str(425, 454, 176, Math.PI, bw, '#2f7a45'); }
+    else { str(cx, 302, 104, D, bh, '#c0392b'); str(cx, 500, 100, D, bl, '#2b6cb0'); str(cx + 44, 454, 186, 0, bw, '#2f7a45'); }
+    c.beginPath(); c.arc(cx, 454, 50, 0, 6.2832); c.fillStyle = '#fffdf7'; c.fill(); c.strokeStyle = T.INKT; c.lineWidth = 2; c.stroke(); T.tekst(c, om ? 'koel-' : 'motor', cx, om ? 451 : 459, { w: 700, k: T.INKT, p: 15 }); if (om) T.tekst(c, 'machine', cx, 469, { w: 700, k: T.INKT, p: 15 });
+    T.tekst(c, 'Q_H = ' + T.fmt(m.QH, 0) + ' J', cx + 66, 350, { a: 'left', k: '#c0392b', w: 700, p: 16 }); T.tekst(c, 'Q_L = ' + T.fmt(m.QL, 0) + ' J', cx + 66, 565, { a: 'left', k: '#2b6cb0', w: 700, p: 16 }); T.tekst(c, 'W = ' + T.fmt(m.W, 0) + ' J', 334, 454 + Math.max(22, bw / 2) + 22, { k: '#2f7a45', w: 700, p: 16 });
+  }
+  diagram(c, a, b, y, xn, yn) {
+    const T = Teken, m = this.model(), fy = b === 'p' && this.state.cyc !== 'carnot' ? 0.001 : 1, al = m.st.flatMap(s => s.pts), xm = Math.max(...al.map(p => p[a])), ym = Math.max(...al.map(p => p[b])) * fy, sx = T.rond(xm * 1.08, 5), sy = T.rond(ym * 1.05, 4);
+    const g = T.assen(c, { x: 74, y, w: 356, h: 232, x0: a === 'S' ? -0.08 * xm : 0, x1: Math.ceil(xm * 1.04 / sx) * sx, y1: Math.ceil(ym * 1.02 / sy) * sy, xs: sx, ys: sy, xn, yn }), P = (p) => [g.X(p[a]), g.Y(p[b] * fy)];
+    if (this.state.arc) T.vlak(c, al.map(P), 'rgba(47,122,69,.22)');
+    m.st.forEach((s, i) => { const q = s.pts.map(P); T.lijn(c, q, this.kleur(i), 3); const o = this.om(), z = q[o ? 24 : 26], v = q[o ? 26 : 24], L = Math.hypot(z[0] - v[0], z[1] - v[1]) || 1; T.pijl(c, z[0] - (z[0] - v[0]) / L * 8, z[1] - (z[1] - v[1]) / L * 8, (z[0] - v[0]) / L * 16, (z[1] - v[1]) / L * 16, this.kleur(i), 3); });
+    const ots = b === 'p' && this.state.cyc !== 'carnot', vast = [[16, 14], [-14, 4], this.state.cyc === 'otto' ? [-14, 4] : [14, -4], [16, -2]];
+    const mx = m.P.reduce((s, p) => s + P(p)[0], 0) / 4, my = m.P.reduce((s, p) => s + P(p)[1], 0) / 4;
+    m.P.forEach((p, i) => { const [X, Y] = P(p), d = Math.hypot(X - mx, Y - my) || 1; T.stip(c, X, Y, 4.5, T.INKT); T.tekst(c, String(i + 1), X + (ots ? vast[i][0] : (X - mx) / d * 15), Y + (ots ? vast[i][1] : (Y - my) / d * 13 + 5), { w: 700, k: T.INKT, p: 15 }); });
+    const n = P(this.nu()); T.stip(c, n[0], n[1], 7, '#e0a020'); c.strokeStyle = T.INKT; c.lineWidth = 1.5; c.stroke();
+  }
+  renderVals() {
+    const s = this.state, f = Teken.fmt, m = this.model(), n = this.nu(), om = this.om(), C = s.cyc === 'carnot', nul = () => { this.u = 0; this.forceUpdate(); }, z = (o) => () => this.setState(o, nul), van = om ? (n.i + 1) % 4 + 1 : n.i + 1, naar = om ? n.i + 1 : (n.i + 1) % 4 + 1;
+    const soort = { isotherm: 'isotherm', adiabaat: 'adiabatisch', isochoor: 'isochoor', isobaar: 'isobaar' }[n.s.k], dV = n.s.pts[50].V - n.s.pts[0].V, uit = om ? dV < 0 : dV > 0;
+    const uitleg = C ? (n.s.k === 'adiabaat' ? 'Er is geen warmte-uitwisseling. Het gas ' + (uit ? 'zet uit en koelt af.' : 'wordt samengedrukt en warmt op.') : 'De temperatuur blijft constant. Het gas ' + (uit ? 'zet uit en neemt warmte op.' : 'wordt samengedrukt en staat warmte af.'))
+      : ['Alle kleppen zijn dicht. De zuiger drukt het gas samen en het gas warmt op.', s.cyc === 'otto' ? 'De vonk ontsteekt het mengsel. De druk stijgt bij constant volume.' : 'De ingespoten brandstof ontbrandt vanzelf. Het gas zet uit bij constante druk.', 'De arbeidsslag: het hete gas duwt de zuiger weg en koelt af.', 'De uitlaatklep gaat open. De druk valt terug bij constant volume.'][n.i];
+    return Teken.knoppen({
+      stageRef: this.stageRef, meetRef: this.meetRef, ...Teken.koppel(this, ['TH', 'TL', 'eo', 'ed', 'T3']), THStr: s.TH + ' K', TLStr: s.TL + ' K', eoStr: f(s.eo, 1), edStr: f(s.ed, 1), T3Str: s.T3 + ' K',
+      carnotAan: C, ottoAan: s.cyc === 'otto', dieselAan: s.cyc === 'diesel', carnotZet: z({ cyc: 'carnot' }), ottoZet: z({ cyc: 'otto' }), dieselZet: z({ cyc: 'diesel' }),
+      toonC: C ? 'block' : 'none', toonO: s.cyc === 'otto' ? 'block' : 'none', toonD: s.cyc === 'diesel' ? 'block' : 'none', toonM: C ? 'none' : 'block',
+      motAan: !s.koel, koelAan: s.koel, motZet: z({ koel: false }), koelZet: z({ koel: true }), arcAan: s.arc, arcZet: () => this.setState({ arc: !s.arc }), traagAan: s.traag, traagZet: () => this.setState({ traag: !s.traag }),
+      stapNaam: van + ' → ' + naar + ', ' + soort, stapUitleg: uitleg, pStr: f(n.p, 0) + ' kPa', VStr: f(n.V, C ? 2 : 3) + ' L', TStr: f(n.T, 0) + ' K',
+      QHStr: f(m.QH, 0) + ' J', QLStr: f(m.QL, 0) + ' J', WStr: f(m.W, 0) + ' J', etaNaam: om ? 'COP bij koelen' : 'rendement η', etaStr: om ? f(this.eta(), 2) : f(this.eta() * 100, 1) + ' %',
+      fC: C && !om ? 'block' : 'none', fK: om ? 'block' : 'none', fO: s.cyc === 'otto' ? 'block' : 'none', fD: s.cyc === 'diesel' ? 'block' : 'none',
+      playLabel: this.loopt ? 'Pauze' : this.u > 0 ? 'Verder' : 'Start', onPlay: () => { this.loopt = !this.loopt; this.forceUpdate(); }, onReset: () => { this.loopt = false; this.setState({ ...this.start }, nul); },
+    });
+  }
+}
+</script>
+</body>
+</html>

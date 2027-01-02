@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duikende schildpad · Natuurkunde simulaties</title>
+<script src="./lib/react.production.min.js"></script>
+<script src="./lib/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#4c88d3"/>
+  <path d="M18 58c8-28 50-32 62-2-14 10-46 12-62 2z" fill="#fffdf9"/>
+  <path d="M80 54c2-10 14-10 14-2 0 6-8 8-14 6" fill="#fffdf9"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/svg+xml" href="icons/schildpad.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:255}input[type=range]{width:100%}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+  .seg{display:grid;gap:6px}
+  .seg>button{min-height:34px;font-size:13px;padding:0 4px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2)}
+  .val{font-family:var(--font-mono);font-size:14px;color:var(--ink);font-weight:500;text-align:right}
+  @media (max-width:760px){
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:80vh}
+    .applet-main>.col{display:contents !important}
+    .applet-main .col>*{order:5}
+    .applet-main .stage{order:1}
+    .applet-main .act{order:2}
+    .applet-main .meas{order:3}
+    .applet-main .legend{order:4}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Duikende schildpad</h1>
+  </div>
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+    <div class="col" style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div class="stage" style="flex:1;min-height:0;background:var(--stage);border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+      <div class="legend" style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 18px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--ink-2)">
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#c0392b;display:inline-block"></span><span>zwaartekracht <i>F</i><sub>z</sub></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#2b6cb0;display:inline-block"></span><span>archimedeskracht <i>F</i><sub>A</sub></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#7a3fa0;display:inline-block"></span><span>nettokracht, 10&times; vergroot</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:50%;background:#f2a9b8;border:1px solid #1d2a3a;display:inline-block"></span>lucht in de longen</div>
+      </div>
+    </div>
+    <div class="col" style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="act action-row">
+        <button class="btn-accent" onClick="{{ onPlay }}" style="font-size:14px">{{ playLabel }}</button>
+        <button class="btn-secondary" onClick="{{ onReset }}" style="font-size:14px">Reset</button>
+      </div>
+      <div class="panel-card">
+        <span class="card-head">Instellingen</span>
+        <div class="row"><span>lucht bij het inademen <i>V</i><sub>0</sub></span><span class="val">{{ V0Str }}</span></div>
+        <div style="height:26px;display:flex;align-items:center"><input type="range" min="5" max="20" step="0.1" value="{{ V0 }}" onInput="{{ onV0 }}"></div>
+        <div class="row"><span>massa <i>m</i></span><span class="val">{{ mStr }}</span></div>
+        <div style="height:26px;display:flex;align-items:center"><input type="range" min="100" max="120" step="1" value="{{ m }}" onInput="{{ onM }}"></div>
+        <div class="row"><span>diepte <i>h</i></span><span class="val">{{ hStr }}</span></div>
+        <div style="height:26px;display:flex;align-items:center"><input type="range" min="0" max="60" step="0.5" value="{{ h }}" onInput="{{ onH }}"></div>
+        <div class="help">Volume van schild en weefsel: 98,0 L. Zeewater: 1025 kg/m&sup3;. Een nettokracht omhoog is positief. Loslaten speelt 5&times; versneld af.</div>
+      </div>
+      <div class="panel-card">
+        <span class="card-head">{{ toestand }}</span>
+        <div class="row"><span>druk <i>p</i></span><span class="val">{{ pStr }}</span></div>
+        <div class="row"><span>longvolume <i>V</i><sub>lucht</sub></span><span class="val">{{ VStr }}</span></div>
+        <div class="row"><span>massadichtheid van het dier</span><span class="val">{{ rhoStr }}</span></div>
+        <div class="row"><span><i>F</i><sub>z</sub></span><span class="val">{{ FzStr }}</span></div>
+        <div class="row"><span><i>F</i><sub>A</sub></span><span class="val">{{ FAStr }}</span></div>
+        <div class="help">{{ uitleg }}</div>
+      </div>
+      <div class="meas" ref="{{ meetRef }}"></div>
+      <div class="action-row"><button class="btn-secondary" onClick="{{ onCsv }}" style="font-size:13px">CSV opslaan voor Python</button></div>
+      <div class="help" role="status">{{ csvMsg }}</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:780}}">
+class Component extends DCLogic {
+  stageRef = React.createRef();
+  meetRef = React.createRef();
+  W = 960; H = 640;
+  // ---------------- model (SI) ----------------
+  G = 9.81; RHO = 1025; P0 = 1e5; VVAST = 0.098; HMAX = 60;
+  TEMPO = 5;               // animatie 5x versneld
+  start = { V0: 9.3, m: 110, h: 0 };
+  constructor(p) { super(p); this.state = { ...this.start, running: false, csvMsg: '' }; this.v = 0; }
+  p(h) { return this.P0 + this.RHO * this.G * h; }
+  vLong(h) { return this.state.V0 / 1000 * this.P0 / this.p(h); }
+  Fz() { return this.state.m * this.G; }
+  FA(h) { return this.RHO * this.G * (this.VVAST + this.vLong(h)); }
+  net(h) { return this.FA(h) - this.Fz(); }          // omhoog = positief
+  zweefdiepte() {
+    if (this.net(0) < 0 || this.net(this.HMAX) > 0) return null;
+    let a = 0, b = this.HMAX;
+    while (b - a > 0.01) { const c = (a + b) / 2; if (this.net(c) > 0) a = c; else b = c; }
+    return (a + b) / 2;
+  }
+
+  componentDidMount() {
+    this.setup();
+    this._stop = AppletCore.observe(this.stageRef.current && this.stageRef.current.parentElement, () => { this.setup(); this.draw(); });
+    this.tabel = MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 'h', e: 'm', d: 1 }, { n: 'V<sub>lucht</sub>', e: 'L', d: 2 }, { n: 'F<sub>z</sub>', e: 'N', d: 0 }, { n: 'F<sub>A</sub>', e: 'N', d: 0 }],
+      uitleg: 'Kies een diepte en noteer. Hoe hangt <i>V</i><sub>lucht</sub> af van de diepte?',
+      meet: () => [this.state.h, this.vLong(this.state.h) * 1000, this.Fz(), this.FA(this.state.h)],
+      bijWijziging: () => { if (this.state.csvMsg) this.setState({ csvMsg: '' }); },
+    });
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); if (this._stop) this._stop(); }
+  setup() { const c = this.stageRef.current; if (c) this.s = AppletCore.fitCanvas(c, this.W, this.H); }
+  loop = (ts) => {
+    let dt = Math.min(0.1, Math.max(0, (ts - this.last) / 1000)) * this.TEMPO; this.last = ts;
+    if (this.state.running) {
+      let h = this.state.h;
+      // meebewegend water telt als extra massa; weerstand 1/2 Cd rho A v^2 met Cd A = 0,5 m^2
+      for (let i = 0; i < 20; i++) {
+        const F = -this.net(h) - 0.25 * this.RHO * this.v * Math.abs(this.v);
+        this.v += F / (2 * this.state.m) * dt / 20;
+        h += this.v * dt / 20;
+        if (h <= 0) { h = 0; this.v = Math.max(0, this.v); }
+        if (h >= this.HMAX) { h = this.HMAX; this.v = 0; }
+      }
+      const klaar = (h === 0 && this.net(0) >= 0) || h === this.HMAX;
+      if (klaar) this.v = 0;
+      this.setState({ h, running: !klaar });
+    }
+    this.draw();
+    this.raf = requestAnimationFrame(this.loop);
+  };
+
+  // ---------------- tekenen ----------------
+  Y0 = 60; PXM = 7.4;   // het dier hangt 50 px onder zijn dieptelijn (bovenkant schild)
+  yOf(h) { return this.Y0 + h * this.PXM; }
+  arrow(ctx, x, y, dy, kleur, naam, kant) {
+    if (Math.abs(dy) < 3) return;
+    const s = Math.sign(dy), k = Math.min(12, Math.abs(dy));
+    ctx.strokeStyle = ctx.fillStyle = kleur; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + dy - s * k * 0.8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y + dy); ctx.lineTo(x - 7, y + dy - s * k); ctx.lineTo(x + 7, y + dy - s * k); ctx.closePath(); ctx.fill();
+    if (naam) this.sub(ctx, naam, x + kant * 10, y + dy - s * 4, kant);
+  }
+  sub(ctx, naam, x, y, kant) {
+    ctx.font = "italic 700 16px 'Atkinson Hyperlegible', sans-serif"; const w = ctx.measureText('F').width;
+    ctx.font = "700 12px 'Atkinson Hyperlegible', sans-serif"; const w2 = ctx.measureText(naam).width;
+    const x0 = kant > 0 ? x : x - w - w2; ctx.textAlign = 'left';
+    ctx.font = "italic 700 16px 'Atkinson Hyperlegible', sans-serif"; ctx.fillText('F', x0, y + 5);
+    ctx.font = "700 12px 'Atkinson Hyperlegible', sans-serif"; ctx.fillText(naam, x0 + w + 1, y + 10);
+  }
+  turtle(ctx, x, y) {
+    const V = this.vLong(this.state.h) * 1000, r = Math.cbrt(V / 20);
+    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = '#1d2a3a'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    const huid = '#d9b87c';
+    ctx.fillStyle = huid;
+    ctx.beginPath(); ctx.moveTo(-52, 4); ctx.quadraticCurveTo(-82, 8, -96, 24); ctx.quadraticCurveTo(-70, 24, -46, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(60, 2); ctx.bezierCurveTo(66, -20, 90, -28, 104, -18); ctx.bezierCurveTo(114, -8, 104, 2, 92, 4); ctx.quadraticCurveTo(76, 10, 60, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1d2a3a'; ctx.beginPath(); ctx.arc(97, -12, 2.2, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#b98a58';
+    ctx.beginPath(); ctx.moveTo(-70, 6); ctx.bezierCurveTo(-56, -50, 40, -56, 70, 0); ctx.bezierCurveTo(40, 24, -44, 24, -70, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f2a9b8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(-2, -16, 44 * r, 19 * r, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = huid; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(40, 10); ctx.quadraticCurveTo(38, 38, 10, 54); ctx.quadraticCurveTo(8, 28, 22, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  draw() {
+    const c = this.stageRef.current; if (!c) return;
+    const ctx = c.getContext('2d'), st = this.state; ctx.setTransform(this.s, 0, 0, this.s, 0, 0);
+    ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, this.W, this.H);
+    // water met diepteschaal
+    const x0 = 60, x1 = 500, yB = this.yOf(this.HMAX);
+    const g = ctx.createLinearGradient(0, this.Y0, 0, yB); g.addColorStop(0, '#cfe6f3'); g.addColorStop(1, '#8fb9d3');
+    ctx.fillStyle = g; ctx.fillRect(x0, this.Y0, x1 - x0, yB - this.Y0 + 118);
+    ctx.fillStyle = '#d8c79a'; ctx.fillRect(x0, yB + 112, x1 - x0, 8);
+    ctx.strokeStyle = '#1d2a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, this.Y0); ctx.lineTo(x1, this.Y0); ctx.stroke();
+    ctx.lineWidth = 1; ctx.fillStyle = '#1d2a3a'; ctx.font = "500 13px 'IBM Plex Mono', monospace"; ctx.textAlign = 'right';
+    for (let h = 0; h <= this.HMAX; h += 5) {
+      const y = this.yOf(h); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + (h % 10 ? 7 : 14), y); ctx.stroke();
+      if (h % 10 === 0) ctx.fillText(String(h), x0 - 6, y + 4);
+    }
+    ctx.textAlign = 'left'; ctx.font = "13px 'Atkinson Hyperlegible', sans-serif"; ctx.fillText('diepte (m)', 8, this.smal(ctx) ? 26 : 40);
+    const y = this.yOf(st.h), x = 270;
+    ctx.strokeStyle = 'rgba(29,42,58,.35)'; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(x0 + 16, y); ctx.lineTo(x - 10, y); ctx.stroke(); ctx.setLineDash([]);
+    this.turtle(ctx, x, y + 50);
+    const k = 0.07, ya = y + 50;
+    this.arrow(ctx, x - 6, ya, this.Fz() * k, '#c0392b', 'z', -1);
+    this.arrow(ctx, x - 6, ya, -this.FA(st.h) * k, '#2b6cb0', 'A', 1);
+    ctx.fillStyle = '#1d2a3a'; ctx.beginPath(); ctx.arc(x - 6, ya, 4, 0, 6.283); ctx.fill();
+    const N = -this.net(st.h) * k * 10; this.arrow(ctx, 430, Math.min(Math.max(ya, 14 - Math.min(N, 0)), 620 - Math.max(N, 0)), N, '#7a3fa0', 'netto', 1);
+    const s = this.smal(ctx), gh = s ? 165 : 215;
+    this.grafiek(ctx, 590, 50, 330, gh, (h) => this.vLong(h) * 1000, 0, 20, 5, 'longvolume (L)', '#a8465c');
+    this.grafiek(ctx, 590, 350, 330, gh, (h) => this.net(h), -200, 200, 100, 'nettokracht (N)', '#7a3fa0');
+  }
+  // smal scherm: de letters zijn dan groot ten opzichte van de tekening
+  smal(ctx) { return ctx.canvas.clientWidth < 600; }
+  grafiek(ctx, x, y, w, hh, f, lo, hi, stap, titel, kleur) {
+    const X = (h) => x + h / this.HMAX * w, Y = (v) => y + hh - (v - lo) / (hi - lo) * hh;
+    ctx.fillStyle = '#fffdf7'; ctx.fillRect(x, y, w, hh);
+    ctx.font = "500 12px 'IBM Plex Mono', monospace"; ctx.fillStyle = '#3a4757';
+    for (let v = lo; v <= hi; v += stap) { ctx.strokeStyle = v === 0 && lo < 0 ? '#1d2a3a' : '#e1d9c8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, Y(v)); ctx.lineTo(x + w, Y(v)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(String(v).replace('-', '\u2212'), x - 6, Y(v) + 4); }
+    for (let h = 0; h <= this.HMAX; h += 10) { ctx.strokeStyle = '#e1d9c8'; ctx.beginPath(); ctx.moveTo(X(h), y); ctx.lineTo(X(h), y + hh); ctx.stroke(); ctx.textAlign = 'center'; if (!this.smal(ctx) || h % 20 === 0) ctx.fillText(String(h), X(h), y + hh + (this.smal(ctx) ? 32 : 16)); }
+    ctx.strokeStyle = '#1d2a3a'; ctx.lineWidth = 1.3; ctx.strokeRect(x, y, w, hh);
+    ctx.font = "600 14px 'Atkinson Hyperlegible', sans-serif"; ctx.fillStyle = '#1d2a3a'; ctx.textAlign = 'left'; ctx.fillText(titel, x, y - 10);
+    ctx.font = "13px 'Atkinson Hyperlegible', sans-serif"; ctx.textAlign = 'right'; ctx.fillText('diepte (m)', x + w, y + hh + (this.smal(ctx) ? 66 : 34));
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, hh); ctx.clip();
+    ctx.strokeStyle = kleur; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let i = 0; i <= 150; i++) { const h = i / 150 * this.HMAX; i ? ctx.lineTo(X(h), Y(f(h))) : ctx.moveTo(X(h), Y(f(h))); }
+    ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#1d2a3a'; ctx.beginPath(); ctx.arc(X(this.state.h), Math.min(y + hh, Math.max(y, Y(f(this.state.h)))), 5, 0, 6.283); ctx.fill();
+  }
+
+  // ---------------- CSV: punt als decimaalteken, zodat np.loadtxt het meteen leest ----------------
+  csv() {
+    return ['h_m;V_lucht_l;F_z_N;F_A_N'].concat(this.tabel.rijen.map(r => [r[0].toFixed(1), r[1].toFixed(2), r[2].toFixed(0), r[3].toFixed(0)].join(';'))).join('\n') + '\n';
+  }
+  download() {
+    if (!this.tabel || !this.tabel.rijen.length) { this.setState({ csvMsg: 'Noteer eerst een paar metingen.' }); return; }
+    const a = document.createElement('a'), u = URL.createObjectURL(new Blob([this.csv()], { type: 'text/csv' }));
+    a.href = u; a.download = 'duik_schildpad.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+    this.setState({ csvMsg: 'Opgeslagen als duik_schildpad.csv.' });
+  }
+  zet(o) { this.v = 0; this.setState({ ...o, running: false }); }
+
+  renderVals() {
+    const st = this.state, F = this.net(st.h), z = this.zweefdiepte();
+    const fmt = (v, d) => v.toFixed(d).replace('.', ',');
+    const toestand = Math.abs(F) < 1 ? 'Zweeft' : F > 0 ? (st.h === 0 ? 'Drijft aan het oppervlak' : 'Stijgt') : (st.h >= this.HMAX ? 'Ligt op de bodem' : 'Zinkt');
+    return {
+      stageRef: this.stageRef, meetRef: this.meetRef, V0: st.V0, m: st.m, h: st.h,
+      V0Str: fmt(st.V0, 1) + ' L', mStr: st.m + ' kg', hStr: fmt(st.h, 1) + ' m',
+      pStr: fmt(this.p(st.h) / 1e5, 2) + ' \u00B7 10\u2075 Pa', VStr: fmt(this.vLong(st.h) * 1000, 2) + ' L',
+      rhoStr: fmt(st.m / (this.VVAST + this.vLong(st.h)), 0) + ' kg/m\u00B3',
+      FzStr: fmt(this.Fz(), 0) + ' N', FAStr: fmt(this.FA(st.h), 0) + ' N', toestand,
+      uitleg: z === null || z < 0.05 ? (this.net(0) < -1 ? 'Dit dier zinkt overal: het moet zwemmen om boven te blijven.' : 'Bij deze instellingen is de nettokracht nul aan het oppervlak. Dieper zinkt het dier.')
+        : 'Boven ' + fmt(z, 1) + ' m stijgt het dier, eronder zinkt het. Laat het los net boven en net onder die diepte.',
+      playLabel: st.running ? 'Pauze' : 'Loslaten', csvMsg: st.csvMsg,
+      onPlay: () => { this.v = 0; this.setState({ running: !st.running }); },
+      onReset: () => this.zet(this.start),
+      onV0: (e) => this.zet({ V0: Number(e.target.value) }), onM: (e) => this.zet({ m: Number(e.target.value) }), onH: (e) => this.zet({ h: Number(e.target.value) }),
+      onCsv: () => this.download(),
+    };
+  }
+}
+</script>
+</body>
+</html>

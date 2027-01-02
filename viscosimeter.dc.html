@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kogelviscosimeter · Natuurkunde simulaties</title>
+<script src="./lib/react.production.min.js"></script>
+<script src="./lib/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#4c88d3"/>
+  <path d="M18 58c8-28 50-32 62-2-14 10-46 12-62 2z" fill="#fffdf9"/>
+  <path d="M80 54c2-10 14-10 14-2 0 6-8 8-14 6" fill="#fffdf9"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/svg+xml" href="icons/viscosimeter.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:255}input[type=range]{width:100%}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+  .seg{display:grid;gap:6px}
+  .seg>button{min-height:34px;font-size:13px;padding:0 4px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2)}
+  .val{font-family:var(--font-mono);font-size:14px;color:var(--ink);font-weight:500;text-align:right}
+  @media (max-width:760px){
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:80vh}
+    .applet-main>.col{display:contents !important}
+    .applet-main .col>*{order:5}
+    .applet-main .stage{order:1}
+    .applet-main .act{order:2}
+    .applet-main .meas{order:3}
+    .applet-main .legend{order:4}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script><script src="./teken-core.js?v=1"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Kogelviscosimeter</h1>
+  </div>
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+    <div class="col" style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div class="stage" style="flex:1;min-height:0;background:var(--stage);border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+      <div class="legend" style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 18px;display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--ink-2)">
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#c0392b;display:inline-block"></span><span>zwaartekracht <i>F</i><sub>z</sub></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#2b6cb0;display:inline-block"></span><span>archimedeskracht <i>F</i><sub>A</sub></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#2f7a45;display:inline-block"></span><span>weerstandskracht <i>F</i><sub>w</sub></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#7a3fa0;display:inline-block"></span><span>snelheid <i>v</i></span></div>
+      </div>
+    </div>
+    <div class="col" style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="act action-row">
+        <button class="btn-accent" onClick="{{ onPlay }}" style="font-size:14px">{{ playLabel }}</button>
+        <button class="btn-secondary" onClick="{{ onReset }}" style="font-size:14px">Reset</button>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Instellingen</span>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ glyAan }}" style="{{ glyStijl }}" onClick="{{ glyZet }}">Glycerine</button>
+      <button class="toggle" aria-pressed="{{ olieAan }}" style="{{ olieStijl }}" onClick="{{ olieZet }}">Motorolie</button>
+      <button class="toggle" aria-pressed="{{ olijfAan }}" style="{{ olijfStijl }}" onClick="{{ olijfZet }}">Olijfolie</button>
+      <button class="toggle" aria-pressed="{{ xAan }}" style="{{ xStijl }}" onClick="{{ xZet }}">Onbekend</button>
+      </div>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr)">
+      <button class="toggle" aria-pressed="{{ staalAan }}" style="{{ staalStijl }}" onClick="{{ staalZet }}">Staal</button>
+      <button class="toggle" aria-pressed="{{ glasAan }}" style="{{ glasStijl }}" onClick="{{ glasZet }}">Glas</button>
+      <button class="toggle" aria-pressed="{{ aluAan }}" style="{{ aluStijl }}" onClick="{{ aluZet }}">Aluminium</button>
+      </div>
+      <div class="row"><span>straal van de kogel <i>r</i></span><span class="val">{{ rStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="0.5" max="3" step="0.1" value="{{ r }}" onInput="{{ onr }}"></div>
+      <div class="seg" style="grid-template-columns:repeat(4,1fr)">
+      <button class="toggle" aria-pressed="{{ s02Aan }}" style="{{ s02Stijl }}" onClick="{{ s02Zet }}">0,2×</button>
+      <button class="toggle" aria-pressed="{{ s1Aan }}" style="{{ s1Stijl }}" onClick="{{ s1Zet }}">1×</button>
+      <button class="toggle" aria-pressed="{{ s5Aan }}" style="{{ s5Stijl }}" onClick="{{ s5Zet }}">5×</button>
+      <button class="toggle" aria-pressed="{{ s20Aan }}" style="{{ s20Stijl }}" onClick="{{ s20Zet }}">20×</button>
+      </div>
+      <div class="help">De knoppen met × regelen hoe snel de proef op het scherm verloopt. De chronometer toont altijd de echte tijd.</div>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Meting</span>
+      <div class="row"><span>tijd tussen de merkstrepen <i>t</i></span><span class="val">{{ tStr }}</span></div>
+      <div class="row"><span>dichtheid van de kogel <i>ρ</i><sub>k</sub></span><span class="val">{{ rkStr }}</span></div>
+      <div class="row"><span>dichtheid van de vloeistof <i>ρ</i><sub>vl</sub></span><span class="val">{{ rvStr }}</span></div>
+      <div class="row"><span>getal van Reynolds</span><span class="val">{{ ReStr }}</span></div>
+      <div class="help">{{ geldig }}</div>
+      </div>
+      <div class="meas" ref="{{ meetRef }}"></div>
+      <div class="panel-card">
+      <span class="card-head">Zo bepaal je de viscositeit</span>
+      <div class="help">Bij constante snelheid is <i>F</i><sub>z</sub> = <i>F</i><sub>A</sub> + <i>F</i><sub>w</sub>. Met de wet van Stokes volgt daaruit <i>η</i>. De afleiding staat in je cursus.</div>
+      <div class="help">Volgens Stokes is <i>v</i> evenredig met <i>r</i>². Meet met kogels van verschillende straal en kijk of de punten in de grafiek op een rechte door de oorsprong liggen.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:780}}">
+class Component extends DCLogic {
+  stageRef = React.createRef(); meetRef = React.createRef();
+  BREED = [920, 660]; SMAL = [460, 1320]; G = 9.81; S1 = 0.10; S2 = 0.25; DIEP = 0.30; // m
+  VL = { gly: [1.5, 1260, '#f1e6c6'], olie: [0.2, 890, '#e8c77a'], olijf: [0.1, 920, '#dfe0a0'], x: [3.2, 1380, '#e2b48a'] };   // η (Pa·s), ρ (kg/m³)
+  KO = { staal: [7800, '#8994a3'], glas: [2500, '#9cc0e6'], alu: [2700, '#d3d8de'] };
+  start = { vl: 'gly', ko: 'staal', r: 1.5, snel: 1 };
+  constructor(p) { super(p); this.state = { ...this.start }; this.rijen = []; this.nul(); }
+  nul() { this.y = 0.012; this.v = 0; this.t = 0; this.t1 = this.t2 = null; this.loopt = false; this.klaar = false; this.genoteerd = false; }
+  eta() { return this.VL[this.state.vl][0]; } rv() { return this.VL[this.state.vl][1]; } rk() { return this.KO[this.state.ko][0]; } R() { return this.state.r / 1000; }
+  Re(v) { return this.rv() * v * 2 * this.R() / this.eta(); }
+  // weerstand: Stokes, met de correctie van Schiller en Naumann voor een groter getal van Reynolds
+  Fw(v) { return 6 * Math.PI * this.eta() * this.R() * v * (1 + 0.15 * Math.pow(this.Re(v), 0.687)); }
+  vol() { return 4 / 3 * Math.PI * this.R() ** 3; } Fz() { return this.rk() * this.vol() * this.G; } FA() { return this.rv() * this.vol() * this.G; }
+  veind() { let a = 0, b = 5; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (this.Fw(m) < this.Fz() - this.FA()) a = m; else b = m; } return a; }
+  componentDidMount() {
+    Teken.start(this);
+    this.tabel = MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 'kogel' }, { n: 'r', e: 'mm', d: 1 }, { n: 't', e: 's', s: 3 }, { n: 'v', e: 'mm/s', s: 3 }],
+      uitleg: 'De afstand tussen de merkstrepen is 15,0 cm. De tijdmeting heeft een fout van ongeveer 1 %.',
+      meet: () => {
+        if (!this.klaar) return 'Laat de kogel eerst voorbij de tweede merkstreep vallen.';
+        if (this.genoteerd) return 'Deze val staat al in de tabel. Laat opnieuw een kogel los.';
+        this.genoteerd = true; const t = +MeetTabel.ruis(this.t2 - this.t1, 0.01).toPrecision(3); return [this.state.ko, this.state.r, t, 150 / t];
+      },
+      bijWijziging: (r) => { this.rijen = r.map(q => q.slice()); if (!r.length) this.genoteerd = false; },
+    });
+  }
+  componentWillUnmount() { Teken.stop(this); }
+  stap(dt) {
+    if (!this.loopt) return;
+    // de kogel sleept ook wat vloeistof mee: extra massa = de helft van de verplaatste vloeistof
+    let T = dt * this.state.snel; const ve = this.veind(), m = (this.rk() + this.rv() / 2) * this.vol();
+    for (let i = 0; i < 40 && T > 0 && ve - this.v > ve * 1e-3; i++) { const k = this.Fw(Math.max(this.v, ve * 0.01)) / Math.max(this.v, ve * 0.01), tau = m / k, h = Math.min(T, tau / 8), a = (this.Fz() - this.FA() - this.Fw(this.v)) / m; this.v += a * h; this.y += this.v * h; this.t += h; T -= h; }
+    if (T > 0) { this.v = ve; this.y += ve * T; this.t += T; }
+    const na = (s) => this.t - (this.y - s) / this.v;
+    if (this.t1 === null && this.y >= this.S1) this.t1 = na(this.S1);
+    if (this.t2 === null && this.y >= this.S2) { this.t2 = na(this.S2); this.klaar = true; }
+    if (this.y >= this.DIEP - this.R()) { this.y = this.DIEP - this.R(); this.loopt = false; this.forceUpdate(); }
+  }
+  tijd() { return this.t1 === null ? 0 : (this.t2 === null ? this.t : this.t2) - this.t1; }
+  draw(c) { this.proef(c); c.save(); c.translate(this.smal ? 0 : 460, this.smal ? 660 : 0); this.grafiek(c); c.restore(); }
+  proef(c) {
+    const T = Teken, x = 78, b = 120, y0 = 70, M = 540 / this.DIEP, Y = (m) => y0 + m * M, kr = 7 + this.state.r * 5, yk = Math.min(Y(this.y), 609 - kr);
+    c.fillStyle = this.VL[this.state.vl][2]; c.fillRect(x, y0, b, 540); c.strokeStyle = T.INKT; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 1, 44); c.lineTo(x - 1, 611); c.lineTo(x + b + 1, 611); c.lineTo(x + b + 1, 44); c.stroke(); T.lijn(c, [[x, y0], [x + b, y0]], '#8a6d1f', 2);
+    for (const [s, n] of [[this.S1, 'start'], [this.S2, 'stop']]) { T.lijn(c, [[x - 14, Y(s)], [x + b + 14, Y(s)]], '#c0392b', 2.5); T.tekst(c, n, x - 18, Y(s) + 5, { a: 'right', k: '#c0392b', w: 700 }); }
+    const ax = x + b + 34; T.pijl(c, ax, Y(0.175), 0, -Y(0.075) + y0 + 3, T.INKT, 1.5); T.pijl(c, ax, Y(0.175), 0, Y(0.075) - y0 - 3, T.INKT, 1.5); T.tekst(c, '15,0 cm', ax + 8, Y(0.175) + 5, { a: 'left', m: 1, k: T.INKT, bg: '#fbf8f1' });
+    T.stip(c, x + b / 2, yk, kr, this.KO[this.state.ko][1]); c.strokeStyle = T.INKT; c.lineWidth = 1.5; c.stroke();
+    if (this.v > 0 && this.loopt) { T.pijl(c, x + b - 18, yk - 20, 0, 42, '#7a3fa0', 3); T.tekst(c, 'v', x + b - 8, yk - 14, { k: '#7a3fa0', w: 700 }); }
+    // chronometer en vergrote krachten
+    c.fillStyle = '#fffdf7'; c.strokeStyle = T.INKT; c.lineWidth = 1.5; c.beginPath(); c.rect(292, 44, 150, 52); c.fill(); c.stroke(); T.tekst(c, T.fmt(this.tijd(), 2) + ' s', 367, 79, { m: 1, k: T.INKT, w: 700, p: 22 });
+    const cx = 367, cy = 458, s = 128 / this.Fz(), Fw = this.Fw(this.v); T.tekst(c, 'krachten op de kogel', cx, 290, { w: 700 });
+    T.stip(c, cx, cy, 26, this.KO[this.state.ko][1]); c.strokeStyle = T.INKT; c.lineWidth = 1.5; c.stroke();
+    T.pijl(c, cx, cy, 0, this.Fz() * s, '#c0392b', 4); T.tekst(c, 'F_z', cx + 22, cy + 124, { k: '#c0392b', w: 700, p: 16 });
+    T.pijl(c, cx - 9, cy, 0, -this.FA() * s, '#2b6cb0', 4); T.tekst(c, 'F_A', cx - 44, cy - Math.max(34, this.FA() * s * 0.8), { k: '#2b6cb0', w: 700, p: 16 });
+    T.pijl(c, cx + 9, cy, 0, -Fw * s, '#2f7a45', 4); if (Fw * s > 6) T.tekst(c, 'F_w', cx + 44, cy - Math.max(34, Fw * s * 0.8), { k: '#2f7a45', w: 700, p: 16 });
+    T.tekst(c, this.v === 0 ? 'net losgelaten: F_w = 0' : 'F_z = F_A + F_w', cx, 626, { w: 700, k: T.INKT });
+  }
+  grafiek(c) {
+    const T = Teken, R = this.rijen, vm = Math.max(10, ...R.map(q => q[3])) * 1.1, rm = Math.max(4, ...R.map(q => q[1] ** 2)) * 1.05, sx = T.rond(rm, 5), sy = T.rond(vm, 6);
+    const g = T.assen(c, { x: 74, y: 60, w: 356, h: 530, x1: Math.ceil(rm / sx) * sx, y1: Math.ceil(vm / sy) * sy, xs: sx, ys: sy, xn: 'r² (mm²)', yn: 'v (mm/s), jouw metingen' });
+    if (!R.length) { T.tekst(c, 'Nog geen metingen genoteerd', 252, 320); return; }
+    ['staal', 'glas', 'alu'].forEach((k, i) => {
+      const P = R.filter(q => q[0] === k); if (!P.length) return; const kl = ['#1d2a3a', '#2b6cb0', '#c8741d'][i];
+      if (P.length > 1) { const a = P.reduce((s, q) => s + q[1] ** 2 * q[3], 0) / P.reduce((s, q) => s + q[1] ** 4, 0), xe = Math.min(g.x1 || Math.ceil(rm / sx) * sx, Math.ceil(vm / sy) * sy / a); T.lijn(c, [[g.X(0), g.Y(0)], [g.X(xe), g.Y(a * xe)]], kl, 1.5, [6, 4]); }
+      P.forEach(q => T.stip(c, g.X(q[1] ** 2), g.Y(q[3]), 5.5, kl)); T.stip(c, 92, 76 + i * 22, 5.5, kl); T.tekst(c, k, 104, 81 + i * 22, { a: 'left', k: kl, w: 700, bg: '#fbf8f1' });
+    });
+  }
+  renderVals() {
+    const st = this.state, f = Teken.fmt, r = {}, nul = () => { this.nul(); this.forceUpdate(); }, Re = this.Re(this.veind());
+    for (const n of ['gly', 'olie', 'olijf', 'x']) { r[n + 'Aan'] = st.vl === n; r[n + 'Zet'] = () => { this.tabel && this.tabel.wis(); this.setState({ vl: n }, nul); }; }
+    for (const n of ['staal', 'glas', 'alu']) { r[n + 'Aan'] = st.ko === n; r[n + 'Zet'] = () => this.setState({ ko: n }, nul); }
+    for (const [n, v] of [['s02', 0.2], ['s1', 1], ['s5', 5], ['s20', 20]]) { r[n + 'Aan'] = st.snel === v; r[n + 'Zet'] = () => this.setState({ snel: v }); }
+    return Teken.knoppen({
+      ...r, stageRef: this.stageRef, meetRef: this.meetRef, ...Teken.koppel(this, ['r'], nul), rStr: f(st.r, 1) + ' mm', tStr: this.klaar ? f(this.tijd(), 2) + ' s' : this.t1 === null ? '–' : f(this.tijd(), 2) + ' s',
+      rkStr: this.rk() + ' kg/m³', rvStr: this.rv() + ' kg/m³', ReStr: st.vl === 'x' ? 'onbekend' : f(Re, Re < 1 ? 3 : 1),
+      geldig: st.vl === 'x' ? 'Bepaal zelf de viscositeit en bereken daarna Re.' : Re < 1 ? 'Re < 1: de stroming rond de kogel is laminair en de wet van Stokes geldt.' : 'Re > 1: er is meer weerstand dan Stokes voorspelt. Je vindt dus een te grote η. Neem een kleinere of lichtere kogel.',
+      playLabel: this.loopt ? 'Pauze' : this.y > 0.02 && !this.klaar ? 'Verder' : 'Loslaten',
+      onPlay: () => { if (!this.loopt && this.klaar) this.nul(); this.loopt = !this.loopt; this.forceUpdate(); }, onReset: () => this.setState({ ...this.start }, () => { this.tabel && this.tabel.wis(); nul(); }),
+    });
+  }
+}
+</script>
+</body>
+</html>

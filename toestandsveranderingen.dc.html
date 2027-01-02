@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toestandsveranderingen van een ideaal gas · Natuurkunde simulaties</title>
+<script src="./lib/react.production.min.js"></script>
+<script src="./lib/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#4c88d3"/>
+  <path d="M18 58c8-28 50-32 62-2-14 10-46 12-62 2z" fill="#fffdf9"/>
+  <path d="M80 54c2-10 14-10 14-2 0 6-8 8-14 6" fill="#fffdf9"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/svg+xml" href="icons/toestandsveranderingen.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:255}input[type=range]{width:100%}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+  .seg{display:grid;gap:6px}
+  .seg>button{min-height:34px;font-size:13px;padding:0 4px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2)}
+  .val{font-family:var(--font-mono);font-size:14px;color:var(--ink);font-weight:500;text-align:right}
+  @media (max-width:760px){
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:80vh}
+    .applet-main>.col{display:contents !important}
+    .applet-main .col>*{order:5}
+    .applet-main .stage{order:1}
+    .applet-main .act{order:2}
+    .applet-main .meas{order:3}
+    .applet-main .legend{order:4}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script><script src="./teken-core.js?v=1"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Toestandsveranderingen van een ideaal gas</h1>
+  </div>
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+    <div class="col" style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div class="stage" style="flex:1;min-height:0;background:var(--stage);border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+      <div class="legend" style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 18px;display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--ink-2)">
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#c8741d;display:inline-block"></span><span>warmte <i>Q</i></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#2f7a45;display:inline-block"></span><span>arbeid <i>W</i></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#7a3fa0;display:inline-block"></span><span>verandering van de inwendige energie Δ<i>U</i></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#1d2a3a;display:inline-block"></span><span>doorlopen proces</span></div>
+      </div>
+    </div>
+    <div class="col" style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="act action-row">
+        <button class="btn-accent" onClick="{{ onPlay }}" style="font-size:14px">{{ playLabel }}</button>
+        <button class="btn-secondary" onClick="{{ onReset }}" style="font-size:14px">Reset</button>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Proces</span>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ isochoorAan }}" style="{{ isochoorStijl }}" onClick="{{ isochoorZet }}">Isochoor</button>
+      <button class="toggle" aria-pressed="{{ isobaarAan }}" style="{{ isobaarStijl }}" onClick="{{ isobaarZet }}">Isobaar</button>
+      <button class="toggle" aria-pressed="{{ isothermAan }}" style="{{ isothermStijl }}" onClick="{{ isothermZet }}">Isotherm</button>
+      <button class="toggle" aria-pressed="{{ adiabaatAan }}" style="{{ adiabaatStijl }}" onClick="{{ adiabaatZet }}">Adiabatisch</button>
+      </div>
+      <div style="display:{{ toonV }}">
+      <div class="row"><span>eindvolume <i>V</i><sub>2</sub></span><span class="val">{{ V2Str }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="1" max="6" step="0.1" value="{{ V2 }}" onInput="{{ onV2 }}"></div>
+      </div>
+      <div style="display:{{ toonT }}">
+      <div class="row"><span>eindtemperatuur <i>T</i><sub>2</sub></span><span class="val">{{ T2Str }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="150" max="1000" step="10" value="{{ T2 }}" onInput="{{ onT2 }}"></div>
+      </div>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ heAan }}" style="{{ heStijl }}" onClick="{{ heZet }}">He (eenatomig)</button>
+      <button class="toggle" aria-pressed="{{ luchtAan }}" style="{{ luchtStijl }}" onClick="{{ luchtZet }}">Lucht (twee-at.)</button>
+      </div>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ isoAan }}" style="{{ isoStijl }}" onClick="{{ isoZet }}">Isotherm door 1</button>
+      <button class="toggle" aria-pressed="{{ arcAan }}" style="{{ arcStijl }}" onClick="{{ arcZet }}">Arbeid arceren</button>
+      </div>
+      <div class="help">{{ melding }}</div>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Toestand van het gas</span>
+      <div class="row"><span>druk <i>p</i></span><span class="val">{{ pStr }}</span></div>
+      <div class="row"><span>volume <i>V</i></span><span class="val">{{ VStr }}</span></div>
+      <div class="row"><span>temperatuur <i>T</i></span><span class="val">{{ TStr }}</span></div>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Energie in dit proces</span>
+      <div class="row"><span>warmte <i>Q</i></span><span class="val">{{ QStr }}</span></div>
+      <div class="row"><span>arbeid <i>W</i></span><span class="val">{{ WStr }}</span></div>
+      <div class="row"><span>Δ<i>U</i> = <i>Q</i> − <i>W</i></span><span class="val">{{ UStr }}</span></div>
+      <button class="btn-secondary" style="min-height:36px;font-size:13px" onClick="{{ onVerder }}">Verder vanaf punt 2</button>
+      <div style="display:{{ toonSom }}">
+      <div class="row"><span>som van <i>W</i> over alle processen</span><span class="val">{{ somW }}</span></div>
+      <div class="row"><span>som van <i>Q</i> over alle processen</span><span class="val">{{ somQ }}</span></div>
+      </div>
+      <div class="help">Zo bouw je een kringproces op. Sluit je de kring, dan is Σ<i>Q</i> = Σ<i>W</i>.</div>
+      </div>
+      <div class="meas" ref="{{ meetRef }}"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:780}}">
+class Component extends DCLogic {
+  stageRef = React.createRef(); meetRef = React.createRef();
+  BREED = [920, 660]; SMAL = [460, 1320];
+  R = 8.31; PMAX = 700; // kPa; volumes in L, zodat p·V in joule staat
+  start = { proces: 'isotherm', V2: 5, T2: 600, gas: 'lucht', iso: false, arc: true };
+  constructor(p) { super(p); this.state = { ...this.start }; this.nieuw(); this.deel = [...Array(36)].map(() => ({ x: Math.random(), y: Math.random(), h: Math.random() * 6.28 })); }
+  nieuw() { this.A = { V: 3, p: 200, T: 300 }; this.n = 600 / (this.R * 300); this.spoor = []; this.som = [0, 0]; this.u = 0; this.loopt = false; }
+  cv() { return (this.state.gas === 'he' ? 1.5 : 2.5) * this.R; }
+  gam() { return 1 + this.R / this.cv(); }
+  // toestand en energieën op fractie u van het proces
+  punt(u) {
+    const { proces, V2, T2 } = this.state, A = this.A, nR = this.n * this.R; let V = A.V, T = A.T, W = 0;
+    if (proces === 'isochoor') T = A.T + (T2 - A.T) * u; else V = A.V + (V2 - A.V) * u;
+    if (proces === 'isobaar') { T = A.T * V / A.V; W = A.p * (V - A.V); }
+    if (proces === 'isotherm') W = nR * A.T * Math.log(V / A.V);
+    if (proces === 'adiabaat') { T = A.T * Math.pow(A.V / V, this.gam() - 1); W = this.n * this.cv() * (A.T - T); }
+    const U = this.n * this.cv() * (T - A.T); return { V, T, p: nR * T / V, W, U, Q: U + W };
+  }
+  fout() { const e = this.punt(1); return e.p > this.PMAX ? 'De einddruk zou boven 700 kPa komen. Kies een andere eindwaarde.' : e.T > 1500 ? 'De temperatuur zou boven 1500 K komen. Kies een andere eindwaarde.' : e.T < 60 ? 'Bij zo’n lage temperatuur is het gas niet meer ideaal. Kies een andere eindwaarde.' : ''; }
+  componentDidMount() {
+    Teken.start(this);
+    this.tabel = MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 'V', e: 'L', d: 2 }, { n: 'p', e: 'kPa', d: 0 }, { n: 'T', e: 'K', d: 0 }],
+      uitleg: 'Pauzeer tijdens het proces en noteer. Welke grootheid of welk product blijft constant? De sensoren hebben een fout van ongeveer 0,5 %.',
+      meet: () => { const s = this.punt(this.u), r = (x) => MeetTabel.ruis(x, 0.005); return [s.V, r(s.p), r(s.T)]; },
+    });
+  }
+  componentWillUnmount() { Teken.stop(this); }
+  stap(dt) {
+    if (this.loopt) { this.u = Math.min(1, this.u + dt / 5); if (this.u >= 1) { this.loopt = false; this.forceUpdate(); } }
+    const v = 0.35 * Math.sqrt(this.punt(this.u).T / 300) * dt;
+    for (const d of this.deel) { d.x += Math.cos(d.h) * v; d.y += Math.sin(d.h) * v; if (d.x < 0 || d.x > 1) { d.h = Math.PI - d.h; d.x = Math.min(1, Math.max(0, d.x)); } if (d.y < 0 || d.y > 1) { d.h = -d.h; d.y = Math.min(1, Math.max(0, d.y)); } }
+  }
+  draw(c) { this.cilinder(c); c.save(); c.translate(this.smal ? 0 : 460, this.smal ? 660 : 0); this.diagram(c); c.restore(); }
+  cilinder(c) {
+    const T = Teken, s = this.punt(this.u), e = this.punt(1), st = this.state, ad = st.proces === 'adiabaat', bod = 330, h = s.V * 38, top = bod - h, x = 130, b = 180;
+    const w = Math.max(0, Math.min(1, (s.T - 100) / 900)); c.fillStyle = 'hsl(' + (215 - 205 * w) + ',65%,' + (80 - 8 * w) + '%)'; c.fillRect(x, top, b, h);
+    for (const d of this.deel) T.stip(c, x + 6 + d.x * (b - 12), top + 6 + d.y * (h - 12), 3.5, T.INKT);
+    if (ad) { c.fillStyle = '#e9dcae'; c.fillRect(x - 20, 70, 18, bod - 50); c.fillRect(x + b + 2, 70, 18, bod - 50); c.fillRect(x - 20, bod + 2, b + 40, 18); T.tekst(c, 'isolatie', x + b + 26, 200, { a: 'left' }); }
+    c.strokeStyle = T.INKT; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 1, 70); c.lineTo(x - 1, bod + 1); c.lineTo(x + b + 1, bod + 1); c.lineTo(x + b + 1, 70); c.stroke();
+    c.fillStyle = '#8994a3'; c.lineWidth = 1.5; c.beginPath(); c.rect(x + 1, top - 16, b - 2, 15); c.fill(); c.stroke(); c.beginPath(); c.rect(x + b / 2 - 7, top - 50, 14, 34); c.fill(); c.stroke();
+    if (st.proces === 'isochoor') { c.fillStyle = T.INKT; c.fillRect(x - 6, top - 26, 16, 9); c.fillRect(x + b - 10, top - 26, 16, 9); T.tekst(c, 'zuiger vast', x + b + 12, top - 16, { a: 'left' }); }
+    // pijlen: richting volgt uit het teken van Q en W
+    const sg = (v) => Math.abs(v) < 0.5 ? 0 : Math.sign(v), q = sg(e.Q), a = sg(e.W);
+    if (q) { T.pijl(c, x + b / 2, q > 0 ? bod + 62 : bod + 20, 0, q * -42, '#c8741d', 6); T.tekst(c, q > 0 ? (this.smal ? 'Q > 0: warmte in' : 'Q > 0: gas neemt warmte op') : (this.smal ? 'Q < 0: warmte uit' : 'Q < 0: gas staat warmte af'), x + b / 2 + 18, bod + 48, { a: 'left', k: '#a05a10', w: 700 }); }
+    else if (ad) T.tekst(c, 'Q = 0', x + b / 2, bod + 48, { k: '#a05a10', w: 700 });
+    if (a) { T.pijl(c, 74, a > 0 ? top + 40 : top - 50, 0, a * -90, '#2f7a45', 6); T.tekst(c, a > 0 ? 'W > 0' : 'W < 0', 74, top + 62, { k: '#2f7a45', w: 700 }); }
+    // balken
+    const mx = Math.max(Math.abs(e.Q), Math.abs(e.W), Math.abs(e.U), 1), m = 245;
+    T.lijn(c, [[m, 428], [m, 620]], T.INKT, 1.5); T.tekst(c, '0', m, 420, { m: 1 }); T.tekst(c, 'negatief', m - 10, 642, { a: 'right' }); T.tekst(c, 'positief', m + 10, 642, { a: 'left' });
+    [['Q', s.Q, '#c8741d'], ['W', s.W, '#2f7a45'], ['ΔU', s.U, '#7a3fa0']].forEach(([n, v, k], i) => {
+      const y = 440 + i * 62, L = v / mx * 165; c.fillStyle = k; c.fillRect(Math.min(m, m + L), y, Math.abs(L), 34); T.tekst(c, n, 34, y + 23, { k, w: 700, p: 17 });
+      T.tekst(c, T.fmt(v, 0) + ' J', v < 0 ? m + 10 : m - 10, y + 23, { a: v < 0 ? 'left' : 'right', m: 1, k: T.INKT });
+    });
+  }
+  diagram(c) {
+    const T = Teken, A = this.A, st = this.state, s = this.punt(this.u), e = this.punt(1), pm = this.PMAX;
+    const g = T.assen(c, { x: 74, y: 60, w: 356, h: 530, x1: 7, y1: pm, xs: 1, ys: 100, xn: 'V (L)', yn: 'p (kPa)' }), pt = (q) => [g.X(q.V), g.Y(q.p)];
+    const reeks = (b) => [...Array(61)].map((_, i) => pt(this.punt(i / 60 * b)));
+    c.save(); c.beginPath(); c.rect(74, 50, 366, 541); c.clip();
+    if (st.arc && Math.abs(s.V - A.V) > 0.01) T.vlak(c, [[g.X(A.V), g.Y(0)], ...reeks(this.u), [g.X(s.V), g.Y(0)]], 'rgba(47,122,69,.25)');
+    if (st.iso) { const K = A.p * A.V, L = []; for (let V = K / pm; V <= 7; V += 0.05) L.push([g.X(V), g.Y(K / V)]); T.lijn(c, L, '#2b6cb0', 2, [7, 5]); T.tekst(c, 'isotherm ' + T.fmt(A.T, 0) + ' K', g.X(6.95), g.Y(K / 6.95) + 26, { a: 'right', k: '#2b6cb0', bg: '#fbf8f1' }); }
+    for (const q of this.spoor) T.lijn(c, q.map(pt), '#8994a3', 2.5);
+    T.lijn(c, reeks(1), '#8994a3', 1.5, [3, 4]); T.lijn(c, reeks(this.u), T.INKT, 3.5); c.restore();
+    const a = pt(A), z = pt(s), y = pt(e); T.stip(c, a[0], a[1], 5, T.INKT); T.tekst(c, '1', a[0] - 13, a[1] + (e.V < A.V ? 22 : -9), { w: 700, k: T.INKT, p: 16 });
+    if (e.p <= pm) { T.stip(c, y[0], y[1], 5, T.INKT, true); T.tekst(c, '2', y[0] + 14, y[1] - 9, { w: 700, k: T.INKT, p: 16 }); T.stip(c, z[0], z[1], 7, '#c0392b'); }
+  }
+  renderVals() {
+    const st = this.state, f = Teken.fmt, s = this.punt(this.u), fout = this.fout(), nul = () => { this.u = 0; this.loopt = false; this.forceUpdate(); }, r = {};
+    for (const p of ['isochoor', 'isobaar', 'isotherm', 'adiabaat']) { r[p + 'Aan'] = st.proces === p; r[p + 'Zet'] = () => this.setState({ proces: p }, nul); }
+    const gas = (g) => () => { this.nieuw(); this.setState({ gas: g }, nul); };
+    return Teken.knoppen({
+      ...r, stageRef: this.stageRef, meetRef: this.meetRef, ...Teken.koppel(this, ['V2', 'T2'], nul), V2Str: f(st.V2, 1) + ' L', T2Str: st.T2 + ' K',
+      toonV: st.proces === 'isochoor' ? 'none' : 'block', toonT: st.proces === 'isochoor' ? 'block' : 'none',
+      heAan: st.gas === 'he', luchtAan: st.gas === 'lucht', heZet: gas('he'), luchtZet: gas('lucht'),
+      isoAan: st.iso, isoZet: () => this.setState({ iso: !st.iso }), arcAan: st.arc, arcZet: () => this.setState({ arc: !st.arc }),
+      melding: fout || 'n = ' + f(this.n, 3) + ' mol gas. Het proces verloopt traag genoeg om het gas in evenwicht te houden.',
+      pStr: f(s.p, 0) + ' kPa', VStr: f(s.V, 2) + ' L', TStr: f(s.T, 0) + ' K', QStr: f(s.Q, 0) + ' J', WStr: f(s.W, 0) + ' J', UStr: f(s.U, 0) + ' J',
+      toonSom: this.spoor.length ? 'block' : 'none', somW: f(this.som[0] + s.W, 0) + ' J', somQ: f(this.som[1] + s.Q, 0) + ' J',
+      playLabel: this.loopt ? 'Pauze' : this.u >= 1 ? 'Opnieuw' : this.u > 0 ? 'Verder' : 'Start',
+      onPlay: () => { if (fout) return; if (this.u >= 1) this.u = 0; this.loopt = !this.loopt; this.forceUpdate(); },
+      onVerder: () => { if (this.u < 1) return; const e = this.punt(1); this.spoor.push([...Array(61)].map((_, i) => this.punt(i / 60))); this.som[0] += e.W; this.som[1] += e.Q; this.A = { V: e.V, p: e.p, T: e.T }; this.u = 0; this.forceUpdate(); },
+      onReset: () => { this.nieuw(); this.setState({ ...this.start }, nul); },
+    });
+  }
+}
+</script>
+</body>
+</html>

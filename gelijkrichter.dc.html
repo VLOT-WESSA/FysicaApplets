@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gelijkrichter en afvlakking · Natuurkunde simulaties</title>
+<script src="./lib/react.production.min.js"></script>
+<script src="./lib/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#4c88d3"/>
+  <path d="M18 58c8-28 50-32 62-2-14 10-46 12-62 2z" fill="#fffdf9"/>
+  <path d="M80 54c2-10 14-10 14-2 0 6-8 8-14 6" fill="#fffdf9"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/svg+xml" href="icons/gelijkrichter.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:75}input[type=range]{width:100%}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+  .seg{display:grid;gap:6px}
+  .seg>button{min-height:34px;font-size:13px;padding:0 4px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2)}
+  .val{font-family:var(--font-mono);font-size:14px;color:var(--ink);font-weight:500;text-align:right}
+  @media (max-width:760px){
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:80vh}
+    .applet-main>.col{display:contents !important}
+    .applet-main .col>*{order:5}
+    .applet-main .stage{order:1}
+    .applet-main .act{order:2}
+    .applet-main .meas{order:3}
+    .applet-main .legend{order:4}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script><script src="./teken-core.js?v=1"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Gelijkrichter en afvlakking</h1>
+  </div>
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+    <div class="col" style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div class="stage" style="flex:1;min-height:0;background:var(--stage);border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+      <div class="legend" style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 18px;display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--ink-2)">
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#2b6cb0;display:inline-block"></span><span>spanning van de bron <i>u</i><sub>in</sub></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#c0392b;display:inline-block"></span><span>spanning over de belasting <i>u</i><sub>uit</sub></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#c8741d;display:inline-block"></span><span>stroom</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#8994a3;display:inline-block"></span><span>diode spert</span></div>
+      </div>
+    </div>
+    <div class="col" style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="act action-row">
+        <button class="btn-accent" onClick="{{ onPlay }}" style="font-size:14px">{{ playLabel }}</button>
+        <button class="btn-secondary" onClick="{{ onReset }}" style="font-size:14px">Reset</button>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Schakeling</span>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ enkelAan }}" style="{{ enkelStijl }}" onClick="{{ enkelZet }}">Enkelzijdig</button>
+      <button class="toggle" aria-pressed="{{ brugAan }}" style="{{ brugStijl }}" onClick="{{ brugZet }}">Graetzbrug</button>
+      </div>
+      <div class="row"><span>topwaarde van de bron</span><span class="val">{{ UStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="3" max="20" step="0.5" value="{{ U }}" onInput="{{ onU }}"></div>
+      <div class="row"><span>weerstand <i>R</i></span><span class="val">{{ RStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="50" max="1000" step="10" value="{{ R }}" onInput="{{ onR }}"></div>
+      <div class="row"><span>capaciteit <i>C</i></span><span class="val">{{ CStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="0" max="2200" step="20" value="{{ C }}" onInput="{{ onC }}"></div>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ ideaalAan }}" style="{{ ideaalStijl }}" onClick="{{ ideaalZet }}">Zonder drempel</button>
+      <button class="toggle" aria-pressed="{{ echtAan }}" style="{{ echtStijl }}" onClick="{{ echtZet }}">Drempel 0,7 V</button>
+      </div>
+      <div class="help">Netfrequentie 50 Hz, vertraagd getoond. Over elke geleidende diode van silicium staat ongeveer 0,7 V.</div>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Nu</span>
+      <div class="row"><span><i>u</i><sub>in</sub></span><span class="val">{{ uiStr }}</span></div>
+      <div class="row"><span><i>u</i><sub>uit</sub></span><span class="val">{{ uuStr }}</span></div>
+      <div class="row"><span>geleidende diodes</span><span class="val">{{ gel }}</span></div>
+      <div class="help">{{ uitleg }}</div>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Over een hele periode</span>
+      <div class="row"><span>topwaarde van <i>u</i><sub>uit</sub></span><span class="val">{{ topStr }}</span></div>
+      <div class="row"><span>gemiddelde van <i>u</i><sub>uit</sub></span><span class="val">{{ gemStr }}</span></div>
+      <div class="row"><span>rimpelspanning Δ<i>U</i></span><span class="val">{{ rimStr }}</span></div>
+      <div style="display:{{ toonBen }}">
+      <div class="row"><span>benadering {{ benNaam }}</span><span class="val">{{ benStr }}</span></div>
+      <div class="help">{{ benUitleg }}</div>
+      </div>
+      </div>
+      <div class="meas" ref="{{ meetRef }}"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:780}}">
+class Component extends DCLogic {
+  stageRef = React.createRef(); meetRef = React.createRef();
+  BREED = [920, 660]; SMAL = [460, 1320]; F = 50; N = 800;
+  start = { sch: 'brug', U: 12, R: 200, C: 0, drempel: true };
+  constructor(p) { super(p); this.state = { ...this.start }; this.a = 0.12; this.loopt = false; this.fl = 0; }
+  nd() { return this.state.sch === 'brug' ? 2 : 1; }   // aantal diodes in de stroomweg
+  // spanning die de diodes doorlaten op periodefractie a
+  e(a) { const u = this.state.U * Math.sin(2 * Math.PI * a), d = this.state.drempel ? 0.7 * this.nd() : 0; return Math.max(0, (this.state.sch === 'brug' ? Math.abs(u) : u) - d); }
+  // regimetoestand over een periode: de condensator volgt de bron of ontlaadt over R
+  reken() {
+    const s = this.state, k = JSON.stringify(s); if (this._k === k) return this._m; this._k = k;
+    const N = this.N, h = 1 / (this.F * N), C = s.C * 1e-6, q = C ? Math.exp(-h / (s.R * C)) : 0, u = new Float64Array(N + 1), g = new Uint8Array(N + 1), i = new Float64Array(N + 1); let v = 0;
+    for (let r = 0; r < 3; r++) for (let j = 0; j <= N; j++) { const e = this.e(j / N), af = v * q; g[j] = e > 0 && e >= af ? 1 : 0; const w = g[j] ? e : af; i[j] = g[j] ? Math.max(0, w / s.R + C * (w - (j ? v : af / (q || 1))) / h) : 0; v = w; u[j] = w; }
+    let gem = 0, mx = 0, mn = 1e9; for (let j = 0; j < N; j++) { gem += u[j] / N; mx = Math.max(mx, u[j]); mn = Math.min(mn, u[j]); }
+    return (this._m = { u, g, i, gem, mx, mn });
+  }
+  nu() { const m = this.reken(), a = this.a % 1, j = Math.min(this.N, Math.round(a * this.N)); return { a, ui: this.state.U * Math.sin(2 * Math.PI * a), u: m.u[j], g: m.g[j], i: m.i[j], pos: a < 0.5 }; }
+  ben() { const s = this.state, m = this.reken(); return s.C ? m.gem / s.R / ((s.sch === 'brug' ? 2 : 1) * this.F * s.C * 1e-6) : 0; }
+  componentDidMount() {
+    Teken.start(this);
+    this.tabel = MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 'type' }, { n: 'R', e: 'Ω', d: 0 }, { n: 'C', e: 'µF', d: 0 }, { n: 'ΔU', e: 'V', d: 2 }],
+      uitleg: 'Verander één grootheid per keer. Hoe hangt Δ<i>U</i> af van <i>C</i>? En van <i>R</i>?',
+      meet: () => { const m = this.reken(), s = this.state; return [s.sch === 'brug' ? 'brug' : 'enkel', s.R, s.C, m.mx - m.mn]; },
+    });
+  }
+  componentWillUnmount() { Teken.stop(this); }
+  stap(dt) { if (this.loopt) { this.a = (this.a + dt * 0.16) % 2; this.fl = (this.fl + dt * 45) % 24; } }
+  draw(c) { this.schema(c); this.stroom(c); c.save(); c.translate(this.smal ? 0 : 460, this.smal ? 660 : 0); this.spanning(c); c.restore(); }
+  diode(c, x, y, h, aan, n, lx, ly) {
+    const T = Teken, k = aan ? '#c8741d' : '#8994a3'; c.save(); c.translate(x, y); c.rotate(h); c.fillStyle = aan ? k : '#fbf8f1'; c.strokeStyle = k; c.lineWidth = 3; c.beginPath(); c.moveTo(-11, -12); c.lineTo(-11, 12); c.lineTo(11, 0); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(12, -13); c.lineTo(12, 13); c.stroke(); c.restore();
+    T.tekst(c, n, x + lx, y + ly, { k: aan ? '#a05a10' : T.GRIJS, w: 700, p: 15 });
+  }
+  loop(c, pts) { // bolletjes in de zin van de stroom
+    Teken.lijn(c, pts, '#c8741d', 4); let rest = this.fl; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [x, y] = pts[i], L = Math.hypot(x - a, y - b); let d = rest; for (; d < L; d += 24) Teken.stip(c, a + (x - a) * d / L, b + (y - b) * d / L, 4, '#c8741d'); rest = d - L; }
+  }
+  schema(c) {
+    const T = Teken, n = this.nu(), s = this.state, br = s.sch === 'brug', I = T.INKT, xs = 50, xc = 345, xr = 415, yp = br ? 190 : 90, ym = br ? 330 : 290, q = (p, w) => T.lijn(c, p, I, w || 2.5);
+    const Tt = [200, 100], B = [200, 280], L = [110, 190], R = [290, 190];
+    if (br) { q([[xs, 190], [xs, 62], [200, 62], Tt]); q([[xs, 190], [xs, 306], [200, 306], B]); q([Tt, R, B, L, Tt]); q([R, [xr, yp], [xr, ym], [110, ym], L]); } else q([[xs, 190], [xs, yp], [xr, yp], [xr, ym], [xs, ym], [xs, 190]]);
+    if (s.C) q([[xc, yp], [xc, ym]]);
+    const rl = [[xr, yp], [xr, ym]], cl = [[xc, yp], [xc, ym]];
+    if (n.g) {
+      if (!br) { this.loop(c, [[xs, 190], [xs, yp], ...rl, [xs, ym], [xs, 190]]); if (s.C && n.i > n.u / s.R * 1.02) this.loop(c, cl); }
+      else { const na = n.pos ? [[xs, 190], [xs, 62], [200, 62], Tt, R] : [[xs, 190], [xs, 306], [200, 306], B, R], te = n.pos ? [L, B, [200, 306], [xs, 306], [xs, 190]] : [L, Tt, [200, 62], [xs, 62], [xs, 190]]; this.loop(c, [...na, ...rl, [110, ym], ...te]); if (s.C && n.i > n.u / s.R * 1.02) this.loop(c, cl); }
+    } else if (s.C && n.u > 0.05) this.loop(c, [[xc, ym], [xc, yp], ...rl, [xc, ym]]);
+    // onderdelen
+    T.stip(c, xs, 190, 22, '#fffdf7'); c.strokeStyle = I; c.lineWidth = 2.5; c.stroke(); const g = []; for (let i = -12; i <= 12; i++) g.push([xs + i, 190 - 7 * Math.sin(i / 12 * Math.PI)]); T.lijn(c, g, '#2b6cb0', 2.5);
+    if (Math.abs(n.ui) > 0.3) { T.tekst(c, n.ui > 0 ? '+' : '−', xs - 20, 160, { k: '#2b6cb0', w: 700, p: 20 }); T.tekst(c, n.ui > 0 ? '−' : '+', xs - 20, 232, { k: '#2b6cb0', w: 700, p: 20 }); }
+    c.fillStyle = '#fffdf7'; c.strokeStyle = I; c.lineWidth = 2.5; c.beginPath(); c.rect(xr - 11, (yp + ym) / 2 - 30, 22, 60); c.fill(); c.stroke(); T.tekst(c, 'R', xr + 24, (yp + ym) / 2 + 5, { k: I, w: 700, p: 16 }); T.tekst(c, '+', xr + 16, yp + 20, { k: '#c0392b', w: 700, p: 20 }); T.tekst(c, '−', xr + 16, ym - 8, { k: '#c0392b', w: 700, p: 20 });
+    if (s.C) { const y = (yp + ym) / 2; c.fillStyle = '#fbf8f1'; c.fillRect(xc - 5, y - 6, 10, 12); q([[xc - 18, y - 7], [xc + 18, y - 7]], 4); q([[xc - 18, y + 7], [xc + 18, y + 7]], 4); T.tekst(c, 'C', xc - 30, y + 5, { k: I, w: 700, p: 16 }); }
+    if (br) { const z = Math.PI / 4, a = n.g && n.pos, b = n.g && !n.pos; this.diode(c, 245, 145, z, a, 'D_1', 24, -12); this.diode(c, 245, 235, -z, b, 'D_2', 24, 24); this.diode(c, 155, 235, z, a, 'D_3', -26, 24); this.diode(c, 155, 145, -z, b, 'D_4', -26, -12); for (const p of [Tt, B, L, R]) T.stip(c, p[0], p[1], 4, I); }
+    else this.diode(c, 200, yp, 0, n.g, 'D', 0, -24);
+  }
+  grond(c, y, h, y0, y1, yn) { return Teken.assen(c, { x: 74, y, w: 346, h, x1: 40, y0, y1, xs: 5, xn: 't (ms)', yn, ny: 4 }); }
+  reeks(f) { return [...Array(401)].map((_, k) => f(k * 4 % this.N, k / 400)); }
+  cursor(c, y, h) { const x = 74 + 346 * this.a / 2; Teken.lijn(c, [[x, y], [x, y + h]], '#8994a3', 1.2); return x; }
+  stroom(c) {
+    const T = Teken, m = this.reken(), mx = Math.max(...m.i) * 1e3 || 1, sy = T.rond(mx * 1.05, 3), y1 = Math.ceil(mx * 1.05 / sy) * sy, g = this.grond(c, 408, 190, 0, y1, 'stroom door de diodes (mA)');
+    T.lijn(c, this.reeks((j, x) => [74 + 346 * x, g.Y(m.i[j] * 1e3)]), '#c8741d', 2.5); T.stip(c, this.cursor(c, 408, 190), g.Y(this.nu().i * 1e3), 5, '#c8741d');
+  }
+  spanning(c) {
+    const T = Teken, m = this.reken(), s = this.state, n = this.nu(), sy = T.rond(s.U * 2.1, 5), y1 = Math.ceil(s.U / sy) * sy, a = this.grond(c, 52, 228, -y1, y1, 'u_{in} (V)'), b = this.grond(c, 378, 220, 0, y1, 'u_{uit} (V)');
+    T.lijn(c, this.reeks((j, x) => [74 + 346 * x, a.Y(s.U * Math.sin(2 * Math.PI * j / this.N))]), '#2b6cb0', 3); T.stip(c, this.cursor(c, 52, 228), a.Y(n.ui), 5, '#2b6cb0');
+    T.lijn(c, this.reeks((j, x) => [74 + 346 * x, b.Y(s.sch === 'brug' ? Math.abs(s.U * Math.sin(2 * Math.PI * j / this.N)) : Math.max(0, s.U * Math.sin(2 * Math.PI * j / this.N)))]), '#2b6cb0', 1.3, [4, 4]);
+    T.lijn(c, [[74, b.Y(m.gem)], [420, b.Y(m.gem)]], '#8a6d1f', 1.5, [7, 4]); T.lijn(c, this.reeks((j, x) => [74 + 346 * x, b.Y(m.u[j])]), '#c0392b', 3); T.stip(c, this.cursor(c, 378, 220), b.Y(n.u), 5, '#c0392b');
+    T.tekst(c, 'gemiddelde', 418, b.Y(m.gem) + 17, { a: 'right', k: '#8a6d1f', w: 700, bg: '#fbf8f1' });
+  }
+  renderVals() {
+    const s = this.state, f = Teken.fmt, m = this.reken(), n = this.nu(), br = s.sch === 'brug', d = m.mx - m.mn, b = this.ben();
+    return Teken.knoppen({
+      stageRef: this.stageRef, meetRef: this.meetRef, ...Teken.koppel(this, ['U', 'R', 'C']), UStr: f(s.U, 1) + ' V', RStr: s.R + ' Ω', CStr: s.C ? s.C + ' µF' : 'geen',
+      enkelAan: !br, brugAan: br, enkelZet: () => this.setState({ sch: 'enkel' }), brugZet: () => this.setState({ sch: 'brug' }), idealAan: !s.drempel, ideaalAan: !s.drempel, echtAan: s.drempel, ideaalZet: () => this.setState({ drempel: false }), echtZet: () => this.setState({ drempel: true }),
+      uiStr: f(n.ui, 1) + ' V', uuStr: f(n.u, 1) + ' V', gel: !n.g ? 'geen' : !br ? 'D' : n.pos ? 'D₁ en D₃' : 'D₂ en D₄',
+      uitleg: n.g ? (s.C && n.i > n.u / s.R * 1.02 ? 'De bron levert stroom aan de weerstand en laadt de condensator op.' : 'De bron levert stroom aan de weerstand. Die stroom gaat altijd in dezelfde zin door R.') : s.C && n.u > 0.05 ? 'Alle diodes sperren. De condensator ontlaadt over de weerstand en houdt de spanning hoog.' : 'Er loopt geen stroom: alle diodes sperren.',
+      topStr: f(m.mx, 1) + ' V', gemStr: f(m.gem, 2) + ' V', rimStr: f(d, 2) + ' V', toonBen: s.C ? 'block' : 'none', benNaam: br ? 'I/(2fC)' : 'I/(fC)', benStr: f(b, 2) + ' V',
+      benUitleg: d / m.mx < 0.15 ? 'De rimpel is klein, dus de benadering is bruikbaar. Ze geeft een iets te grote waarde.' : 'De rimpel is niet klein ten opzichte van de topwaarde. De benadering is hier te grof.',
+      playLabel: this.loopt ? 'Pauze' : 'Start', onPlay: () => { this.loopt = !this.loopt; this.forceUpdate(); }, onReset: () => { this.loopt = false; this.a = 0.12; this.tabel && this.tabel.wis(); this.setState({ ...this.start }); },
+    });
+  }
+}
+</script>
+</body>
+</html>

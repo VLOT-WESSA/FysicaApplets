@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laminair, turbulent en de wet van Poiseuille · Natuurkunde simulaties</title>
+<script src="./lib/react.production.min.js"></script>
+<script src="./lib/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="14" fill="#4c88d3"/>
+  <path d="M18 58c8-28 50-32 62-2-14 10-46 12-62 2z" fill="#fffdf9"/>
+  <path d="M80 54c2-10 14-10 14-2 0 6-8 8-14 6" fill="#fffdf9"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/svg+xml" href="icons/buisstroming.svg">
+<link rel="stylesheet" href="applet.css?v=4">
+<style>:root{--h:255}input[type=range]{width:100%}</style>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  button{font-family:inherit}
+  button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+  .seg{display:grid;gap:6px}
+  .seg>button{min-height:34px;font-size:13px;padding:0 4px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2)}
+  .val{font-family:var(--font-mono);font-size:14px;color:var(--ink);font-weight:500;text-align:right}
+  @media (max-width:760px){
+    html,body{height:auto}
+    .applet-root{height:auto !important;min-height:100vh;overflow:visible !important;padding:12px 14px 22px !important}
+    .applet-main{flex-direction:column !important;align-items:stretch !important}
+    .applet-main>*{width:100% !important;flex:0 0 auto !important;min-width:0 !important;overflow:visible !important}
+    .applet-main canvas{height:auto !important;width:100% !important;max-height:80vh}
+    .applet-main>.col{display:contents !important}
+    .applet-main .col>*{order:5}
+    .applet-main .stage{order:1}
+    .applet-main .act{order:2}
+    .applet-main .meas{order:3}
+    .applet-main .legend{order:4}
+  }
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='index.html'||h==='./index.html'){e.preventDefault();e.stopImmediatePropagation();window.location.href='index.html';}}},true);</script><script src="./applet-core.js?v=8"></script><script src="./meettabel.js?v=1"></script><script src="./teken-core.js?v=1"></script>
+</helmet>
+<div class="applet-root" style="font-family:var(--font-body);color:var(--ink);background:transparent;height:100vh;display:flex;flex-direction:column;padding:16px 22px 18px;overflow:hidden">
+  <div style="display:flex;align-items:baseline;gap:14px;flex:none;margin-bottom:12px;flex-wrap:wrap">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none">&larr; Alle simulaties</a>
+    <h1 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em">Laminair, turbulent en de wet van Poiseuille</h1>
+  </div>
+  <div class="applet-main" style="flex:1;display:flex;gap:18px;min-height:0;align-items:stretch">
+    <div class="col" style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div class="stage" style="flex:1;min-height:0;background:var(--stage);border:1px solid var(--ink);border-radius:4px;padding:8px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center">
+        <canvas ref="{{ stageRef }}" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+      <div class="legend" style="background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:11px 18px;display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow);flex:none;font-size:13px;color:var(--ink-2)">
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#c0392b;display:inline-block"></span><span>kleurstof</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#2b6cb0;display:inline-block"></span><span>snelheidsprofiel</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#1d2a3a;display:inline-block"></span><span>gemeten debiet</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:4px;background:#8994a3;display:inline-block"></span><span>wet van Poiseuille</span></div>
+      </div>
+    </div>
+    <div class="col" style="flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 4px 4px 0">
+      <div class="act action-row">
+        <button class="btn-accent" onClick="{{ onPlay }}" style="font-size:14px">{{ playLabel }}</button>
+        <button class="btn-secondary" onClick="{{ onReset }}" style="font-size:14px">Reset</button>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">Instellingen</span>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr)">
+      <button class="toggle" aria-pressed="{{ waterAan }}" style="{{ waterStijl }}" onClick="{{ waterZet }}">Water</button>
+      <button class="toggle" aria-pressed="{{ bloedAan }}" style="{{ bloedStijl }}" onClick="{{ bloedZet }}">Bloed</button>
+      <button class="toggle" aria-pressed="{{ olieAan }}" style="{{ olieStijl }}" onClick="{{ olieZet }}">Motorolie</button>
+      </div>
+      <div class="row"><span>straal van de buis <i>R</i></span><span class="val">{{ RStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="0.5" max="6" step="0.1" value="{{ R }}" onInput="{{ onR }}"></div>
+      <div class="row"><span>drukverschil Δ<i>p</i></span><span class="val">{{ dpStr }}</span></div>
+      <div style="height:26px;display:flex;align-items:center"><input type="range" min="50" max="3000" step="50" value="{{ dp }}" onInput="{{ ondp }}"></div>
+      <div class="help">De buis is 1,00 m lang en glad. Bloed is een benadering: het bevat cellen en is geen zuivere newtoniaanse vloeistof.</div>
+      </div>
+      <div class="panel-card">
+      <span class="card-head">{{ soort }}</span>
+      <div class="row"><span>getal van Reynolds <i>Re</i></span><span class="val">{{ ReStr }}</span></div>
+      <div class="row"><span>gemiddelde snelheid <i>v</i></span><span class="val">{{ vStr }}</span></div>
+      <div class="row"><span>volumedebiet <i>q</i><sub>V</sub></span><span class="val">{{ qStr }}</span></div>
+      <div class="row"><span>dynamische viscositeit <i>η</i></span><span class="val">{{ etaStr }}</span></div>
+      <div class="help">{{ uitleg }}</div>
+      </div>
+      <div class="meas" ref="{{ meetRef }}"></div>
+      <div class="panel-card">
+      <span class="card-head">Grafiek</span>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">
+      <button class="toggle" aria-pressed="{{ gRAan }}" style="{{ gRStijl }}" onClick="{{ gRZet }}"><i>q</i><sub>V</sub> tegen <i>R</i></button>
+      <button class="toggle" aria-pressed="{{ gpAan }}" style="{{ gpStijl }}" onClick="{{ gpZet }}"><i>q</i><sub>V</sub> tegen Δ<i>p</i></button>
+      </div>
+      <div class="help">Wet van Poiseuille: <i>q</i><sub>V</sub> = π<i>R</i><sup>4</sup>Δ<i>p</i>/(8<i>ηl</i>). Ze geldt enkel voor een laminaire stroming. Halveer de straal: hoeveel keer kleiner wordt het debiet?</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:780}}">
+class Component extends DCLogic {
+  stageRef = React.createRef(); meetRef = React.createRef();
+  BREED = [920, 660]; SMAL = [560, 820]; L = 1;
+  VL = { water: [1.0e-3, 1000, '#d5e5f4'], bloed: [4.0e-3, 1060, '#f3cfcb'], olie: [0.2, 890, '#f0dba4'] };   // η (Pa·s), ρ (kg/m³)
+  start = { vl: 'water', R: 2, dp: 500, as: 'R' };
+  constructor(p) { super(p); this.state = { ...this.start }; this.loopt = true; this.tt = 0; this.rijen = []; this.spoor = []; this.d = [...Array(70)].map(() => ({ x: Math.random(), r: Math.random() * 1.8 - 0.9 })); }
+  // gemiddelde snelheid: Poiseuille onder Re 2000, Blasius boven 3000, daartussen een overgang
+  reken(Rmm, dp) {
+    const [eta, rho] = this.VL[this.state.vl], R = Rmm / 1000, D = 2 * R, vl = R * R * dp / (8 * eta * this.L), ReL = rho * vl * D / eta;
+    const vt = Math.pow(2 * dp * Math.pow(D, 1.25) / (0.316 * this.L * rho * Math.pow(eta / rho, 0.25)), 1 / 1.75), ReT = rho * vt * D / eta;
+    // welk regime past bij dit drukverschil? w = aandeel turbulent
+    const w = ReL < 2000 ? 0 : Math.min(1, Math.max(0, (ReT - 2000) / 1000 + (ReT < 2000 ? 0 : 0))), v = ReL < 2000 ? vl : Math.min(vl, w * vt + (1 - w) * Math.max(vt, 2000 * eta / (rho * D)));
+    return { v, Re: rho * v * D / eta, q: Math.PI * R * R * v, qP: Math.PI * R * R * vl };
+  }
+  nu() { return this.reken(this.state.R, this.state.dp); }
+  woel(Re) { return Math.min(1, Math.max(0, (Re - 2000) / 1000)); }
+  profiel(y, w) { return (1 - w) * 2 * (1 - y * y) + w * 1.22 * Math.pow(Math.max(0, 1 - Math.abs(y)), 1 / 7); }   // v(y)/v gemiddeld
+  componentDidMount() {
+    Teken.start(this);
+    this.tabel = MeetTabel.mount(this.meetRef.current, {
+      kolommen: [{ n: 'R', e: 'mm', d: 1 }, { n: 'Δp', e: 'Pa', d: 0 }, { n: 'q<sub>V</sub>', e: 'mL/s', s: 3 }, { n: 'Re', s: 2 }],
+      uitleg: 'Reeks 1: verander enkel <i>R</i>. Reeks 2: verander enkel Δ<i>p</i>. De debietmeter heeft een fout van ongeveer 1 %.',
+      meet: () => { const n = this.nu(); return [this.state.R, this.state.dp, MeetTabel.ruis(n.q * 1e6, 0.01), n.Re]; }, bijWijziging: (r) => { this.rijen = r.map(q => q.slice()); },
+    });
+  }
+  componentWillUnmount() { Teken.stop(this); }
+  tempo() { return Math.min(0.9, 0.12 + 0.28 * Math.pow(this.nu().v, 0.4)); }   // schermsnelheid, niet op schaal
+  stap(dt) {
+    if (!this.loopt) return; const w = this.woel(this.nu().Re), u = this.tempo() * 0.6; this.tt += dt;
+    for (const d of this.d) { d.x += u * this.profiel(d.r, w) * dt; if (w > 0) d.r = Math.max(-0.93, Math.min(0.93, d.r + (Math.random() - 0.5) * w * 6 * dt)); if (d.x > 1) { d.x = 0; d.r = Math.random() * 1.8 - 0.9; } }
+    // kleurstof: pluimpjes uit een naald op de as
+    for (let i = 0; i < 3; i++) this.spoor.push({ x: -i * u * dt / 3, r: 0, h: 0, b: 1 });
+    const puls = w > 0 && w < 1 ? (Math.sin(this.tt * 1.7) > 1 - 2 * w ? 1 : 0.06) : w;
+    for (const s of this.spoor) { s.x += u * this.profiel(s.r, w) * dt; if (w > 0 && s.x > 0.06) { s.h += (Math.random() - 0.5) * 26 * puls * dt; s.h *= 0.97; s.r += s.h * dt * 5 + Math.sin(s.x * 34 - this.tt * 7) * puls * 0.9 * dt; if (Math.abs(s.r) > 0.92) { s.r = Math.sign(s.r) * 0.92; s.h *= -0.6; } s.b = Math.max(0.25, s.b - puls * 0.9 * dt); } }
+    this.spoor = this.spoor.filter(s => s.x < 1);
+  }
+  draw(c) {
+    const T = Teken, st = this.state, n = this.nu(), w = this.woel(n.Re), L = 60, B = this.W - 120, cy = 150, r = 14 + st.R * 12, X = (f) => L + f * B;
+    T.tekst(c, 'stroming in de buis (' + T.fmt(2 * st.R, 1) + ' mm breed, ' + (st.R < 6 ? 'sterk ' : '') + 'vergroot)', L, 30, { a: 'left', w: 700 });
+    c.fillStyle = this.VL[st.vl][2]; c.fillRect(L, cy - r, B, 2 * r);
+    for (const d of this.d) T.stip(c, X(d.x), cy + d.r * r, 2, '#8994a3');
+    c.fillStyle = '#c0392b'; for (const s of this.spoor) { if (s.x < 0) continue; c.globalAlpha = s.b; c.beginPath(); c.arc(X(s.x), cy + s.r * r, 2.6, 0, 6.2832); c.fill(); } c.globalAlpha = 1;
+    T.lijn(c, [[L, cy - r], [L + B, cy - r]], T.INKT, 3); T.lijn(c, [[L, cy + r], [L + B, cy + r]], T.INKT, 3); T.lijn(c, [[L - 34, cy], [L + 8, cy]], T.INKT, 4);
+    // snelheidsprofiel
+    const px = X(0.68), sc = 55, lijn = []; for (let i = -40; i <= 40; i++) lijn.push([px + this.profiel(i / 40, w) * sc, cy + i / 40 * r]);
+    for (let i = -3; i <= 3; i++) T.pijl(c, px, cy + i / 4 * r, this.profiel(i / 4, w) * sc, 0, '#2b6cb0', 2); T.lijn(c, [[px, cy - r], [px, cy + r]], '#2b6cb0', 1.5); T.lijn(c, lijn, '#2b6cb0', 2.5);
+    T.tekst(c, 'p_1', L - 30, cy - r + 2, { w: 700, k: T.INKT, p: 16 }); T.tekst(c, this.smal ? 'p_2' : 'p_2 < p_1', L + B + 32, cy - r - 8, { w: 700, k: T.INKT, p: 15 });
+    // schaal van Reynolds
+    const sy = 262, RX = (q) => L + Math.min(1, q / 5000) * B, vk = [[0, 2000, '#cfe3d4', 'laminair'], [2000, 3000, '#efe3b8', 'overgang'], [3000, 5000, '#efc9bd', 'turbulent']];
+    for (const [a, b, k, t] of vk) { c.fillStyle = k; c.fillRect(RX(a), sy, RX(b) - RX(a), 24); T.tekst(c, t, (RX(a) + RX(b)) / 2, sy + 17, { k: T.INKT, w: 700 }); }
+    for (const q of [0, 2000, 3000]) T.tekst(c, String(q), RX(q), sy + 42, { m: 1, p: 13 }); T.tekst(c, 'Re', L - 24, sy + 17, { w: 700, k: T.INKT }); T.vlak(c, [[RX(n.Re), sy + 2], [RX(n.Re) - 9, sy - 13], [RX(n.Re) + 9, sy - 13]], '#1d2a3a'); if (n.Re > 5000) T.tekst(c, 'Re > 5000', L + B, sy - 18, { a: 'right', w: 700, k: T.INKT });
+    // debiet
+    const opR = st.as === 'R', xm = opR ? 6 : 3000, W = (x) => this.reken(opR ? x : st.R, opR ? st.dp : x), P = [...Array(121)].map((_, i) => { const x = Math.max(xm / 1000, xm * i / 120); return [x, W(x)]; });
+    const hier = P.map(p => p[1].q * 1e6), mt = this.rijen.filter(q => opR ? q[1] === st.dp : q[0] === st.R), ymax = Math.max(...hier, ...mt.map(q => q[2])) * 1.05, sY = T.rond(ymax, 4), y1 = Math.ceil(ymax / sY) * sY;
+    const g = T.assen(c, { x: 84, y: 372, w: this.W - 130, h: this.H - 372 - 52, x1: xm, y1, xs: opR ? 1 : 500, ys: sY, xn: opR ? 'R (mm)' : 'Δp (Pa)', yn: 'q_V (mL/s) bij ' + (opR ? 'Δp = ' + st.dp + ' Pa' : 'R = ' + T.fmt(st.R, 1) + ' mm') });
+    c.save(); c.beginPath(); c.rect(84, 366, this.W - 130, this.H - 372 - 46); c.clip(); T.lijn(c, P.map(p => [g.X(p[0]), g.Y(p[1].qP * 1e6)]), '#8994a3', 2, [7, 5]); T.lijn(c, P.map(p => [g.X(p[0]), g.Y(p[1].q * 1e6)]), T.INKT, 2.5); c.restore();
+    for (const q of mt) { T.stip(c, g.X(opR ? q[0] : q[1]), g.Y(q[2]), 5, T.INKT, true); } T.stip(c, g.X(opR ? st.R : st.dp), g.Y(n.q * 1e6), 7, '#c0392b');
+  }
+  renderVals() {
+    const st = this.state, f = Teken.fmt, n = this.nu(), r = {}, w = this.woel(n.Re), s3 = (v) => { const d = Math.max(0, 2 - Math.floor(Math.log10(v))); return f(v, Math.min(4, d)); };
+    for (const v of ['water', 'bloed', 'olie']) { r[v + 'Aan'] = st.vl === v; r[v + 'Zet'] = () => { this.spoor = []; this.tabel && this.tabel.wis(); this.setState({ vl: v }); }; }
+    return Teken.knoppen({
+      ...r, stageRef: this.stageRef, meetRef: this.meetRef, ...Teken.koppel(this, ['R', 'dp']), RStr: f(st.R, 1) + ' mm', dpStr: st.dp + ' Pa',
+      gRAan: st.as === 'R', gpAan: st.as === 'p', gRZet: () => this.setState({ as: 'R' }), gpZet: () => this.setState({ as: 'p' }),
+      soort: w === 0 ? 'Laminaire stroming' : w < 1 ? 'Overgangsgebied' : 'Turbulente stroming', ReStr: n.Re < 10 ? f(n.Re, 2) : f(n.Re, 0), vStr: s3(n.v) + ' m/s', qStr: s3(n.q * 1e6) + ' mL/s', etaStr: f(this.VL[st.vl][0] * 1000, 1) + ' mPa·s',
+      uitleg: w === 0 ? 'De lagen glijden langs elkaar zonder te mengen. De kleurstof blijft een rechte draad en het snelheidsprofiel is een parabool.' : w < 1 ? 'De stroming wisselt tussen laminair en turbulent. Ze is moeilijk te voorspellen.' : 'De lagen mengen. De kleurstof verspreidt zich over de hele buis en het snelheidsprofiel is vlakker. Het debiet is kleiner dan Poiseuille voorspelt.',
+      playLabel: this.loopt ? 'Pauze' : 'Start', onPlay: () => { this.loopt = !this.loopt; this.forceUpdate(); }, onReset: () => { this.spoor = []; this.loopt = true; this.tabel && this.tabel.wis(); this.setState({ ...this.start }); },
+    });
+  }
+}
+</script>
+</body>
+</html>
